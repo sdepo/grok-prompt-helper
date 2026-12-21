@@ -1,7 +1,7 @@
 # Page 01 — Prompt
 
 **Owner:** Prompt-Format (PF)
-**Framework Version:** v2.0.2 · **Project Version:** v0.1 (template)
+**Framework Version:** v2.0.3 · **Project Version:** v0.1 (template)
 
 ## Generation Log
 
@@ -33,7 +33,9 @@ One row per generation run, so live Grok Imagine tests can be compared.
 
 **Identity and wardrobe**
 - [ ] `Character:` is the verbatim Permanent Identity from `visual-bible.md`, with explicit adult status, limited to traits inside the crop; it contains no clothing
-- [ ] No compression: the verbatim `Character:` and the full present-state `Clothes:` (item, color/material, fit, exact visible geometry) are copied in full on every panel and every page — never paraphrased, abbreviated, or dropped
+- [ ] No compression: the verbatim `Character:` and the full present-state `Clothes:` (item, color/material, fit, exact visible geometry) are never paraphrased or abbreviated on any panel or page; every *included* item is copied in full
+- [ ] Crop-limited omission only: the only permitted omission is dropping **whole items** outside that panel's `Camera:` crop; partly visible items are included whole
+- [ ] T20/T21 named exception: `Character:` may be shortened when the supplied reference image already locks identity, always keeping explicit adult status
 - [ ] T20/T21 only: `Character:` is the verbatim Permanent Identity, or shortened when the supplied reference image already locks identity, always keeping explicit adult status
 - [ ] `Clothes:` comes from `continuity-locks.md` for that character at that Panel ID (fallback: Default Scene Wardrobe only when unchanged)
 
@@ -43,9 +45,9 @@ One row per generation run, so live Grok Imagine tests can be compared.
 - [ ] Gutters stated; every insert marked `overlapping` with the region it covers
 - [ ] 3–4 panels total by default; 5 (3 major + 2 overlapping inserts) only as a documented exception
 - [ ] Multi-page pacing: dense multi-beat stories are split across pages (VD gate) rather than crowded into one page
-- [ ] Shot variety: adjacent panels differ in shot distance, height, angle, or framing unless a deliberate comedic/freeze beat is noted
+- [ ] Shot variety: adjacent panels differ in shot distance, height, angle, or framing unless a deliberate storytelling reason is noted; also checked across Page N's last panel → Page N+1's first panel
 - [ ] Locked Spatial Layout & Set Geometry anchors (left-to-right bays/cells, separation cues, floor/wall anchors) are restated in `Scene:` where relevant
-- [ ] Cover/title page: locked title lettering text, placement/typography, and setup beat are present
+- [ ] Cover/title page (only when the user requested one): locked title lettering is in `Scene:` with the exact quoted title string, placement/typography, and setup beat; single-image covers allowed
 
 **Wording**
 - [ ] Identity copied verbatim from `visual-bible.md`; present state from `continuity-locks.md`; panel facts from `panel-specs/`

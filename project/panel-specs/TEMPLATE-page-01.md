@@ -1,7 +1,7 @@
 # Page 01 — Panel Specs
 
 **Owners:** Visual Director (VD) + Storyboard & Continuity (SB); QC recorded by Main
-**Framework Version:** v2.0.2 · **Project Version:** v0.1 (template)
+**Framework Version:** v2.0.3 · **Project Version:** v0.1 (template)
 **Lock Version referenced:** v0.1
 **Bible Version referenced:** v0.1
 **Reference:** `reference/visual-director-template-pack.md` (T18 Insert Shot, T19 Comic / Manga Page) — planning reference only
@@ -12,8 +12,8 @@
 
 - **Story-beat density:** __ beats in the requested story → **pages needed:** __ (split dense multi-beat stories across multiple pages, 3–4 panels per page, instead of crowding one page)
 - **This page covers beats:** ___
-- **Page type:** story page | cover / title page
-- **If cover / title page — title lock:** lettering text: ___ · placement/typography: ___ · visual setup beat: ___
+- **Page type:** story page | cover / title page (situational — only when requested by the user; single-image covers allowed)
+- **If cover / title page — title lock:** lettering text: ___ · placement/typography: ___ · visual setup beat: ___ → `Scene:` (exact quoted title string, placement, typography)
 
 ## Page Map (VD)
 
@@ -32,7 +32,8 @@
 
 - **Panel hierarchy:** largest panel = ___ because it contains ___ (the decisive story beat). **[Internal QC only]** (expressed through panel size in the layout header)
 - **Page rhythm:** e.g., quiet → explosive → quiet | wide → close → wide | setup → escalation → punchline. **[Internal QC only]**
-- **Shot variety check (VD):** adjacent panels vary shot distance, camera height, angle, or framing based on what just happened and what is happening now: yes | no — deliberate repeated medium shot for a comedic/freeze beat? reason ___
+- **Shot variety check (VD):** adjacent panels vary shot distance, camera height, angle, or framing based on what just happened and what is happening now: yes | no — deliberate repeated shot for a storytelling reason (e.g., comedy, freeze beat, deliberate repetition)? reason ___
+- **Cross-page check:** for the first panel of this page, compare against the last panel of the previous page (shot variety and transient continuity carry-over); for the last panel, note what the next page's first panel must carry over
 - **Locked set geometry used (from `continuity-locks.md` → Locked Spatial Layout & Set Geometry):** ___ → `Scene:`
 
 ### Inserts (0–1 within the 3–4 default; 2 only in the 5-panel exception; T18)
@@ -113,6 +114,7 @@ Repeat per character, in Spatial Anchor Order. Reference present state as `locks
 - **Silent:** false (set `true` and leave the table empty if the panel has no dialogue; blank bubbles are allowed for later lettering and are written as `Dialogue: blank speech bubble, tail to [speaker], [placement]`)
 
 ### Continuity From Previous Panel
+> "Previous panel" = the preceding panel on this page, or, for the first panel of a page, the **last panel of the previous page** (Page N's last panel → Page N+1's first panel).
 - **Changed:** persistent changes (see State Delta Log in `continuity-locks.md`, with panel-only / persistent scope) and transient per-panel changes (hands, contacts, gaze, expression)
 - **Unchanged (carried locks, restated in full in the prompt):**
 - **Crop visibility check:** which locked details are inside the crop
@@ -138,7 +140,7 @@ No numerical quality scores. Record pass/fail per check, then describe findings 
 | `Expression:` / `Pose:` concrete geometry down to crop boundary; no mood/concept shorthand | | | | |
 | Cuffed/bound wrists: both wrists + both visible hands/fingers in `Hands:` (or N/A) | | | | |
 | `Scene:` concrete restatement; no "same room" / "same <place/outfit/prop>" | | | | |
-| Shot variety vs. adjacent panel (or deliberate beat noted) | | | | |
+| Shot variety vs. adjacent panel, incl. previous page's last panel (or deliberate storytelling reason noted) | | | | |
 | Gaze present in `Expression:` (or `N/A`: object-only insert / rear view, no visible face/eyeline) | | | | |
 | Contacts / support explicit | | | | |
 | One frozen instant; wording lint (no "same as", "same room", "same <place/outfit/prop>", "still wearing/holding/‹verb-ing›", "again") | | | | |

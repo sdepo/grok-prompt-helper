@@ -1,6 +1,6 @@
 # grok-prompt-helper
 
-**Framework Version:** v2.0.2 · **Project Version:** v0.1 (template)
+**Framework Version:** v2.0.3 · **Project Version:** v0.1 (template)
 
 Markdown folder flow for Grok Imagine multi-panel comic work. It keeps a persistent source of truth for visual bibles, continuity locks, panel specs, and freeze-frame prompts, so clothing, geometry, contacts, proportions, expressions, and speech bubbles don't drift between panels and iterations.
 
@@ -99,8 +99,8 @@ Atmosphere:   in-world light, weather, air, haze, color temperature
 - **Repeat, Never Point Back:** never write "same as", "as before", "again", "same room", "same <place/outfit/prop>", or "still" as continuation ("still wearing", "still holding", "still <verb-ing>"). Freeze-frame phrases like "holds still" are fine. Repeat the full current state, including concrete visible environment details in every panel's `Scene:`, in every panel.
 - **Concrete Geometry:** `Expression:` and `Pose:` never use vague mood/concept shorthand (e.g., "Expression: ready", "Expression: upset", "Pose: standing in final display pose"). `Expression:` names brows, eyes, mouth, and gaze; `Pose:` describes visible body geometry down to the `Camera:` crop boundary (torso facing, shoulders, hips, weight, leg/thigh stance when framed head-to-mid-thigh or full-body).
 - **Cuffed / Bound Wrists:** when wrists are cuffed, tied, or restrained, `Hands:` describes both wrists AND both visible hands/fingers (position, palm direction, finger curl/grip).
-- **No Compression:** never paraphrase, abbreviate, or drop the verbatim `Character:` or the full present-state `Clothes:` on later panels or later pages; copy them in full every time.
-- **Locked Spatial Layout & Set Geometry:** fixed left-to-right room/cell/bay arrangements, separation cues, and floor/wall anchors are locked in `continuity-locks.md` and restated in `Scene:`, so multi-bay or multi-cell scenes never merge or float.
+- **No Compression:** never paraphrase or abbreviate any *included* item of the verbatim `Character:` or the full present-state `Clothes:` on later panels or later pages; copy included items in full every time. The only permitted omission is dropping **whole items** outside that panel's `Camera:` crop (partly visible items are included whole). **Named exception:** T20/T21 `Character:` may be shortened when the supplied reference image already locks identity, always keeping explicit adult status.
+- **Locked Spatial Layout & Set Geometry:** fixed room/cell/bay order defined in world space or relative to a named reference viewpoint (a reverse camera angle may flip screen left/right), separation cues, and floor/wall anchors are locked in `continuity-locks.md` and restated in `Scene:`, so multi-bay or multi-cell scenes never merge or float.
 - **Identity vs. Wardrobe:** the verbatim Character Anchor holds Permanent Identity only; `Clothes:` is always sourced from `continuity-locks.md` for that Panel ID.
 - **State Ownership:** persistent story state (wardrobe, persistent marks, persistent props/injuries) lives in `continuity-locks.md` in Applies from / through ranges; transient per-panel state (hands, contacts, gaze, expression) lives in `panel-specs/`.
 - **Adult Status:** every character carries explicit adult-status framing (e.g., "adult woman, late 20s") in `visual-bible.md` and in every prompt that shows the character.
@@ -110,9 +110,9 @@ Atmosphere:   in-world light, weather, air, haze, color temperature
 
 **Multi-page pacing gate (VD):** evaluate story-beat density up front and split dense multi-beat stories across multiple pages instead of crowding the whole story into one page.
 
-**Story-driven shot variety (VD):** vary shot distance, camera height, angle, or framing across consecutive panels based on what just happened and what is happening now; repeating the same default medium shot across adjacent panels is allowed only as a deliberate comedic or freeze beat.
+**Story-driven shot variety (VD):** vary shot distance, camera height, angle, or framing across consecutive panels based on what just happened and what is happening now; repeating the same default medium shot across adjacent panels is allowed only for a deliberate storytelling reason (e.g., comedy, freeze beat, deliberate repetition). This applies within a page and across Page N's last panel → Page N+1's first panel.
 
-**Title / cover pages (VD):** lock the title lettering text, placement/typography, and visual setup beat up front.
+**Title / cover pages (VD) — situational, only when requested by the user:** lock the title lettering text, placement/typography, and visual setup beat up front. Title lettering serializes inside `Scene:` with the exact quoted title string, placement, and typography. Single-image covers are allowed outside the 3–4 panel story-page default.
 
 **3–4 panels per page by default.** **5 panels (3 major + 2 overlapping inserts) is an explicit exception**, noted with its reason in the Page Map. Each panel is one timestamp. An insert must answer a storytelling question.
 

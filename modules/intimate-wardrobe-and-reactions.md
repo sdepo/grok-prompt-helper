@@ -1,6 +1,6 @@
 # Opt-in Module — Intimate Wardrobe & Reactions
 
-**Framework Version:** v2.0.2
+**Framework Version:** v2.0.3
 **Status:** opt-in. Load this module only when the user requests intimate, reaction-heavy, or restraint content. Ordinary action, comedy, or drama projects use the core files without these fields.
 **Owners:** Storyboard & Continuity (SB) records the state; Visual Director (VD) approves visibility/intent; Prompt-Format (PF) places it in the fence.
 
@@ -21,7 +21,7 @@ Every character referenced by this module must carry explicit adult-status frami
 | 2 | clear red blush across cheeks and nose bridge | tears welling along the lower lids |
 | 3 | deep blush spreading to ears and neck | tears running down the cheeks |
 
-Fence placement: `Expression:`, serialized as the **visible skin/face geometry text** from the table, never the raw level shorthand (e.g., `Expression: embarrassed, clear red blush across cheeks and nose bridge, gaze down to the left` — not `level 2 blush`). Levels are internal tracking only.
+Fence placement: `Expression:`, serialized as the **visible skin/face geometry text** from the table, never the raw level shorthand (e.g., `Expression: brows drawn together and raised at the inner ends, eyes averted downward, lips pressed together, clear red blush across cheeks and nose bridge, gaze down to the left` — not `level 2 blush`). Levels are internal tracking only.
 
 ## 2. Skin Marks / Pinkening (SB)
 

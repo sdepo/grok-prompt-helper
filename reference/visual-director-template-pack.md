@@ -1,12 +1,12 @@
 # GROK VISUAL DIRECTOR — PROMPT TEMPLATE PACK
 
-> ## PLANNING-TO-OUTPUT MAPPING BANNER (Framework v2.0.2)
+> ## PLANNING-TO-OUTPUT MAPPING BANNER (Framework v2.0.3)
 >
 > **T01–T25 below are planning and directing references, not final output formats.** The **authoritative field order for every final Grok Imagine prompt** is the one in `README.md` (*Prompt field order*) and `project/prompts/TEMPLATE-page-01-prompt.md`:
 >
 > **`Style:` → `Camera:` → `Scene:` → Character blocks (`Character:`, `Clothes:`, `Hands:`, `Expression:` incl. gaze, `Dialogue:`, `Pose:`) → `Location:` (optional) → `Atmosphere:`**
 >
-> **v2.0.2:** `Camera:` comes **before** `Scene:` (live-test proven: it stopped Grok Imagine cutting off legs and crops). On multi-panel pages each panel opens with `Camera:` as its first line, immediately followed by `Scene:`.
+> **v2.0.2:** `Camera:` comes **before** `Scene:` (improved crop compliance in initial live tests: it stopped Grok Imagine cutting off legs and crops). On multi-panel pages each panel opens with `Camera:` as its first line, immediately followed by `Scene:`.
 >
 > On multi-panel pages, `Style:` comes first, then the layout header, then `Camera:` as the **first line of each panel**, immediately followed by `Scene:`. `Camera:` never contains scene details. Translate any plan made with this pack into that grammar before delivery, emit plain-text labels (drop the pack's `**bold**` asterisks), and replace `PANEL` / `INSERT` headings with position + % cues.
 >

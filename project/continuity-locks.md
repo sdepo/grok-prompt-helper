@@ -1,7 +1,7 @@
 # Continuity Locks
 
 **Owner:** Storyboard & Continuity (SB)
-**Framework Version:** v2.0.2 · **Project Lock Version:** v0.1 (template)
+**Framework Version:** v2.0.3 · **Project Lock Version:** v0.1 (template)
 **Reference:** `reference/visual-director-template-pack.md` (T20 Continuation, T21 Correction, Clothing State Rule, Hands Rule, Physical Contact Rule) — planning reference only
 
 > Single source of truth for **persistent story state**: wardrobe and layer progression, persistent marks, persistent props, persistent injuries. This includes `Clothes:` in every prompt. **Transient per-panel state** — hands, contacts, support for that instant, gaze/eyeline, expression — lives in the panel's section of `panel-specs/`. Every user correction is recorded here as a delta with its scope and bumps the project lock version. Panel specs and prompts reference the lock version and Panel IDs they were built from.
@@ -50,12 +50,14 @@ Stable IDs. Position cues live only in the Page Map of `panel-specs/`, so they a
 
 Locks the fixed physical arrangement of the set so multi-bay, multi-cell, or multi-room scenes never merge, swap, or float. `Scene:` restates the relevant anchors concretely in every panel that shows them (never "same room").
 
-| Zone (room / cell / bay) | Fixed left-to-right position | Physical separation cues (wall, bars, doorway, gap, partition) | Floor / wall anchors (floor line, tiles, wall color/material, fixtures) | Applies from / through (Panel ID) |
+| Zone (room / cell / bay) | Fixed position in world space or relative to the named reference viewpoint | Physical separation cues (wall, bars, doorway, gap, partition) | Floor / wall anchors (floor line, tiles, wall color/material, fixtures) | Applies from / through (Panel ID) |
 | --- | --- | --- | --- | --- |
 | | | | | |
 | | | | | |
 
-- **Overall arrangement (left → right):** ___
+- **Reference viewpoint:** ___ (e.g., "standing at the entrance looking into the room") — or state that positions are in world space (e.g., "north wall", "east end").
+- **Overall arrangement (in that reference frame):** ___
+- **Reverse angles:** a camera looking the opposite way may legitimately flip screen left/right; describe screen placement in each panel's `Pose:` from that panel's camera, while the world-space order stays locked.
 - **Fixed props attached to the set:** ___
 
 ## Reference-Image Continuation / Correction (T20 / T21)
@@ -85,7 +87,7 @@ Repeat this block for each active character and each persistent-state range. Nev
 ### [Character name] — Applies from: [Panel ID] · Applies through: [Panel ID or "open"]
 
 #### Wardrobe Layer Progression State (visible geometry)
-Describe the current visible shape of each layer, not the action that changed it: "jacket open, both front panels hanging beside the torso", "sleeves rolled to the elbows". Include only layers visible in the crop. If the wardrobe is unchanged from the Default Scene Wardrobe in `visual-bible.md`, write "default (fallback)".
+Describe the current visible shape of each layer, not the action that changed it: "jacket open, both front panels hanging beside the torso", "sleeves rolled to the elbows". Store the **complete persistent wardrobe state** for the range, including layers that are outside the crop of some panels (e.g., boots in a waist-up panel), so a later full-body panel keeps them. Visibility is filtered only when assembling each panel's prompt: whole items outside that panel's `Camera:` crop may be dropped, partly visible items are included whole, and included items are never paraphrased or abbreviated. If the wardrobe is unchanged from the Default Scene Wardrobe in `visual-bible.md`, write "default (fallback)".
 
 | Layer | Present state (visible geometry) |
 | --- | --- |
@@ -97,7 +99,7 @@ Describe the current visible shape of each layer, not the action that changed it
 | Damage or displacement | |
 
 #### Persistent Props, Marks & Injuries
-| Item (persistent prop / mark / injury) | Present state (visible geometry) | Visible in crop? |
+| Item (persistent prop / mark / injury) | Present state (visible geometry) | Panels where visible (optional note; does not remove it from the snapshot) |
 | --- | --- | --- |
 | | | |
 
