@@ -1,6 +1,6 @@
 # grok-prompt-helper
 
-**Framework Version:** v2.0 · **Project Version:** v0.1 (template)
+**Framework Version:** v2.0.1 · **Project Version:** v0.1 (template)
 
 Markdown folder flow for Grok Imagine multi-panel comic work. It keeps a persistent source of truth for visual bibles, continuity locks, panel specs, and freeze-frame prompts, so clothing, geometry, contacts, proportions, expressions, and speech bubbles don't drift between panels and iterations.
 
@@ -26,11 +26,11 @@ project/
     └── TEMPLATE-page-01-prompt.md     # Prompt-Format: Pre-Gen assembly gate + copy-ready prompt fences
 ```
 
-**New comic or story:** copy the whole `project/` folder to `projects/<project-name>/` (or a new branch), fill in `visual-bible.md`, and rename the templates to `page-01.md` / `page-01-prompt.md`. Keep the TEMPLATE files untouched as masters. `reference/`, `modules/`, and `examples/` stay at the repo root.
+**New comic or story:** `project/` is the clean starter. Copy the whole `project/` folder to `projects/<project-name>/` (or a new branch); that copy is the **Active Project Root**. Fill in `visual-bible.md` there, and rename the templates to `page-01.md` / `page-01-prompt.md`. Keep `project/` and the TEMPLATE files untouched as masters. `reference/`, `modules/`, and `examples/` stay at the repo root.
 
 ## Reference: Visual Director Template Pack (T01–T25)
 
-`reference/visual-director-template-pack.md` holds the full pack as a **planning/directing reference**. Its legacy field labels are mapped to the authoritative output grammar in the *Planning-to-Output Mapping Banner* at the top of that file. **Do not load all 1,694 lines every turn** — load only the T-sections a task needs. Cite templates and rules by ID (e.g., "T21", "Clothing State Rule"). Most-used entries:
+`reference/visual-director-template-pack.md` holds the full pack as a **planning/directing reference**. Its legacy field labels are mapped to the authoritative output grammar in the *Planning-to-Output Mapping Banner* at the top of that file. **Do not load the whole pack every turn** — load only the T-sections a task needs. Cite templates and rules by ID (e.g., "T21", "Clothing State Rule"). Most-used entries:
 
 | Need | Use |
 | --- | --- |
@@ -90,12 +90,13 @@ Atmosphere:   in-world light, weather, air, haze, color temperature
 - **Spatial Anchor Rule:** when one figure supports or anchors another, describe the supporting figure completely first, regardless of reading order.
 - **Elevated Support Rule:** a figure above the ground needs an explicit support (held, seated on, leaning on). Never insert furniture or props to create support unless the user authorizes it.
 - **Secondary Lock Rule:** secondary details (marks, props, accessories, effects) are locked only after approval, and must not contradict the primary locks.
-- **Dependency-Limited Corrections:** a user correction changes only the corrected fact and the fields that depend on it. Everything else stays as approved.
+- **Dependency-Limited Corrections:** a user correction changes only the corrected fact and the fields that depend on it. Everything else stays as approved. Each correction declares its scope (**panel-only** or **persistent**) and checks adjacent-panel continuity and `Atmosphere:` lighting.
 - **One-Fence Copy Format:** each standalone image or comic page's prompt is delivered as one self-contained code fence, ready to paste into Grok Imagine.
 - **Position + % Cues:** multi-panel prompts locate panels by position and percentage size (e.g., `Top-left (48% W × 46% H)`), not by `PANEL 1:` / `INSERT:` title text, which Grok Imagine may render as bold text.
 - **Overlapping Insets:** every insert is marked `overlapping` with the region it covers, and the layout header states the reading direction and gutters, so Grok Imagine does not add an extra row.
 - **Repeat, Never Point Back:** never write "same as", "as before", "again", or "still" as continuation ("still wearing", "still holding", "still <verb-ing>"). Freeze-frame phrases like "holds still" are fine. Repeat the full current state in every panel.
 - **Identity vs. Wardrobe:** the verbatim Character Anchor holds Permanent Identity only; `Clothes:` is always sourced from `continuity-locks.md` for that Panel ID.
+- **State Ownership:** persistent story state (wardrobe, persistent marks, persistent props/injuries) lives in `continuity-locks.md` in Applies from / through ranges; transient per-panel state (hands, contacts, gaze, expression) lives in `panel-specs/`.
 - **Adult Status:** every character carries explicit adult-status framing (e.g., "adult woman, late 20s") in `visual-bible.md` and in every prompt that shows the character.
 - **Non-Numeric QC:** no invented numerical quality scores. QC records concrete strengths, likely failure modes, and recommended fixes, plus a verdict — separately for the prompt (Pre-Gen) and the rendered image (Post-Gen).
 
@@ -109,4 +110,4 @@ Lens choices (35mm / 50mm / 85mm; 24mm for wide establishing shots), the positio
 
 ## Generate-and-composite fallback
 
-If a multi-panel % layout keeps drifting (extra row, merged or resized panels), or only one panel needs a retake, generate each panel as its own standalone fence from its Panel ID locks, retake only the failed panel, and composite the panels into the Page Map layout (positions, %, gutters, overlapping insets). See `SKILL.md` §8.
+If a multi-panel % layout keeps drifting (extra row, merged or resized panels), or only one panel needs a retake, generate each panel as its own standalone fence from its Panel ID locks, retake only the failed panel, and composite the panels into the Page Map layout (positions, %, gutters, overlapping insets). Derive each panel's aspect ratio from page dimensions × its width/height % (see `SKILL.md` §8). Record every run in the Generation Log.

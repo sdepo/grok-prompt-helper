@@ -1,6 +1,6 @@
 # GROK VISUAL DIRECTOR — PROMPT TEMPLATE PACK
 
-> ## PLANNING-TO-OUTPUT MAPPING BANNER (Framework v2.0)
+> ## PLANNING-TO-OUTPUT MAPPING BANNER (Framework v2.0.1)
 >
 > **T01–T25 below are planning and directing references, not final output formats.** The **authoritative field order for every final Grok Imagine prompt** is the one in `README.md` (*Prompt field order*) and `project/prompts/TEMPLATE-page-01-prompt.md`:
 >
@@ -11,16 +11,20 @@
 > | Legacy pack label / structure | Authoritative v2 fence destination |
 > | --- | --- |
 > | `STYLE` | `Style:` (always first) |
-> | `CINEMATIC SCENE OF` (visual thesis) | Fold into `Scene:` as the visible setup, or keep as planning only |
+> | `CINEMATIC SCENE OF` (visual thesis) | Fold into `Scene:` as the visible setup |
 > | `Identity` (incl. adult age/status) | `Character:` — verbatim Permanent Identity from `visual-bible.md`, explicit adult status, no clothing |
 > | `Visible clothes` | `Clothes:` — present state from `continuity-locks.md` (fallback: Default Scene Wardrobe) |
 > | `Hands` | `Hands:` |
 > | `Expression` + `Gaze` | `Expression: <facial expression>, gaze <direction/target>` |
 > | `Dialogue` | `Dialogue:` (inside the speaker's character block) |
-> | `DISTINCTIVE` | Planning only; express through crop/focal priority, or fold the visible cue into `Scene:` / `Pose:` |
+> | `DISTINCTIVE` | Planning only (focal priority is [Internal QC only]); the crop that emphasizes it goes in `Camera:` |
 > | `POSE / CAMERA` | Split: body state → `Pose:`; viewpoint → `Camera:` |
 > | `ACTION STATE` | `Pose:` (one frozen instant) |
 > | `SPATIAL LAYERS` (foreground/midground/background, left/center/right) | Environment layers → `Scene:`; character left/center/right placement → `Pose:` |
+> | `Vector` (attention / weapon / motion direction) | Gaze vector → `Expression:`; body, limb, or weapon direction → `Pose:`; environmental motion → `Scene:` |
+> | `Effects` (speed lines, suspended debris, particles) | Environmental effects → `Scene:`; effects attached to a body → `Pose:`; light/air effects → `Atmosphere:` |
+> | `Focus` (sharp/soft focus) | `Camera:` |
+> | Head direction / head turn | `Pose:`; gaze/eyeline → `Expression:` |
 > | `SCENE` (pack: location + atmosphere) | Split: environment/objects → `Scene:`; broader anchor → `Location:`; light/weather/air → `Atmosphere:` |
 > | `Environment:` | `Scene:` (or `Location:` if a broader anchor) |
 > | `Lighting:` | `Atmosphere:` |
@@ -30,6 +34,8 @@
 > | `CONSTRAINTS` | Short positive phrasing inside the relevant field; otherwise internal QC only |
 > | `### PANEL n — [FUNCTION]` / `### INSERT A` headings | Position + % cues, e.g., `Top-left (48% W × 46% H)`, `Bottom-right inset (22% W × 20% H, overlapping …)` |
 > | Panel count "3 major + 0–2 inserts" | 3–4 panels default; 5 (3 major + 2 overlapping inserts) only as a documented exception |
+>
+> **Adult status:** mandatory explicit adult-status framing (e.g., "adult woman, late 20s") overrides any legacy "when relevant" phrasing in T01–T18, including the Universal Character Block's "[adult age/status when relevant]".
 >
 > **Load on demand:** do not load this whole pack every turn; load only the T-sections a task needs (see `SKILL.md`).
 
@@ -1135,11 +1141,13 @@ Prefer a few clearly weighted panels over many equally weighted panels.
 
 Plan the page here, then serialize it in the authoritative v2 fence grammar. Panels are located by position + % cues (no `PANEL` / `INSERT` headings). Each insert is marked **overlapping** with the region it covers.
 
+**Panel functions (planning labels — keep outside the fence):** Top-left = establishing / anticipation · Top-right = peak action · Bottom full-width = reveal / aftermath · Bottom-right overlapping inset = one eye/hand/object detail.
+
 ```text
 Style: [medium + rendering language + palette + page treatment]
-[Orientation | Reading order: left-to-right | Top-left (48% W × 46% H) | Top-right (48% W × 46% H) | Bottom full-width (96% W × 50% H) | Bottom-right inset (22% W × 20% H, overlapping the bottom-right corner of the bottom panel) | narrow white gutters between panels]
+Orientation | Reading order: left-to-right | Top-left (48% W × 46% H) | Top-right (48% W × 46% H) | Bottom full-width (96% W × 50% H) | Bottom-right inset (22% W × 20% H, overlapping the bottom-right corner of the bottom panel) | narrow white gutters between panels
 
-Top-left (48% W × 46% H) — [function, e.g., establishing / anticipation]
+Top-left (48% W × 46% H)
 Scene: [visible environment, set pieces, background objects]
 Character: [verbatim Permanent Identity incl. explicit adult status]
 Clothes: [present-state clothing as visible geometry]
@@ -1151,19 +1159,19 @@ Camera: [camera only — no scene details]
 Location: [optional — only if distinct from Scene:]
 Atmosphere: [...]
 
-Top-right (48% W × 46% H) — [function, e.g., peak action]
+Top-right (48% W × 46% H)
 Scene: [...]
 Character: [...]
 Pose: [one frozen state]
 Camera: [...]
 
-Bottom full-width (96% W × 50% H) — [function, e.g., reveal / aftermath]
+Bottom full-width (96% W × 50% H)
 Scene: [...]
 Character: [...]
 Pose: [one frozen state]
 Camera: [...]
 
-Bottom-right inset (22% W × 20% H, overlapping the bottom-right corner of the bottom panel) — [one eye/hand/object detail]
+Bottom-right inset (22% W × 20% H, overlapping the bottom-right corner of the bottom panel)
 Scene: [...]
 Camera: [...]
 ```
@@ -1204,7 +1212,7 @@ Use the supplied image as the primary continuity reference.
 Preserve unchanged: facial identity, adult status, apparent age, hair shape/color, body proportions, visible outfit construction/colors, recurring accessories, environment architecture, palette, rendering style, general lighting direction.
 Change only: [pose] [expression] [camera] [specific new object/event]
 Scene: [new frozen scene — visible environment, set pieces, background objects]
-Character: [verbatim Permanent Identity incl. explicit adult status]
+Character: [verbatim Permanent Identity, or shortened when the supplied reference image already locks identity, always keeping explicit adult status]
 Clothes: [present-state clothing as visible geometry]
 Hands: [...]
 Expression: [facial expression], gaze [direction/target]
@@ -1238,7 +1246,7 @@ Keep unchanged: [identity] [hair] [outfit] [environment] [composition elements t
 Change: [wrong hand → corrected hand state] [head direction] [missing prop] [camera crop] [garment detail]
 Final state: [corrected image described positively and literally]
 Scene: [visible environment, set pieces, background objects]
-Character: [verbatim Permanent Identity incl. explicit adult status]
+Character: [verbatim Permanent Identity, or shortened when the supplied reference image already locks identity, always keeping explicit adult status]
 Clothes: [present-state clothing as visible geometry]
 Hands: [...]
 Expression: [facial expression], gaze [direction/target]

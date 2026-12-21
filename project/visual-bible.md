@@ -1,7 +1,7 @@
 # Visual Bible
 
 **Owner:** Visual Director (VD)
-**Framework Version:** v2.0 · **Project Bible Version:** v0.1 (template)
+**Framework Version:** v2.0.1 · **Project Bible Version:** v0.1 (template)
 **Reference:** `reference/visual-director-template-pack.md` (T01 Character Hero, T02 Outfit Showcase, Clothing State Rule, Constraint Rule) — planning reference only
 
 ## 1. Project Metadata
@@ -71,7 +71,7 @@ Relational locks apply only when both characters are present in the same panel (
 
 ## 4. Clothing source rule
 
-`Clothes:` in every prompt is sourced **strictly from `project/continuity-locks.md`** (the present state for that character at that Panel ID). It falls back to the **Default Scene Wardrobe** above only when the wardrobe is unchanged. Panel specs reference the lock by Panel ID rather than acting as a second source.
+`Clothes:` in every prompt is sourced **strictly from the project's `continuity-locks.md`** (the persistent wardrobe state for that character in the range covering that Panel ID, Standalone ID `S01`, or Reference ID `REF-01`). It falls back to the **Default Scene Wardrobe** above only when the wardrobe is unchanged. Panel specs reference the lock by Panel ID rather than acting as a second source.
 
 ## 5. Setting Landmarks & Lighting Baselines (VD)
 
@@ -95,5 +95,6 @@ Keep these short. State the desired result first (positive phrasing); add a cons
 
 | Date | Version | Change | Rationale |
 | --- | --- | --- | --- |
-| | Project v0.1 | Initial template bible (framework v1.x content) | Baseline |
-| | Project v0.1 · Framework v2.0 | Character Anchor limited to Permanent Identity (no `Clothes:`); Default Scene Wardrobe marked fallback only; mandatory explicit adult status; "Contract Bleed" typo fixed to "Count Bleed"; intimate fields moved to opt-in module; framework and project versions separated | Round 1 reviews (ChatGPT, Gemini, Claude) |
+| | Project v0.1 | Initial template bible | Baseline |
+
+Framework-level changes are recorded in the git history and on Issue #1, not in this project table, so project copies start clean.

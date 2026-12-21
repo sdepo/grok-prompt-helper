@@ -1,35 +1,57 @@
 # Continuity Locks
 
 **Owner:** Storyboard & Continuity (SB)
-**Framework Version:** v2.0 · **Project Lock Version:** v0.1 (template)
+**Framework Version:** v2.0.1 · **Project Lock Version:** v0.1 (template)
 **Reference:** `reference/visual-director-template-pack.md` (T20 Continuation, T21 Correction, Clothing State Rule, Hands Rule, Physical Contact Rule) — planning reference only
 
-> Single source of truth for present state, including `Clothes:` in every prompt. Every user correction is recorded here as a delta and bumps the project lock version. Panel specs and prompts reference the lock version and Panel IDs they were built from.
+> Single source of truth for **persistent story state**: wardrobe and layer progression, persistent marks, persistent props, persistent injuries. This includes `Clothes:` in every prompt. **Transient per-panel state** — hands, contacts, support for that instant, gaze/eyeline, expression — lives in the panel's section of `panel-specs/`. Every user correction is recorded here as a delta with its scope and bumps the project lock version. Panel specs and prompts reference the lock version and Panel IDs they were built from.
 
 ## Version History
 
 | Date | Version | Change | Rationale |
 | --- | --- | --- | --- |
-| | Project v0.1 | Initial locks (framework v1.x content) | Baseline |
-| | Project v0.1 · Framework v2.0 | Stable Panel IDs; Applies from / through ranges; Per-Panel State Delta Log; intimate/reaction fields moved to opt-in module; framework and project versions separated | Round 1 reviews (ChatGPT, Gemini, Claude) |
+| | Project v0.1 | Initial template locks | Baseline |
+
+Framework-level changes are recorded in the git history and on Issue #1, not in this project table, so project copies start clean.
+
+## State Ownership & Precedence
+
+| Kind of state | Examples | Home | Keyed by |
+| --- | --- | --- | --- |
+| **Persistent story state** | wardrobe and layers, persistent props (a carried bag, a worn necklace), persistent marks, persistent injuries | `continuity-locks.md` (this file) | character + Applies from / Applies through range |
+| **Transient per-panel state** | hands, grips, contacts, support in that instant, head direction, gaze/eyeline, expression | `panel-specs/` → Character Physical Inventory of that Panel ID | Panel ID |
+| **Opt-in module state** (only if enabled) | blush/tears as visible skin geometry, skin marks, anatomy visibility, undergarments | this file, in the project's own copy (never in the shared `modules/` file) | character + range or Panel ID |
+
+**Range precedence**
+1. Each range block is a **complete snapshot** of the character's persistent state for the Panel IDs it covers, not a baseline that needs deltas applied.
+2. Ranges for one character never overlap. When persistent state changes, close the current range with **Applies through** at the last Panel ID before the change, and open a new range at the Panel ID where the change starts.
+3. To regenerate a panel, use the range that covers its Panel ID, then apply only **panel-only** corrections logged for that exact Panel ID.
+4. A later correction for the same Panel ID and field supersedes the earlier fact.
+
+**Correction scope (mandatory on every correction)**
+- **Panel-only:** applies to the named Panel ID(s) only. Record it in the State Delta Log with scope `panel-only`. It never carries into adjacent panels.
+- **Persistent:** a story change that continues. Close/open ranges from the first affected Panel ID and check every later panel in which the state is visible.
+- Every correction also runs the **adjacent-panel continuity check** (previous and next panels) and the **`Atmosphere:` lighting dependency check** before it is applied.
 
 ## Panel ID Registry
 
-Every panel gets a stable ID `P<page>-<letter>` in reading order. IDs never change, even if a position cue changes.
+Stable IDs. Position cues live only in the Page Map of `panel-specs/`, so they are not duplicated here. IDs never change, even if a position cue or panel order changes; use the **Sequence** column for story order.
 
-| Panel ID | Page | Position cue (position + %) | Role |
-| --- | --- | --- | --- |
-| P01-A | 01 | | major |
-| P01-B | 01 | | major |
-| P01-C | 01 | | major |
-| P01-D | 01 | | overlapping insert (optional) |
+| Panel ID | Sequence | Role |
+| --- | --- | --- |
+| P01-A | 1 | major |
+| P01-B | 2 | major |
+| P01-C | 3 | major |
+| P01-D | 4 | overlapping insert (optional) |
+| S01 | — | standalone image (S02, S03 … for further standalone images) |
+| REF-01 | — | supplied reference image used as a T20/T21 source (REF-02 …) |
 
 ## Reference-Image Continuation / Correction (T20 / T21)
 
 Use when the user supplies an image to continue from (T20) or correct (T21). Record what stays and what changes; everything not listed under CHANGE is preserved.
 
 - **Mode:** continuation (T20) | correction (T21)
-- **Source image:** (name / link / Panel ID)
+- **Source image:** (name / link / REF ID)
 
 | PRESERVE unchanged (T20) / KEEP unchanged (T21) | CHANGE (only these) |
 | --- | --- |
@@ -44,9 +66,9 @@ Use when the user supplies an image to continue from (T20) or correct (T21). Rec
 - **Final state (T21):** describe the corrected image positively and literally, e.g., "her right hand rests flat against the tabletop, all five fingers visible and naturally separated" — never just "fix the hand".
 - **New frozen scene (T20):** describe the next beat in full; do not redesign unrequested features.
 
-## Active Character Present-State Blocks
+## Active Character Persistent-State Blocks
 
-Repeat this block for each active character and each state range. Close a range with **Applies through** when the state changes, and open a new block; never overwrite an earlier range, so earlier panels stay regenerable.
+Repeat this block for each active character and each persistent-state range. Never overwrite an earlier range, so earlier panels stay regenerable.
 
 ### [Character name] — Applies from: [Panel ID] · Applies through: [Panel ID or "open"]
 
@@ -62,29 +84,15 @@ Describe the current visible shape of each layer, not the action that changed it
 | Accessories | |
 | Damage or displacement | |
 
-> Undergarment layers, skin marks (blush/tears, pinkening), and anatomy visibility flags are tracked only when the opt-in module `modules/intimate-wardrobe-and-reactions.md` is enabled.
-
-#### Head Direction & Eyeline
-- **Head direction:**
-- **Eyeline / gaze target:** → goes into the fence as `Expression: <facial expression>, gaze <direction/target>`
-- **Expression:**
-
-#### Hands & Active Props
-| Hand (L / R) | Visible? | Open / closed / gripping | Object | Contact point / location relative to torso |
-| --- | --- | --- | --- | --- |
-| Left | | | | |
-| Right | | | | |
-
-#### Physical Contacts, Support Surface & Elevated Support
-Write each contact as **whose + body part/object + contacts + location**, e.g., "his left palm against her right shoulder", "her right boot planted on the overturned chair seat".
-
-| Contact (whose + body part/object + contacts + location) | Essential to the beat? | Visible from camera? |
+#### Persistent Props, Marks & Injuries
+| Item (persistent prop / mark / injury) | Present state (visible geometry) | Visible in crop? |
 | --- | --- | --- |
 | | | |
 
-- **Support surface:** (ground / seat / held by / leaning on)
-- **Elevated support status:** grounded | elevated, supported by ___
-- **Weight distribution:**
+> Undergarment layers, skin marks (blush/tears written as visible skin geometry, pinkening), and anatomy visibility flags are tracked here, in this project's own copy, only when the opt-in module `modules/intimate-wardrobe-and-reactions.md` is enabled.
+
+#### Support Notes (persistent only)
+- **Default support context:** (e.g., standing on the workshop floor) — per-instant support, weight, hands, and contacts are recorded per Panel ID in `panel-specs/`.
 - **Furniture/props rule:** never insert furniture or new support props without user authorization.
 
 #### Approved Secondary Locks
@@ -94,13 +102,12 @@ Write each contact as **whose + body part/object + contacts + location**, e.g., 
 
 ## Per-Panel State Delta Log
 
-Lightweight ledger of every state change by Panel ID. To regenerate an earlier panel, start from the state range that covers its ID and apply only the deltas up to that ID.
+Ledger of every persistent change and every correction, by Panel ID, with explicit scope.
 
-| Panel ID | Character | Changed layer / hand / contact / gaze / mark | New visible geometry | Lock version | Date / rationale |
-| --- | --- | --- | --- | --- | --- |
-| P01-A | | (page-start state) | | | |
-| P01-B | | | | | |
-| P01-C | | | | | |
+| Panel ID | Character | Scope (panel-only / persistent) | Changed persistent layer / prop / mark (or corrected transient field) | New visible geometry | Adjacent-panel + `Atmosphere:` check | Lock version | Date / rationale |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| P01-A | | persistent (page-start) | | | | | |
+| P01-B | | | | | | | |
 
 ## Limb Count Reference
 | Character | Arms | Hands | Legs | Notes |

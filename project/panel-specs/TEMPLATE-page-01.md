@@ -1,12 +1,12 @@
 # Page 01 — Panel Specs
 
 **Owners:** Visual Director (VD) + Storyboard & Continuity (SB); QC recorded by Main
-**Framework Version:** v2.0 · **Project Version:** v0.1 (template)
+**Framework Version:** v2.0.1 · **Project Version:** v0.1 (template)
 **Lock Version referenced:** v0.1
 **Bible Version referenced:** v0.1
 **Reference:** `reference/visual-director-template-pack.md` (T18 Insert Shot, T19 Comic / Manga Page) — planning reference only
 
-> Each spec field notes where it lands in the prompt fence: `→ Field:` or **[Internal QC only]**. Present-state facts are referenced from `continuity-locks.md` by Panel ID, not re-decided here.
+> Each spec field notes where it lands in the prompt fence: `→ Field:` or **[Internal QC only]**. Persistent story state (wardrobe, persistent props/marks/injuries) is referenced from `continuity-locks.md` by the range covering the Panel ID. **Transient per-panel state** (hands, contacts, support, head direction, gaze, expression) is recorded here, in each panel's Character Physical Inventory.
 
 ## Page Map (VD)
 
@@ -81,8 +81,8 @@ Repeat per character, in Spatial Anchor Order. Reference present state as `locks
 - **Frame placement:** left / center / right of the panel → `Pose:`
 - **Relative height (only when both characters present):** → `Pose:`
 - **Torso lean / facing:** → `Pose:`
-- **Head direction:** → `Expression:` (with gaze) or `Pose:` for head orientation
-- **Eyeline / gaze target:** → `Expression:` as `, gaze <direction/target>`
+- **Head direction (head turn / angle):** → `Pose:`
+- **Eyeline / gaze target:** → `Expression:` as `, gaze <direction/target>` (omit when no face/eyeline is visible; QC = `N/A`)
 - **Limb count check:** arms __ / hands __ / legs __ (expected 2/2/2) — **[Internal QC only]**
 - **Weight / support:** → `Pose:`
 - **Hands:** left — (visible? open/gripping? object? contact?) ; right — (visible? open/gripping? object? contact?) → `Hands:`
@@ -100,7 +100,7 @@ Repeat per character, in Spatial Anchor Order. Reference present state as `locks
 - **Silent:** false (set `true` and leave the table empty if the panel has no dialogue; blank bubbles are allowed for later lettering and are written as `Dialogue: blank speech bubble, tail to [speaker], [placement]`)
 
 ### Continuity From Previous Panel
-- **Changed:** (see State Delta Log in `continuity-locks.md`)
+- **Changed:** persistent changes (see State Delta Log in `continuity-locks.md`, with panel-only / persistent scope) and transient per-panel changes (hands, contacts, gaze, expression)
 - **Unchanged (carried locks, restated in full in the prompt):**
 - **Crop visibility check:** which locked details are inside the crop
 - **Contact visibility check:** is every contact essential to the beat visible from this camera angle? yes | no — if no, note the fix
@@ -122,7 +122,7 @@ No numerical quality scores. Record pass/fail per check, then describe findings 
 | Field order: Style → Scene → characters → Camera → Location → Atmosphere | | | | |
 | `Scene:` at top of panel; `Camera:` free of scene details | | | | |
 | Identity verbatim (adult status explicit); `Clothes:` from locks | | | | |
-| Gaze present in `Expression:` | | | | |
+| Gaze present in `Expression:` (or `N/A`: object-only insert / rear view, no visible face/eyeline) | | | | |
 | Contacts / support explicit | | | | |
 | One frozen instant; wording lint (no "same as", "still wearing/holding/‹verb-ing›", "again") | | | | |
 | Dialogue ≤6 words (default), tail/no-go cue | | | | |
@@ -142,6 +142,7 @@ No numerical quality scores. Record pass/fail per check, then describe findings 
 | Expression / gaze mismatch | | | | |
 | Speech bubble ownership / placement | | | | |
 | Proportion drift | | | | |
+| Apparent age reads clearly adult | | | | |
 | Element mixing across panels | | | | |
 | Panel positions / % / reading order match Page Map; no extra row | | | | |
 | Soft conflicts | | | | |

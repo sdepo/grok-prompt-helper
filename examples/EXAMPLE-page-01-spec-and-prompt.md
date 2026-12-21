@@ -1,6 +1,7 @@
 # Example — Page 01 Spec and Prompt (filled)
 
-**Framework Version:** v2.0 · **Project Version:** v0.1 (example)
+**Framework Version:** v2.0.1 · **Project Version:** v0.1 (example)
+**Opt-in module enabled:** no
 **Purpose:** a concise, filled-in multi-panel flow plus one dependency-limited correction. Text example only; no image has been generated or tested yet. Blank masters keep their `TEMPLATE-` prefix in `project/panel-specs/` and `project/prompts/`.
 
 **Scene:** On a rainy night, adult courier Mara arrives at adult mechanic Juno's garage with a dented metal case. Juno opens the case; inside is a brass compass, shown in an overlapping insert. Both characters are adults.
@@ -29,27 +30,30 @@ Relative height lock (when Mara and Juno both present): Mara's eyes are level wi
 
 ## 2. Continuity Locks excerpt
 
-**Panel ID Registry**
+**Panel ID Registry** (position cues live in the Page Map below)
 
-| Panel ID | Position cue | Role |
+| Panel ID | Sequence | Role |
 | --- | --- | --- |
-| P01-A | Top-left (48% W × 46% H) | major — arrival |
-| P01-B | Top-right (48% W × 46% H) | major — case opened |
-| P01-C | Bottom full-width (96% W × 50% H) | major — reaction |
-| P01-D | Bottom-right inset (22% W × 20% H, overlapping the bottom-right corner of P01-C) | overlapping insert — compass detail |
+| P01-A | 1 | major — arrival |
+| P01-B | 2 | major — case opened |
+| P01-C | 3 | major — reaction |
+| P01-D | 4 | overlapping insert — compass detail |
 
-**Present state**
-- Mara — Applies from P01-A · Applies through P01-C: rain jacket zipped, hood resting flat against her upper back, rain droplets on the shoulders; black cargo pants; brown boots. Left hand: gripping the case handle at her side (P01-A); both hands empty from P01-B on.
-- Juno — Applies from P01-A · Applies through P01-C: default coveralls. P01-B onward: both hands on the open case lid and base.
+**Persistent state** (wardrobe and persistent props only; hands, contacts, gaze, and expression are transient and live in the panel spec)
+
+- **Mara — Applies from P01-A · Applies through P01-A:** mustard-yellow rain jacket zipped to the chin, hood resting flat against her upper back, rain droplets on the shoulders; black cargo pants; brown lace-up boots. Persistent prop: dented metal case carried by its handle in her left hand.
+- **Mara — Applies from P01-B · Applies through P01-C:** same rain jacket, hood, cargo pants, and boots; rain droplets fading. Persistent prop: none carried (the dented metal case now rests on the workbench).
+- **Juno — Applies from P01-A · Applies through P01-C:** default (fallback) — navy mechanic coveralls with sleeves rolled to the elbows, gray t-shirt, black work boots. No wardrobe change on this page, so one range covers it.
+
+Mara's range closes at P01-A because her persistent prop changes at P01-B (she hands the case over). Transient hand and contact changes are tracked per panel in the spec, not inside ranges.
 
 **Per-Panel State Delta Log**
 
-| Panel ID | Character | Changed | New visible geometry |
-| --- | --- | --- | --- |
-| P01-A | Mara | page-start | left hand gripping the dented metal case handle at her left side |
-| P01-B | Mara | case handed over | both hands empty, arms relaxed at her sides; case on the workbench |
-| P01-B | Juno | opens case | left hand on the case base, right hand lifting the lid open |
-| P01-C | Mara, Juno | expressions | Mara: wary; Juno: surprised |
+| Panel ID | Character | Scope | Changed | New visible geometry |
+| --- | --- | --- | --- | --- |
+| P01-A | Mara | persistent (page-start) | page-start | carrying the dented metal case |
+| P01-B | Mara | persistent | case handed over | case rests on the workbench; Mara carries nothing |
+| P01-B | Juno | persistent (page-start) | page-start | default coveralls |
 
 ## 3. Panel Spec excerpt (Page Map)
 
@@ -66,14 +70,25 @@ Relative height lock (when Mara and Juno both present): Mara's eyes are level wi
 
 Insert P01-D answers: "What is inside the case?" It overlaps P01-C's bottom-right corner; no faces, key hands, or bubbles sit in that corner.
 
+**Transient per-panel state (panel spec)**
+
+| Panel ID | Character | Hands / contacts | Expression, gaze |
+| --- | --- | --- | --- |
+| P01-A | Mara | left hand gripping the case handle at her left side; right hand relaxed at her right side | alert, gaze straight ahead into the garage |
+| P01-B | Juno | left hand flat on the case base; right hand lifting the lid open | focused, gaze down into the case |
+| P01-B | Mara | both hands empty, relaxed at her sides | curious, gaze down into the case |
+| P01-C | Juno | both hands resting on the near edge of the open case, left of center | surprised, eyebrows raised, gaze down into the case |
+| P01-C | Mara | both hands clasped together in front of her waist, left of the panel center | wary, gaze down into the case |
+| P01-D | — | none (object) | N/A (object-only insert) |
+
 ## 4. Final copy-ready fence (v2 grammar)
 
 ```text
 Style: clean manga linework, black ink, screentone shading, muted blue-gray palette with warm amber accents
-[Portrait page | Reading order: left-to-right | Top-left (48% W × 46% H) | Top-right (48% W × 46% H) | Bottom full-width (96% W × 50% H) | Bottom-right inset (22% W × 20% H, overlapping the bottom-right corner of the bottom panel) | narrow white gutters between panels]
+Portrait page | Reading order: left-to-right | Top-left (48% W × 46% H) | Top-right (48% W × 46% H) | Bottom full-width (96% W × 50% H) | Bottom-right inset (22% W × 20% H, overlapping the bottom-right corner of the bottom panel) | narrow white gutters between panels
 
 Top-left (48% W × 46% H)
-Scene: open garage doorway, rain streaks falling outside, wet concrete threshold, dented rectangular metal case
+Scene: open garage doorway, rain streaks falling outside, wet concrete threshold
 Character: Mara, adult woman, late 20s, short choppy black hair with a white streak at the left temple, sharp gray eyes, petite adult build
 Clothes: mustard-yellow rain jacket zipped to the chin, hood resting flat against her upper back, rain droplets on the shoulders, black cargo pants, brown lace-up boots
 Hands: left hand gripping the metal case handle at her left side; right hand relaxed at her right side
@@ -85,31 +100,31 @@ Atmosphere: cold blue night light outside, warm amber light spilling from inside
 Top-right (48% W × 46% H)
 Scene: cluttered garage workbench, pegboard of wrenches on the wall behind, dented metal case on the bench with its lid raised
 Character: Juno, adult man, early 30s, shaved head, short dark beard, brown eyes, tall broad-shouldered adult build
-Clothes: navy mechanic coveralls with sleeves rolled to the elbows, gray t-shirt, black work boots
+Clothes: navy mechanic coveralls with sleeves rolled to the elbows, gray t-shirt
 Hands: left hand flat on the case base; right hand lifting the lid open
 Expression: focused, gaze down into the case
 Pose: standing on the left side of the frame, leaning slightly forward over the bench
-Character: Mara, adult woman, late 20s, short choppy black hair with a white streak at the left temple, sharp gray eyes, petite adult build, her eyes level with Juno's shoulder
+Character: Mara, adult woman, late 20s, short choppy black hair with a white streak at the left temple, sharp gray eyes, petite adult build
 Clothes: mustard-yellow rain jacket zipped to the chin, hood resting flat against her upper back, black cargo pants
 Hands: both hands empty, relaxed at her sides
 Expression: curious, gaze down into the case
-Pose: standing on the right side of the frame beside Juno, torso turned toward the bench
+Pose: standing on the right side of the frame beside Juno, torso turned toward the bench, her eyes level with Juno's shoulder
 Camera: eye-level medium shot, 50mm, slight three-quarter perspective, framed from heads to waists
 Atmosphere: warm amber work-lamp light from above, faint blue window light
 
 Bottom full-width (96% W × 50% H)
-Scene: open dented metal case on the workbench between the two figures, dark foam lining, bottom-right corner of the panel kept clear of faces and hands
+Scene: open dented metal case on the workbench between the two figures, dark foam lining, empty bench surface in the bottom-right corner of the panel
 Character: Juno, adult man, early 30s, shaved head, short dark beard, brown eyes, tall broad-shouldered adult build
 Clothes: navy mechanic coveralls with sleeves rolled to the elbows, gray t-shirt
-Hands: both hands resting on the edges of the open case
+Hands: both hands resting on the near edge of the open case, left of center
 Expression: surprised, eyebrows raised, gaze down into the case
+Dialogue: "Where did you find this?" — tail to Juno, upper left, clear of faces
 Pose: standing on the left side of the frame, leaning over the bench
-Character: Mara, adult woman, late 20s, short choppy black hair with a white streak at the left temple, sharp gray eyes, petite adult build, her eyes level with Juno's shoulder
+Character: Mara, adult woman, late 20s, short choppy black hair with a white streak at the left temple, sharp gray eyes, petite adult build
 Clothes: mustard-yellow rain jacket zipped to the chin, hood resting flat against her upper back
-Hands: both hands empty, fingers resting on the bench edge
-Expression: wary, level 1 blush, gaze down into the case
-Pose: standing on the right side of the frame, shoulders slightly raised
-Dialogue: "Where did you find this?" — tail to Mara, upper right, clear of faces
+Hands: both hands empty, clasped together in front of her waist, left of the panel center
+Expression: wary, gaze down into the case
+Pose: standing in the center-right of the frame beside Juno, shoulders slightly raised, her eyes level with Juno's shoulder, both figures and their hands left of the bottom-right corner
 Camera: slightly high angle medium-wide shot, 35mm, framed from heads to the bench top
 Atmosphere: warm amber work-lamp light, soft shadows under the bench
 
@@ -123,23 +138,36 @@ Atmosphere: warm amber highlight on the brass
 
 **User correction (after generation):** "In the top-right panel, Juno's left hand should be holding a flashlight, not resting on the case."
 
+**Scope declaration:** the user named only the top-right panel, so the scope is **panel-only (P01-B)** unless the user confirms it is a persistent story change. If it were persistent, Juno would carry the flashlight from P01-B onward, and every later panel where his left hand is visible would be updated through new ranges.
+
 | Step | What happens |
 | --- | --- |
 | 1. Identify the corrected fact | Juno's left hand @ P01-B holds a flashlight. |
-| 2. Find dependencies | Juno's `Hands:` in P01-B (left hand); the case base needs a new support because his left hand no longer holds it → case rests flat on the bench; add the flashlight to P01-B `Scene:` only if it is set down (it is not). Later panels: check whether Juno holds the flashlight in P01-C — the user did not say so, so P01-C stays as approved. |
-| 3. Update locks | Add a State Delta Log row: `P01-B | Juno | left hand | left hand gripping a black flashlight, beam angled into the case`; close nothing else. Bump project lock version. |
-| 4. Update spec | P01-B Character Physical Inventory for Juno: left hand gripping flashlight. P01-A, P01-C, P01-D unchanged. |
-| 5. Update prompt | Change only P01-B Juno's `Hands:` line to `Hands: left hand gripping a black flashlight, beam angled into the case; right hand lifting the lid open`. Every other line in every panel stays byte-identical. |
-| 6. Retake | Regenerate the page; if only P01-B fails or the layout drifts, use the single-panel fallback fence for P01-B and composite. |
+| 2. Declare scope | **Panel-only (P01-B)** — the user named one panel. Ask the user only if the wording suggests the flashlight stays in later panels. |
+| 3. Find direct dependencies | Juno's `Hands:` in P01-B (left hand). The case base loses his left hand as support → the case rests flat on the bench (already true in `Scene:`: "dented metal case on the bench"). The flashlight is held, so it is attached to the character and belongs in `Hands:`, not `Scene:`. |
+| 4. Adjacent-panel continuity check | **P01-A (previous):** Mara is alone in the doorway; Juno is not present → no change. **P01-C (next):** Juno's hands rest on the near edge of the open case and no flashlight is visible. Because the scope is panel-only, P01-C stays as approved; the log records that this was checked, not assumed. If the user had declared the change persistent, P01-C would be updated to show the flashlight where Juno's hand is visible. |
+| 5. `Atmosphere:` lighting dependency check | The flashlight beam adds a light source. **P01-B:** add the beam's visible light to P01-B `Atmosphere:` → `warm amber work-lamp light from above, faint blue window light, narrow white flashlight beam lighting the inside of the case`. **P01-C:** panel-only scope, so its lighting stays as approved. **P01-D:** the insert shows the compass under the work-lamp; no change under panel-only scope. |
+| 6. Update locks | Add a State Delta Log row: `P01-B \| Juno \| panel-only \| left hand (transient, corrected in spec) \| left hand gripping a black flashlight, beam angled into the case \| adjacent P01-A/P01-C checked; P01-B Atmosphere updated for beam`. No persistent range opens or closes, because hands are transient and the scope is panel-only. Bump the project lock version. |
+| 7. Update spec | P01-B Character Physical Inventory for Juno: left hand gripping flashlight; P01-B light includes the beam. P01-A, P01-C, P01-D unchanged. |
+| 8. Update prompt | Change P01-B Juno's `Hands:` line to `Hands: left hand gripping a black flashlight, beam angled into the case; right hand lifting the lid open`, and P01-B `Atmosphere:` to include `narrow white flashlight beam lighting the inside of the case`. Every other line in every panel stays byte-identical. |
+| 9. Retake | Regenerate the page; if only P01-B fails or the layout drifts, use the single-panel fallback fence for P01-B and composite. |
 
-**Changed:** P01-B → Juno → `Hands:` (primary field).
+**Changed:** P01-B → Juno → `Hands:` (primary field); P01-B → `Atmosphere:` (lighting dependency of the beam).
 **Locked / unchanged:** `Style:`, layout header, all of P01-A, P01-C, P01-D, Mara's blocks in P01-B, Juno's identity, clothes, expression, gaze, pose, and camera in P01-B.
 
-**Corrected P01-B Juno block (only the Hands line differs):**
+**Corrected P01-B Juno block and panel lighting (only the Hands and Atmosphere lines differ):**
 ```text
 Character: Juno, adult man, early 30s, shaved head, short dark beard, brown eyes, tall broad-shouldered adult build
-Clothes: navy mechanic coveralls with sleeves rolled to the elbows, gray t-shirt, black work boots
+Clothes: navy mechanic coveralls with sleeves rolled to the elbows, gray t-shirt
 Hands: left hand gripping a black flashlight, beam angled into the case; right hand lifting the lid open
 Expression: focused, gaze down into the case
 Pose: standing on the left side of the frame, leaning slightly forward over the bench
+...
+Atmosphere: warm amber work-lamp light from above, faint blue window light, narrow white flashlight beam lighting the inside of the case
 ```
+
+## 6. Generation Log (live-test format)
+
+| Date | Page / Panel ID | Mode | Model/Version | Aspect Ratio | Variant ID | Prompt Char Count | Lock Version | Bible Version | Post-Gen Verdict | Retakes / Composite? | Status/Retake Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| | Page 01 | fresh | | 2:3 portrait | baseline | | v0.1 | v0.1 | | | not yet generated |

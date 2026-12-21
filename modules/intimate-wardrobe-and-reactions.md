@@ -1,12 +1,16 @@
 # Opt-in Module — Intimate Wardrobe & Reactions
 
-**Framework Version:** v2.0
+**Framework Version:** v2.0.1
 **Status:** opt-in. Load this module only when the user requests intimate, reaction-heavy, or restraint content. Ordinary action, comedy, or drama projects use the core files without these fields.
 **Owners:** Storyboard & Continuity (SB) records the state; Visual Director (VD) approves visibility/intent; Prompt-Format (PF) places it in the fence.
 
+## Storage rule — reusable schema only
+
+This file holds **reusable instructions and blank schema only**. Populated module state (blush/tears, skin marks, anatomy visibility, undergarment progression) is stored inside **each project's own `continuity-locks.md`** (in the Active Project Root), never edited into this shared repo-root `modules/` file, so projects never contaminate one another. The tables below are blank forms to copy into the project's locks file.
+
 ## Prerequisite — mandatory adult framing
 
-Every character referenced by this module must carry explicit adult-status framing in `project/visual-bible.md` (e.g., "adult woman, late 20s"), and that adult status is repeated in every prompt that shows the character, including inserts. If adult status is missing, stop and ask the user before using this module. Builds and proportions are phrased as adult builds.
+Every character referenced by this module must carry explicit adult-status framing in the project's `visual-bible.md` (e.g., "adult woman, late 20s"), and that adult status is repeated in every prompt that shows the character, including inserts. If adult status is missing, stop and ask the user before using this module. Builds and proportions are phrased as adult builds.
 
 ## 1. Blush / Tears Scales (SB)
 
@@ -17,7 +21,7 @@ Every character referenced by this module must carry explicit adult-status frami
 | 2 | clear red blush across cheeks and nose bridge | tears welling along the lower lids |
 | 3 | deep blush spreading to ears and neck | tears running down the cheeks |
 
-Fence placement: `Expression:` (e.g., `Expression: embarrassed, level 2 blush across cheeks and nose bridge, gaze down to the left`).
+Fence placement: `Expression:`, serialized as the **visible skin/face geometry text** from the table, never the raw level shorthand (e.g., `Expression: embarrassed, clear red blush across cheeks and nose bridge, gaze down to the left` — not `level 2 blush`). Levels are internal tracking only.
 
 ## 2. Skin Marks / Pinkening (SB)
 
@@ -45,7 +49,7 @@ Track undergarment layers only when visible. Use visible geometry, not process l
 | --- | --- | --- | --- |
 | | | | |
 
-Fence placement: `Clothes:`, sourced from this module's table for that Panel ID.
+Fence placement: `Clothes:`, sourced from the populated undergarment table in the project's `continuity-locks.md` for that Panel ID.
 
 ## 5. T12 — Restraint / Capture Checks
 
@@ -57,4 +61,4 @@ When using T12 from the reference pack:
 - [ ] T12 output compiled into the authoritative v2 field order (`Style → Scene → Characters → Camera → Location → Atmosphere`).
 
 ## QC additions (non-numeric)
-Add to the page spec's Pre-Gen and Post-Gen QC tables when this module is enabled: blush/tears level matches lock; skin marks match lock; visible undergarment state matches lock; anatomy visibility matches crop.
+Add to the page spec's Pre-Gen and Post-Gen QC tables when this module is enabled: blush/tears visible geometry matches lock; skin marks match lock; visible undergarment state matches lock; anatomy visibility matches crop; apparent age reads clearly adult.
