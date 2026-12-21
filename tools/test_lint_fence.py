@@ -1,0 +1,157 @@
+#!/usr/bin/env python3
+"""Unit tests for tools/lint_fence.py (stdlib unittest).
+
+Run from the repo root:  python3 tools/test_lint_fence.py
+Each deliberately broken fixture must FAIL (exit 1) and report its expected rule ID.
+The shipped example must PASS (exit 0) with 0 errors and 0 warnings.
+"""
+import os
+import subprocess
+import sys
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+LINT = os.path.join(HERE, "lint_fence.py")
+EXAMPLE = os.path.join(ROOT, "examples", "EXAMPLE-page-01-spec-and-prompt.md")
+F = chr(96) * 3
+
+HEADER = """Mode: Multi-Panel | Panels: 4/4 (4 distinct Camera: blocks)
+Beats: P1 "Mara arrives at the garage" → Mara in the doorway · P2 "Juno opens the case" → lid halfway up · P3 "Both look down into the case" → both lean over the case · P4 "Inside is a brass compass" → compass close-up
+Shots: P1 low-angle three-quarter wide shot · P2 eye-level over-the-shoulder medium shot · P3 high-angle wide shot from the side · P4 overhead extreme close-up
+Omitted (crop/angle/occlusion): none | Scales: none"""
+
+GOOD_FENCE = """Style: clean manga linework
+Portrait page | Reading order: left-to-right | Top-left (48% W × 46% H) | Top-right (48% W × 46% H) | Bottom full-width (96% W × 50% H) | Bottom-right inset (22% W × 20% H, overlapping the bottom-right corner of the bottom panel) | narrow white gutters
+
+Top-left (48% W × 46% H)
+Camera: low-angle three-quarter wide shot, 24mm, framed from head to boots
+Scene: open garage doorway, rain streaks falling outside
+Character: Mara, adult woman, late 20s, short black hair, gray eyes, petite adult build
+Clothes: mustard-yellow rain jacket zipped to the chin, black cargo pants, brown lace-up boots
+
+Top-right (48% W × 46% H)
+Camera: eye-level over-the-shoulder medium shot from behind Mara, 50mm, framed from heads to waists
+Scene: cluttered garage workbench, dented metal case with its lid raised halfway
+Character: Juno, adult man, early 30s, shaved head, short dark beard, tall broad-shouldered adult build
+Clothes: navy mechanic coveralls, gray t-shirt
+
+Bottom full-width (96% W × 50% H)
+Camera: high-angle wide shot from the side, 35mm, framed from heads to the bench top
+Scene: open dented metal case on the workbench between the two figures
+Character: Juno, adult man, early 30s, shaved head, short dark beard, tall broad-shouldered adult build
+Clothes: navy mechanic coveralls, gray t-shirt
+
+Bottom-right inset (22% W × 20% H, overlapping the bottom-right corner of the bottom panel)
+Camera: overhead extreme close-up, 85mm, tight crop on the compass
+Scene: dark foam lining, a palm-sized round brass compass
+"""
+
+
+def doc(header, fence):
+    parts = []
+    if header is not None:
+        parts.append(F + "text\n" + header + "\n" + F + "\n\n")
+    parts.append(F + "text\n" + fence + F + "\n")
+    return "# fixture\n\n" + "".join(parts)
+
+
+def run(text):
+    p = subprocess.run([sys.executable, LINT, "-"], input=text, capture_output=True, text=True)
+    return p.returncode, p.stdout + p.stderr
+
+
+def run_file(path):
+    p = subprocess.run([sys.executable, LINT, path], capture_output=True, text=True)
+    return p.returncode, p.stdout + p.stderr
+
+
+class LintFenceTests(unittest.TestCase):
+    def assert_fails_with(self, text, rule):
+        code, out = run(text)
+        self.assertEqual(code, 1, "expected FAIL exit 1, got %s\n%s" % (code, out))
+        self.assertIn("FAIL", out)
+        self.assertIn("[" + rule + "]", out, "expected rule %s in output:\n%s" % (rule, out))
+
+    def test_00_control_good_fixture_passes(self):
+        code, out = run(doc(HEADER, GOOD_FENCE))
+        self.assertEqual(code, 0, out)
+        self.assertIn("0 error(s), 0 warning(s)", out)
+
+    def test_01_missing_header(self):
+        self.assert_fails_with(doc(None, GOOD_FENCE), "HEADER_PRESENT")
+
+    def test_01b_checkmark_header(self):
+        self.assert_fails_with(doc(HEADER.replace("Scales: none", "Scales: none \u2713"), GOOD_FENCE), "HEADER_PRESENT")
+
+    def test_02_four_claimed_one_actual(self):
+        one = """Style: clean manga linework
+Camera: eye-level medium-wide shot, 35mm
+Scene: open garage doorway, rain streaks falling outside
+Character: Mara, adult woman, late 20s, short black hair, gray eyes, petite adult build
+"""
+        self.assert_fails_with(doc(HEADER, one), "PANEL_COUNT_MATCH")
+
+    def test_03a_duplicate_camera(self):
+        fence = GOOD_FENCE.replace(
+            "Scene: cluttered garage workbench, dented metal case with its lid raised halfway",
+            "Camera: eye-level over-the-shoulder medium shot from behind Mara, 50mm, framed from heads to waists\nScene: cluttered garage workbench, dented metal case with its lid raised halfway", 1)
+        self.assert_fails_with(doc(HEADER, fence), "CAMERA_BEFORE_SCENE")
+
+    def test_03b_scene_before_camera(self):
+        fence = GOOD_FENCE.replace(
+            "Camera: low-angle three-quarter wide shot, 24mm, framed from head to boots\nScene: open garage doorway, rain streaks falling outside",
+            "Scene: open garage doorway, rain streaks falling outside\nCamera: low-angle three-quarter wide shot, 24mm, framed from head to boots", 1)
+        self.assert_fails_with(doc(HEADER, fence), "CAMERA_BEFORE_SCENE")
+
+    def test_04_three_medium_front_facing(self):
+        fence = GOOD_FENCE.replace("Camera: low-angle three-quarter wide shot, 24mm, framed from head to boots",
+                                   "Camera: eye-level medium shot, straight-on, framed from head to waist")
+        fence = fence.replace("Camera: eye-level over-the-shoulder medium shot from behind Mara, 50mm, framed from heads to waists",
+                              "Camera: eye-level medium shot, front-facing, framed from heads to waists")
+        fence = fence.replace("Camera: high-angle wide shot from the side, 35mm, framed from heads to the bench top",
+                              "Camera: eye-level medium shot, straight-on view, framed from heads to the bench top")
+        self.assert_fails_with(doc(HEADER, fence), "SHOT_VARIETY")
+
+    def test_04b_duplicate_camera_cues(self):
+        fence = GOOD_FENCE.replace("Camera: high-angle wide shot from the side, 35mm, framed from heads to the bench top",
+                                   "Camera: low-angle three-quarter wide shot, 24mm, framed from head to boots")
+        self.assert_fails_with(doc(HEADER, fence), "SHOT_VARIETY")
+
+    def test_05a_scene_aftermath(self):
+        fence = GOOD_FENCE.replace("Scene: open dented metal case on the workbench between the two figures",
+                                   "Scene: the aftermath in the garage, open dented metal case on the workbench")
+        self.assert_fails_with(doc(HEADER, fence), "SCENE_PURITY")
+
+    def test_05b_scene_timer_fading(self):
+        fence = GOOD_FENCE.replace("Scene: open garage doorway, rain streaks falling outside",
+                                   "Scene: open garage doorway, timer fading on the wall")
+        self.assert_fails_with(doc(HEADER, fence), "SCENE_PURITY")
+
+    def test_06_unanchored_large_red_bow(self):
+        fence = GOOD_FENCE.replace("Clothes: mustard-yellow rain jacket zipped to the chin, black cargo pants, brown lace-up boots",
+                                   "Clothes: mustard-yellow rain jacket zipped to the chin, large red bow at the collar, black cargo pants")
+        self.assert_fails_with(doc(HEADER, fence), "ANCHORED_SCALE")
+
+    def test_06b_anchored_bow_passes(self):
+        fence = GOOD_FENCE.replace("Clothes: mustard-yellow rain jacket zipped to the chin, black cargo pants, brown lace-up boots",
+                                   "Clothes: mustard-yellow rain jacket zipped to the chin, collar-width red bow at the collar, black cargo pants")
+        code, out = run(doc(HEADER, fence))
+        self.assertEqual(code, 0, out)
+
+    def test_07_back_bow_on_straight_on_panel(self):
+        fence = GOOD_FENCE.replace("Camera: low-angle three-quarter wide shot, 24mm, framed from head to boots",
+                                   "Camera: eye-level wide shot, straight-on, framed from head to boots")
+        fence = fence.replace("Clothes: mustard-yellow rain jacket zipped to the chin, black cargo pants, brown lace-up boots",
+                              "Clothes: mustard-yellow rain jacket zipped to the chin, red bow at the back bow position, hood resting flat against her upper back")
+        self.assert_fails_with(doc(HEADER, fence), "ANGLE_VISIBILITY")
+
+    def test_08_shipped_example_passes_clean(self):
+        code, out = run_file(EXAMPLE)
+        self.assertEqual(code, 0, out)
+        self.assertIn("PASS", out)
+        self.assertIn("0 error(s), 0 warning(s)", out)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

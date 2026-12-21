@@ -1,7 +1,7 @@
 # Page 01 — Panel Specs
 
 **Owners:** Visual Director (VD) + Storyboard & Continuity (SB); QC recorded by Main
-**Framework Version:** v2.1 · **Project Version:** v0.1 (template)
+**Framework Version:** v2.2-candidate · **Project Version:** v0.1 (template)
 **Lock Version referenced:** v0.1
 **Bible Version referenced:** v0.1
 **Reference:** `reference/visual-director-template-pack.md` (T18 Insert Shot, T19 Comic / Manga Page) — planning reference only
@@ -118,7 +118,7 @@ Repeat per character, in Spatial Anchor Order. Reference present state as `locks
 - **Changed:** persistent changes (see State Delta Log in `continuity-locks.md`, with panel-only / persistent scope) and transient per-panel changes (hands, contacts, gaze, expression)
 - **Unchanged (carried locks, restated in full in the prompt):**
 - **Crop visibility check:** which locked details are inside the crop
-- **Visible from camera:** ___ | **Omitted (crop/angle/occlusion):** ___ (whole items only; feeds the `Omitted` line of the Pre-Fence Evidence Header, `SKILL.md` §4A)
+- **Visible from camera:** ___ | **Omitted (crop/angle/occlusion):** ___ (whole items only; feeds the `Omitted` line of the Pre-Fence Evidence Header, `SKILL.md`)
 - **Contact visibility check:** is every contact essential to the beat visible from this camera angle? yes | no — if no, note the fix
 
 ---
@@ -176,4 +176,4 @@ No numerical quality scores. Record pass/fail per check, then describe findings 
 - **Recommended fixes:**
 - **Verdict:** ACCEPT | RETAKE | RE-PLAN
 - **Corrective Field:** (the primary field to change, plus only fields that physically depend on it)
-- **Fallback:** if the page layout keeps drifting or only one panel fails, use the per-panel generate-and-composite fallback (`SKILL.md` §8).
+- **Fallback:** if the page layout keeps drifting or only one panel fails, use the per-panel generate-and-composite fallback (`reference/framework-reference.md` §8).

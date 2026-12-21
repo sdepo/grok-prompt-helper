@@ -1,7 +1,7 @@
 # Visual Bible
 
 **Owner:** Visual Director (VD)
-**Framework Version:** v2.1 · **Project Bible Version:** v0.1 (template)
+**Framework Version:** v2.2-candidate · **Project Bible Version:** v0.1 (template)
 **Reference:** `reference/visual-director-template-pack.md` (T01 Character Hero, T02 Outfit Showcase, Clothing State Rule, Constraint Rule) — planning reference only
 
 ## 1. Project Metadata
