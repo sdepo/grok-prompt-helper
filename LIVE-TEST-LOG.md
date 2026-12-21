@@ -91,4 +91,4 @@ A root-cause audit of v1 → v2.1 (fresh clone at `750d684`, reviewed with ChatG
 - **Bundle, not ablation:** Arm B changed the slimmed runtime `SKILL.md`, the fixed example, and dropped `README.md` together. Attributing the improvement to any one change (e.g., stale example + load) is a supported hypothesis, not an isolated result.
 - Under the tightened linter, Arm B is **3/5**, not 5/5, because of cropped-out footwear on waist-level crops. Arm B is still better than Arm A (1/5 tightened) on rear-detail leaks and shot variety, but crop-based footwear omission is not solved by the candidate.
 
-**Status:** observed (N=1). Merge decision pending review of the Arm B crop findings.
+**Status:** observed (N=1). Approved by Derek and merged: `v2.2-slim-candidate` merged into `main`, with the previous `main` (`v2.1` @ `750d684`) preserved on branch `v2.1-archive`. Known open items for the next pass: 2 remaining waist-crop footwear leaks in Arm B (Page 2 P2 and Page 5 P1, "brown ankle boots" in `Clothes:` on "heads to waists" / "head to waist" crops), now caught by `CROP_VISIBILITY`.
