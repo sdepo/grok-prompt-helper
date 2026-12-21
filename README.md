@@ -1,6 +1,6 @@
 # grok-prompt-helper
 
-**Framework Version:** v2.0.1 · **Project Version:** v0.1 (template)
+**Framework Version:** v2.0.2 · **Project Version:** v0.1 (template)
 
 Markdown folder flow for Grok Imagine multi-panel comic work. It keeps a persistent source of truth for visual bibles, continuity locks, panel specs, and freeze-frame prompts, so clothing, geometry, contacts, proportions, expressions, and speech bubbles don't drift between panels and iterations.
 
@@ -19,7 +19,7 @@ examples/
 └── EXAMPLE-page-01-spec-and-prompt.md # Filled multi-panel example + dependency-limited correction walkthrough
 project/
 ├── visual-bible.md                    # Visual Director: style, permanent identity, default scene wardrobe, settings
-├── continuity-locks.md                # Storyboard & Continuity: present state by Panel ID, contacts, support, deltas
+├── continuity-locks.md                # Storyboard & Continuity: persistent state by range, locked spatial layout & set geometry, deltas
 ├── panel-specs/
 │   └── TEMPLATE-page-01.md            # VD page map + SB per-panel frozen instant, Pre-Gen and Post-Gen QC
 └── prompts/
@@ -43,8 +43,8 @@ project/
 
 | Role | Owns |
 | --- | --- |
-| Grok Main | Coordinates the flow, routes changes to owners, runs final QC (Pre-Gen and Post-Gen), outputs the ready prompt fence. |
-| Visual Director (VD) | Visual intent, page map, camera, focal priority, Frozen Instant Declaration (intent). Owner of `visual-bible.md`. |
+| Grok Main | Coordinates the flow, routes changes to owners, runs final QC (Pre-Gen and Post-Gen), outputs the ready prompt fence plus the Assumptions & Suggested Dialogue notes outside the fence. |
+| Visual Director (VD) | Visual intent, page map, multi-page pacing, story-driven shot variety, camera, focal priority, title/cover page locks, Frozen Instant Declaration (intent). Owner of `visual-bible.md`. |
 | Storyboard & Continuity (SB) | Exact frozen instant, body geometry, support, contacts, Continuity Lock Inventory, clothing present-state, skin marks and anatomy visibility (when the opt-in module is enabled), deltas, limb count. Owner of `continuity-locks.md`. |
 | Prompt-Format (PF) | Literal freeze-frame template, Continuity Anchor, field boundaries, no sequential process language. Owner of `prompts/`. |
 
@@ -65,24 +65,26 @@ project/
 
 This order is the single authoritative serialization for every final prompt. The reference pack's Universal Prompt Order and T01–T25 labels are planning concepts only.
 
+**v2.0.2:** `Camera:` comes **before** `Scene:`. In live Grok Imagine tests, putting the camera first stopped legs and crops from being cut off.
+
 ```
 Style:
-Scene:        everything NOT attached to characters (visible environment, set pieces, background objects)
-Character:    ┐ verbatim Permanent Identity from visual-bible.md (incl. explicit adult status)
-Clothes:      │ present state from continuity-locks.md (fallback: Default Scene Wardrobe)
+Camera:       viewpoint, angle, height, shot distance, lens, perspective, crop ONLY — zero scene details
+Scene:        everything NOT attached to characters (visible environment, set pieces, background objects), restated concretely in every panel
+Character:    ┐ verbatim Permanent Identity from visual-bible.md (incl. explicit adult status), copied in full every time
+Clothes:      │ full present state from continuity-locks.md (fallback: Default Scene Wardrobe), copied in full every time
 Hands:        │ repeat per visible person; supporting figure first when Spatial Anchor applies;
-Expression:   │ <facial expression>, gaze <direction/target>; omit unseen subfields but keep this order;
+Expression:   │ concrete brows/eyes/mouth, gaze <direction/target>; omit unseen subfields but keep this order;
 Dialogue:     │ omit Dialogue: if silent
-Pose:         ┘
-Camera:       viewpoint, angle, height, shot distance, lens, perspective, crop ONLY — no scene details
+Pose:         ┘ explicit body geometry down to the Camera: crop boundary
 Location:     optional broader setting / architectural anchor, only if distinct from Scene:
 Atmosphere:   in-world light, weather, air, haze, color temperature
 ```
 
-- **Standalone image:** `Style:` then `Scene:`.
-- **Multi-panel page:** `Style:` first, then the layout header (orientation, reading direction, exact positions with % width × % height, gutters, overlapping insets), then `Scene:` at the **top of each panel**.
+- **Standalone image:** `Style:` → `Camera:` → `Scene:` → character blocks → `Location:` → `Atmosphere:`.
+- **Multi-panel page:** `Style:` first, then the layout header (orientation, reading direction, exact positions with % width × % height, gutters, overlapping insets). **Each panel opens with `Camera:` as its first line, followed immediately by `Scene:`**, then character blocks, `Location:`, `Atmosphere:`.
 - **Gaze / Eyeline** lives inside `Expression:`: `Expression: <facial expression>, gaze <direction/target>`.
-- **T20/T21 fences:** `Style:` first, then the reference-image directive and PRESERVE/KEEP · CHANGE · FINAL STATE lines, then the same `Scene:` → character blocks → `Camera:` → `Location:` → `Atmosphere:` block (with optional `Dialogue:`).
+- **T20/T21 fences:** `Style:` first, then the reference-image directive and PRESERVE/KEEP · CHANGE · FINAL STATE lines, then the same `Camera:` → `Scene:` → character blocks → `Location:` → `Atmosphere:` block (with optional `Dialogue:`).
 
 ## Core rules
 
@@ -94,13 +96,23 @@ Atmosphere:   in-world light, weather, air, haze, color temperature
 - **One-Fence Copy Format:** each standalone image or comic page's prompt is delivered as one self-contained code fence, ready to paste into Grok Imagine.
 - **Position + % Cues:** multi-panel prompts locate panels by position and percentage size (e.g., `Top-left (48% W × 46% H)`), not by `PANEL 1:` / `INSERT:` title text, which Grok Imagine may render as bold text.
 - **Overlapping Insets:** every insert is marked `overlapping` with the region it covers, and the layout header states the reading direction and gutters, so Grok Imagine does not add an extra row.
-- **Repeat, Never Point Back:** never write "same as", "as before", "again", or "still" as continuation ("still wearing", "still holding", "still <verb-ing>"). Freeze-frame phrases like "holds still" are fine. Repeat the full current state in every panel.
+- **Repeat, Never Point Back:** never write "same as", "as before", "again", "same room", "same <place/outfit/prop>", or "still" as continuation ("still wearing", "still holding", "still <verb-ing>"). Freeze-frame phrases like "holds still" are fine. Repeat the full current state, including concrete visible environment details in every panel's `Scene:`, in every panel.
+- **Concrete Geometry:** `Expression:` and `Pose:` never use vague mood/concept shorthand (e.g., "Expression: ready", "Expression: upset", "Pose: standing in final display pose"). `Expression:` names brows, eyes, mouth, and gaze; `Pose:` describes visible body geometry down to the `Camera:` crop boundary (torso facing, shoulders, hips, weight, leg/thigh stance when framed head-to-mid-thigh or full-body).
+- **Cuffed / Bound Wrists:** when wrists are cuffed, tied, or restrained, `Hands:` describes both wrists AND both visible hands/fingers (position, palm direction, finger curl/grip).
+- **No Compression:** never paraphrase, abbreviate, or drop the verbatim `Character:` or the full present-state `Clothes:` on later panels or later pages; copy them in full every time.
+- **Locked Spatial Layout & Set Geometry:** fixed left-to-right room/cell/bay arrangements, separation cues, and floor/wall anchors are locked in `continuity-locks.md` and restated in `Scene:`, so multi-bay or multi-cell scenes never merge or float.
 - **Identity vs. Wardrobe:** the verbatim Character Anchor holds Permanent Identity only; `Clothes:` is always sourced from `continuity-locks.md` for that Panel ID.
 - **State Ownership:** persistent story state (wardrobe, persistent marks, persistent props/injuries) lives in `continuity-locks.md` in Applies from / through ranges; transient per-panel state (hands, contacts, gaze, expression) lives in `panel-specs/`.
 - **Adult Status:** every character carries explicit adult-status framing (e.g., "adult woman, late 20s") in `visual-bible.md` and in every prompt that shows the character.
 - **Non-Numeric QC:** no invented numerical quality scores. QC records concrete strengths, likely failure modes, and recommended fixes, plus a verdict — separately for the prompt (Pre-Gen) and the rendered image (Post-Gen).
 
 ## Page default
+
+**Multi-page pacing gate (VD):** evaluate story-beat density up front and split dense multi-beat stories across multiple pages instead of crowding the whole story into one page.
+
+**Story-driven shot variety (VD):** vary shot distance, camera height, angle, or framing across consecutive panels based on what just happened and what is happening now; repeating the same default medium shot across adjacent panels is allowed only as a deliberate comedic or freeze beat.
+
+**Title / cover pages (VD):** lock the title lettering text, placement/typography, and visual setup beat up front.
 
 **3–4 panels per page by default.** **5 panels (3 major + 2 overlapping inserts) is an explicit exception**, noted with its reason in the Page Map. Each panel is one timestamp. An insert must answer a storytelling question.
 
@@ -111,3 +123,7 @@ Lens choices (35mm / 50mm / 85mm; 24mm for wide establishing shots), the positio
 ## Generate-and-composite fallback
 
 If a multi-panel % layout keeps drifting (extra row, merged or resized panels), or only one panel needs a retake, generate each panel as its own standalone fence from its Panel ID locks, retake only the failed panel, and composite the panels into the Page Map layout (positions, %, gutters, overlapping insets). Derive each panel's aspect ratio from page dimensions × its width/height % (see `SKILL.md` §8). Record every run in the Generation Log.
+
+## Assumptions & Suggested Dialogue checkpoint
+
+Whenever VD, SB, or PF fills in unspecified details (prop/sash colors, whether an item stays on across scenes, pose defaults), Main lists them as short `[Assumed — confirm]` bullets **outside** the prompt fence for the user to approve or override. Suggested short (≤6-word) dialogue lines inside the fence are allowed and encouraged when they strengthen a beat, as long as Main flags each added line outside the fence with `[Suggested dialogue — revise/drop?]`.

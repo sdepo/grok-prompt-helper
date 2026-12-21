@@ -5,7 +5,7 @@ description: Build and maintain freeze-frame Grok Imagine prompts for standalone
 
 # grok-prompt-helper — Host Entry Point
 
-**Framework Version:** v2.0.1
+**Framework Version:** v2.0.2
 **Project Version:** v0.1 (template project; each project bumps its own version independently of the framework)
 **Authoritative output grammar:** `README.md` → *Prompt field order* and `project/prompts/TEMPLATE-page-01-prompt.md`.
 
@@ -65,11 +65,14 @@ This file tells an agent (Grok Main or any single host agent) how to adopt the f
 - **Multi-agent:** separate VD, SB, and PF agents hand off in routing order; Main assembles.
 - **Single-agent sequential fallback:** when one agent runs everything, it performs the roles **in sequence — VD → SB → PF → Main** — recording each role's output under its owning file before moving on (written to disk in filesystem mode, returned as labeled blocks in paste-in mode), and marks the output "single-agent sequential pass" so later reviewers know no independent specialist review occurred. Do not skip SB's geometry/contact checks or PF's gate.
 
-## 4. Authoritative prompt grammar (v2)
+## 4. Authoritative prompt grammar (v2.0.2)
+
+> **v2.0.2 order (live-test proven):** `Camera:` comes **before** `Scene:`. In Derek's blind Grok.com Expert tests, putting the camera first stopped Grok Imagine from cutting off legs or crops.
 
 ```
 Style:        medium, linework, rendering, shading, realism, palette
-Scene:        everything NOT attached to characters (visible environment, set pieces, background objects)
+Camera:       viewpoint, angle, height, shot distance, lens, perspective, crop ONLY — zero scene details
+Scene:        everything NOT attached to characters (visible environment, set pieces, background objects), restated concretely in every panel
 Character:    ┐ name + explicit adult status + visible permanent identity (from visual-bible.md, verbatim)
 Clothes:      │ present-state clothing from continuity-locks.md (fallback: Default Scene Wardrobe)
 Hands:        │ L/R, visible, open/gripping, object, contact
@@ -81,12 +84,15 @@ Location:     optional broader setting / architectural anchor, only if distinct 
 Atmosphere:   in-world light, weather, air, haze, color temperature
 ```
 
-- **Standalone image:** `Style:` then `Scene:`.
-- **Multi-panel page:** `Style:` first, then the layout header (orientation, reading direction, exact positions with % width × % height, gutters, overlapping insets), then `Scene:` at the **top of each panel**.
+- **Standalone image:** `Style:` → `Camera:` → `Scene:` → character blocks → `Location:` → `Atmosphere:`.
+- **Multi-panel page:** `Style:` first, then the layout header (orientation, reading direction, exact positions with % width × % height, gutters, overlapping insets). **Each panel opens with `Camera:` as its first line, followed immediately by `Scene:`**, then character blocks, `Location:`, `Atmosphere:`. Single-panel fallback fences follow the standalone order.
 - Character blocks repeat per visible person; the supporting figure is described completely first when the Spatial Anchor Rule applies, independent of reading order. Omit unseen subfields without reordering.
 - **Gaze / Eyeline** is folded into `Expression:` as `, gaze <direction/target>`. It is never dropped when a face/eyeline is visible and never becomes its own field. When no face or eyeline is visible (object-only inserts, rear-view panels), omit the gaze clause; Pre-Gen QC records it as `N/A`.
 - **Verbatim anchor = Permanent Identity only.** Never copy `Clothes:` from `visual-bible.md`; `Clothes:` comes from `continuity-locks.md` for that Panel ID (fallback: Default Scene Wardrobe when unchanged). Include only identity traits and layers that are inside the panel's crop, keeping the anchor's wording for what is visible.
-- **T20/T21 fences:** `Style:` is always first; the `Use the supplied image…`, PRESERVE/KEEP, CHANGE, and FINAL STATE lines follow `Style:`; then `Scene:` → character blocks (with optional `Dialogue:`) → `Camera:` → optional `Location:` → `Atmosphere:`. `Character:` is the verbatim Permanent Identity, or shortened when the supplied reference image already locks identity, always keeping explicit adult status; the fence otherwise stays self-contained.
+- **T20/T21 fences:** `Style:` is always first; the `Use the supplied image…`, PRESERVE/KEEP, CHANGE, and FINAL STATE lines follow `Style:`; then `Camera:` → `Scene:` → character blocks (with optional `Dialogue:`) → optional `Location:` → `Atmosphere:`. `Character:` is the verbatim Permanent Identity, or shortened when the supplied reference image already locks identity, always keeping explicit adult status; the fence otherwise stays self-contained.
+- **Concrete geometry (v2.0.2):** `Expression:` uses concrete visible facial geometry — brows, eyes, mouth — plus gaze direction/target. `Pose:` uses explicit visible body geometry all the way down to the `Camera:` crop boundary: torso facing, shoulders, hips, weight distribution, and leg/thigh stance when framed head-to-mid-thigh or full-body. Vague mood/concept shorthand is banned (e.g., `"Expression: ready"`, `"Expression: upset"`, `"Pose: standing in final display pose"`).
+- **Cuffed / bound wrists:** whenever wrists are cuffed, tied, or restrained, `Hands:` describes **both wrists AND both visible hands/fingers** (position, palm direction, finger curl/grip), so Grok Imagine never drops or hides the hands.
+- **No compression:** PF never paraphrases, abbreviates, or drops the verbatim `Character:` (Permanent Identity) or the full present-state `Clothes:` (item, color/material, fit, exact visible geometry) on later panels or later pages. Copy them in full every single time.
 - **Plain text inside fences:** pack templates use bold Markdown (`**Style:**`); emit plain `Style:` with no asterisks.
 
 ## 5. Core rules (preserved from v1)
@@ -97,12 +103,15 @@ Atmosphere:   in-world light, weather, air, haze, color temperature
 - **Secondary Lock Rule:** PF proposes secondary locks after core geometry is approved; SB checks compatibility (one round-trip unless geometry changes).
 - **Dependency-Limited Corrections:** change only the corrected fact and its necessary physical/visual dependencies; preserve everything else. Every correction declares its scope — **panel-only** or **persistent** — and runs the adjacent-panel continuity check and the `Atmosphere:` lighting dependency check (`continuity-locks.md` → *State Ownership & Precedence*).
 - **One-Fence Copy Format:** one fence per standalone image or per comic page; no backward pointers.
-- **Repeat, Never Point Back:** repeat the full current state in every panel.
+- **Repeat, Never Point Back:** repeat the full current state in every panel. `"same room"` and `"same <place/outfit/prop>"` are banned shortcuts; every panel's `Scene:` restates its concrete visible environment details.
 - **Position + % Cues:** panels are located by position and % size, never `PANEL 1:` / `INSERT:` titles.
 - **Non-Numeric QC:** no invented numerical scores.
 
 ## 6. Page default and calibrated defaults
 
+- **Multi-page pacing gate (VD):** before laying out a page, VD evaluates story-beat density. Dense multi-beat stories are split across multiple pages (3–4 panels per page) instead of being crowded into one 4-panel page. Record the page split in each page's Page Map.
+- **Story-driven shot variety (VD):** vary shot distance, camera height, angle, or framing across consecutive panels based on what just happened and what is happening now. Do not repeat the same default medium shot across adjacent panels unless it is intentional for a deliberate comedic or freeze beat (note the reason in the spec).
+- **Title / cover page rule (VD):** when a page is a cover or title page, lock the title lettering text, its placement/typography, and the visual setup beat up front, before writing the fence.
 - **Panel count:** **3–4 panels per page by default.** **5 panels (3 major + 2 overlapping inserts) is an explicit exception** that must be noted in the Page Map with its reason. Each panel is one timestamp; an insert must answer a storytelling question.
 - **Starting defaults (validate in live Grok Imagine tests, not hard laws):** lens choices (35mm / 50mm / 85mm, plus 24mm for wide establishing shots), the position + % layout syntax, and speech bubbles of ≤6 words. Record observed results in the Generation Log.
 
@@ -126,6 +135,7 @@ Record the fallback in the Generation Log.
 ## 9. Panel IDs and historical state
 
 - Every panel has a stable **Panel ID**: `P<page>-<letter>` (e.g., `P01-A`, `P01-B`, `P01-C`, `P01-D`). Standalone images use **`S01`**, `S02` …; supplied reference images used as T20/T21 sources use **`REF-01`**, `REF-02` …. Position cues can change; IDs do not.
+- `continuity-locks.md` also holds the **Locked Spatial Layout & Set Geometry** (fixed left-to-right room/cell/bay arrangements, physical separation cues, floor/wall anchors) so multi-bay or multi-cell scenes never merge or float; `Scene:` restates the relevant locked anchors in each panel.
 - `continuity-locks.md` holds **persistent story state** (wardrobe, persistent marks, persistent props/injuries) in **Applies from / Applies through** ranges that are complete snapshots, plus a **Per-Panel State Delta Log** with explicit **panel-only / persistent** scope. **Transient per-panel state** (hands, contacts, gaze, expression) lives in `panel-specs/`. Earlier panels stay regenerable without overwriting history.
 
 ## 10. Spec field → fence field map (orphaned-field audit)
@@ -137,7 +147,8 @@ Record the fallback in the Generation Log.
 | Light, weather, air | `Atmosphere:` |
 | Permanent identity, adult status | `Character:` (verbatim from `visual-bible.md`) |
 | Present-state clothes / props | `Clothes:` (from `continuity-locks.md`) |
-| Hands (L/R, grip, object, contact) | `Hands:` |
+| Hands (L/R, grip, object, contact) | `Hands:`; cuffed/bound wrists → both wrists AND both visible hands/fingers |
+| Locked Spatial Layout & Set Geometry (`continuity-locks.md`) | `Scene:` (concrete restated anchors) |
 | Exact contacts, support, weight | `Pose:` (hand contacts may sit in `Hands:`) |
 | Head direction (head turn / angle) | `Pose:` |
 | Eyeline / gaze | `Expression:` (`, gaze <direction/target>`); `N/A` when no face/eyeline is visible |
@@ -159,21 +170,23 @@ Record the fallback in the Generation Log.
 | Beat role, transition, silent (ma) pause | [Internal QC only] |
 | Avoid notes (identity / count / proportion bleed) | short positive phrasing inside the relevant field (`Character:`, `Pose:`); [Internal QC only] otherwise |
 | Inset occlusion no-go | layout header (overlapping inset cue); [Internal QC only] otherwise |
+| Title lettering (cover/title pages) | inside the fence as the locked lettering text and placement, from the VD title lock |
+| Assumptions and suggested dialogue flags | **outside** the fence only (`[Assumed — confirm]`, `[Suggested dialogue — revise/drop?]`) |
 | Blush/tears, skin marks, anatomy flags, undergarments (opt-in module) | `Expression:` / `Clothes:` / `Character:` as visible skin/face geometry text (never "level N" shorthand), only when the module is enabled |
 
 ## 11. Wording lint
 
-- **Banned continuation phrasing:** `"same as"`, `"as before"`, `"again"`, and **"still" only as sequential continuation** — `"still wearing"`, `"still holding"`, `"still <verb-ing>"`. Valid freeze-frame phrases such as `"holds still"` or `"still water"` are **not** flagged.
+- **Banned continuation phrasing:** `"same as"`, `"as before"`, `"again"`, `"same room"`, `"same <place/outfit/prop>"` (e.g., `"same outfit"`, `"same hallway"`), and **"still" only as sequential continuation** — `"still wearing"`, `"still holding"`, `"still <verb-ing>"`. Valid freeze-frame phrases such as `"holds still"` or `"still water"` are **not** flagged.
 - No model-addressed meta-instructions inside fences (`"make sure"`, `"ignore"`, `"maintain identical…"`). **Exception:** the prescribed T20/T21 reference-image directive lines (`"Use the supplied image…"`, plus the PRESERVE/KEEP · CHANGE · FINAL STATE lines) are allowed.
 - Never use `"underexposed"` or `"crushed shadows"`.
 
 ## 12. QC — two separate gates
 
 ### Pre-Gen Prompt QC (before generating; checks what the prompt requests)
-Run on the assembled fence: field order, `Scene:` at top of each panel, `Camera:` free of scene details, identity verbatim / clothes from locks, gaze present in `Expression:` (`N/A` for object-only inserts or rear-view panels with no visible face/eyeline), contacts and support explicit, layout cues + reading direction + overlapping insets, panel count, wording lint, one fence per page.
+Run on the assembled fence: v2.0.2 field order (`Camera:` before `Scene:`; each panel opens with `Camera:` immediately followed by `Scene:`), `Camera:` free of scene details, identity verbatim and `Clothes:` full present state copied in full on every panel/page (no compression), concrete `Expression:`/`Pose:` geometry down to the crop boundary, cuffed/bound wrists describe both wrists and both visible hands/fingers, `Scene:` restates concrete environment (no `"same room"` / `"same <place/outfit/prop>"`), shot variety across adjacent panels, multi-page pacing respected, gaze present in `Expression:` (`N/A` for object-only inserts or rear-view panels with no visible face/eyeline), contacts and support explicit, layout cues + reading direction + overlapping insets, panel count, wording lint, one fence per page.
 
 ### Post-Gen Image QC (after generating; checks what the image actually rendered)
-Inspect the rendered image panel by panel against the locks: limbs, clothing state, contacts/support, expression and gaze, bubble ownership/placement, proportions, apparent age reads clearly adult, element mixing, panel positions/% and reading order.
+Inspect the rendered image panel by panel against the locks: limbs, clothing state, contacts/support, expression and gaze, bubble ownership/placement, proportions, apparent age reads clearly adult, missing hands on cuffed/bound wrists, cropped/missing lower body vs. `Camera:` crop, merged/floating rooms or bays vs. locked set geometry, element mixing, panel positions/% and reading order.
 
 Both gates record **Strengths / Likely failure modes / Recommended fixes**, a verdict `ACCEPT | RETAKE | RE-PLAN`, and the `Corrective Field` (the primary field plus only the fields that physically depend on it).
 
@@ -184,6 +197,12 @@ Both gates record **Strengths / Likely failure modes / Recommended fixes**, a ve
 - Keep `TEMPLATE-` files as blank masters; filled pages are saved as `page-XX.md` / `page-XX-prompt.md`.
 - Framework Version and Project Version are separate; bump only the one that changed.
 
-## 14. Completion criteria
+## 14. Assumptions & Suggested Dialogue checkpoint (Main handoff, outside the fence)
 
-A task is complete when: the fence passes Pre-Gen Prompt QC, the owning files and versions are updated, and the copy-ready fence (one per image or page) is delivered. After generation, Post-Gen Image QC records the verdict.
+- Whenever VD, SB, or PF fills in details the user did not specify (e.g., prop or sash colors, whether an item stays on across scenes, exact pose defaults), Main lists them as short **`[Assumed — confirm]`** bullets **outside** the prompt fence, so the user can approve or override them instead of them silently becoming canon.
+- Suggested short (≤6-word) dialogue lines **inside** the fence are allowed and encouraged when they strengthen a beat, **as long as** Main flags each added line **outside** the fence with **`[Suggested dialogue — revise/drop?]`** so the user can revise or drop it.
+- These notes never go inside the fence (inside fences: image instructions only).
+
+## 15. Completion criteria
+
+A task is complete when: the fence passes Pre-Gen Prompt QC, the owning files and versions are updated, and the copy-ready fence (one per image or page) is delivered together with any `[Assumed — confirm]` and `[Suggested dialogue — revise/drop?]` notes outside the fence. After generation, Post-Gen Image QC records the verdict.

@@ -1,6 +1,6 @@
 # Example — Page 01 Spec and Prompt (filled)
 
-**Framework Version:** v2.0.1 · **Project Version:** v0.1 (example)
+**Framework Version:** v2.0.2 · **Project Version:** v0.1 (example)
 **Opt-in module enabled:** no
 **Purpose:** a concise, filled-in multi-panel flow plus one dependency-limited correction. Text example only; no image has been generated or tested yet. Blank masters keep their `TEMPLATE-` prefix in `project/panel-specs/` and `project/prompts/`.
 
@@ -42,7 +42,7 @@ Relative height lock (when Mara and Juno both present): Mara's eyes are level wi
 **Persistent state** (wardrobe and persistent props only; hands, contacts, gaze, and expression are transient and live in the panel spec)
 
 - **Mara — Applies from P01-A · Applies through P01-A:** mustard-yellow rain jacket zipped to the chin, hood resting flat against her upper back, rain droplets on the shoulders; black cargo pants; brown lace-up boots. Persistent prop: dented metal case carried by its handle in her left hand.
-- **Mara — Applies from P01-B · Applies through P01-C:** same rain jacket, hood, cargo pants, and boots; rain droplets fading. Persistent prop: none carried (the dented metal case now rests on the workbench).
+- **Mara — Applies from P01-B · Applies through P01-C:** mustard-yellow rain jacket zipped to the chin, hood resting flat against her upper back, cargo pants, and boots; rain droplets fading. Persistent prop: none carried (the dented metal case now rests on the workbench).
 - **Juno — Applies from P01-A · Applies through P01-C:** default (fallback) — navy mechanic coveralls with sleeves rolled to the elbows, gray t-shirt, black work boots. No wardrobe change on this page, so one range covers it.
 
 Mara's range closes at P01-A because her persistent prop changes at P01-B (she hands the case over). Transient hand and contact changes are tracked per panel in the spec, not inside ranges.
@@ -57,9 +57,14 @@ Mara's range closes at P01-A because her persistent prop changes at P01-B (she h
 
 ## 3. Panel Spec excerpt (Page Map)
 
+- **Story-beat density:** 3 beats (arrival, case opened, reaction + compass detail) → 1 page; no multi-page split needed.
+- **Page type:** story page
+
 - **Orientation:** portrait · **Reading direction:** left-to-right
 - **Panel count:** 4 (3 major + 1 overlapping insert) — within the 3–4 default
 - **Gutters:** narrow white gutters; panels sized below 100% so gutters remain
+- **Shot variety:** P01-A eye-level medium-wide → P01-B eye-level medium, three-quarter → P01-C slightly high medium-wide → P01-D overhead extreme close-up. Adjacent panels differ in distance, angle, or framing.
+- **Locked set geometry:** garage interior — open doorway on the left wall, workbench along the back wall to the right of the doorway, pegboard above the workbench → restated in each panel's `Scene:`.
 
 | Panel ID | Cue | Frozen instant | Spatial Anchor Order |
 | --- | --- | --- | --- |
@@ -81,56 +86,56 @@ Insert P01-D answers: "What is inside the case?" It overlaps P01-C's bottom-righ
 | P01-C | Mara | both hands clasped together in front of her waist, left of the panel center | wary, gaze down into the case |
 | P01-D | — | none (object) | N/A (object-only insert) |
 
-## 4. Final copy-ready fence (v2 grammar)
+## 4. Final copy-ready fence (v2.0.2 grammar: `Camera:` before `Scene:`)
 
 ```text
 Style: clean manga linework, black ink, screentone shading, muted blue-gray palette with warm amber accents
 Portrait page | Reading order: left-to-right | Top-left (48% W × 46% H) | Top-right (48% W × 46% H) | Bottom full-width (96% W × 50% H) | Bottom-right inset (22% W × 20% H, overlapping the bottom-right corner of the bottom panel) | narrow white gutters between panels
 
 Top-left (48% W × 46% H)
+Camera: eye-level medium-wide shot, 35mm, straight-on perspective, framed from head to boots
 Scene: open garage doorway, rain streaks falling outside, wet concrete threshold
 Character: Mara, adult woman, late 20s, short choppy black hair with a white streak at the left temple, sharp gray eyes, petite adult build
 Clothes: mustard-yellow rain jacket zipped to the chin, hood resting flat against her upper back, rain droplets on the shoulders, black cargo pants, brown lace-up boots
 Hands: left hand gripping the metal case handle at her left side; right hand relaxed at her right side
-Expression: alert, gaze straight ahead into the garage
-Pose: standing centered in the doorway, torso facing forward, weight on both feet
-Camera: eye-level medium-wide shot, 35mm, straight-on perspective, framed from head to boots
+Expression: eyes wide and steady, brows level, lips closed, gaze straight ahead into the garage
+Pose: standing centered in the doorway, torso facing forward, shoulders level, hips square to the doorway, weight evenly on both feet, legs straight and slightly apart
 Atmosphere: cold blue night light outside, warm amber light spilling from inside the garage
 
 Top-right (48% W × 46% H)
+Camera: eye-level medium shot, 50mm, slight three-quarter perspective, framed from heads to waists
 Scene: cluttered garage workbench, pegboard of wrenches on the wall behind, dented metal case on the bench with its lid raised
 Character: Juno, adult man, early 30s, shaved head, short dark beard, brown eyes, tall broad-shouldered adult build
 Clothes: navy mechanic coveralls with sleeves rolled to the elbows, gray t-shirt
 Hands: left hand flat on the case base; right hand lifting the lid open
-Expression: focused, gaze down into the case
-Pose: standing on the left side of the frame, leaning slightly forward over the bench
+Expression: brows lowered and drawn together, eyes narrowed, mouth closed, gaze down into the case
+Pose: standing on the left side of the frame, torso leaning slightly forward over the bench, shoulders rounded forward, weight on both legs
 Character: Mara, adult woman, late 20s, short choppy black hair with a white streak at the left temple, sharp gray eyes, petite adult build
 Clothes: mustard-yellow rain jacket zipped to the chin, hood resting flat against her upper back, black cargo pants
 Hands: both hands empty, relaxed at her sides
-Expression: curious, gaze down into the case
-Pose: standing on the right side of the frame beside Juno, torso turned toward the bench, her eyes level with Juno's shoulder
-Camera: eye-level medium shot, 50mm, slight three-quarter perspective, framed from heads to waists
+Expression: eyebrows raised, eyes wide, lips slightly parted, gaze down into the case
+Pose: standing on the right side of the frame beside Juno, torso turned toward the bench, shoulders angled toward the case, her eyes level with Juno's shoulder
 Atmosphere: warm amber work-lamp light from above, faint blue window light
 
 Bottom full-width (96% W × 50% H)
+Camera: slightly high angle medium-wide shot, 35mm, framed from heads to the bench top
 Scene: open dented metal case on the workbench between the two figures, dark foam lining, empty bench surface in the bottom-right corner of the panel
 Character: Juno, adult man, early 30s, shaved head, short dark beard, brown eyes, tall broad-shouldered adult build
 Clothes: navy mechanic coveralls with sleeves rolled to the elbows, gray t-shirt
 Hands: both hands resting on the near edge of the open case, left of center
-Expression: surprised, eyebrows raised, gaze down into the case
+Expression: eyebrows raised high, eyes wide, mouth open, gaze down into the case
 Dialogue: "Where did you find this?" — tail to Juno, upper left, clear of faces
-Pose: standing on the left side of the frame, leaning over the bench
+Pose: standing on the left side of the frame, torso leaning over the bench, shoulders forward, weight on both legs
 Character: Mara, adult woman, late 20s, short choppy black hair with a white streak at the left temple, sharp gray eyes, petite adult build
 Clothes: mustard-yellow rain jacket zipped to the chin, hood resting flat against her upper back
 Hands: both hands empty, clasped together in front of her waist, left of the panel center
-Expression: wary, gaze down into the case
-Pose: standing in the center-right of the frame beside Juno, shoulders slightly raised, her eyes level with Juno's shoulder, both figures and their hands left of the bottom-right corner
-Camera: slightly high angle medium-wide shot, 35mm, framed from heads to the bench top
+Expression: brows drawn together, eyes narrowed, lips pressed tight, gaze down into the case
+Pose: standing in the center-right of the frame beside Juno, shoulders slightly raised, torso angled toward the case, her eyes level with Juno's shoulder, both figures and their hands left of the bottom-right corner
 Atmosphere: warm amber work-lamp light, soft shadows under the bench
 
 Bottom-right inset (22% W × 20% H, overlapping the bottom-right corner of the bottom panel)
-Scene: dark foam lining inside the metal case, a round brass compass with a cracked glass face resting in a cut-out slot
 Camera: overhead extreme close-up, 85mm, tight crop on the compass
+Scene: dark foam lining inside the metal case, a round brass compass with a cracked glass face resting in a cut-out slot
 Atmosphere: warm amber highlight on the brass
 ```
 
@@ -160,13 +165,20 @@ Atmosphere: warm amber highlight on the brass
 Character: Juno, adult man, early 30s, shaved head, short dark beard, brown eyes, tall broad-shouldered adult build
 Clothes: navy mechanic coveralls with sleeves rolled to the elbows, gray t-shirt
 Hands: left hand gripping a black flashlight, beam angled into the case; right hand lifting the lid open
-Expression: focused, gaze down into the case
-Pose: standing on the left side of the frame, leaning slightly forward over the bench
+Expression: brows lowered and drawn together, eyes narrowed, mouth closed, gaze down into the case
+Pose: standing on the left side of the frame, torso leaning slightly forward over the bench, shoulders rounded forward, weight on both legs
 ...
 Atmosphere: warm amber work-lamp light from above, faint blue window light, narrow white flashlight beam lighting the inside of the case
 ```
 
-## 6. Generation Log (live-test format)
+## 6. Main Handoff Notes (outside the fence)
+
+- `[Assumed — confirm]` Mara's rain jacket is mustard-yellow (color not specified by the user).
+- `[Assumed — confirm]` Mara keeps the hood resting against her upper back in every panel.
+- `[Assumed — confirm]` The workbench sits along the back wall, to the right of the doorway.
+- `[Suggested dialogue — revise/drop?]` P01-C: Juno — "Where did you find this?"
+
+## 7. Generation Log (live-test format)
 
 | Date | Page / Panel ID | Mode | Model/Version | Aspect Ratio | Variant ID | Prompt Char Count | Lock Version | Bible Version | Post-Gen Verdict | Retakes / Composite? | Status/Retake Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |

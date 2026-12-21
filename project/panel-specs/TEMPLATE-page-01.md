@@ -1,12 +1,19 @@
 # Page 01 — Panel Specs
 
 **Owners:** Visual Director (VD) + Storyboard & Continuity (SB); QC recorded by Main
-**Framework Version:** v2.0.1 · **Project Version:** v0.1 (template)
+**Framework Version:** v2.0.2 · **Project Version:** v0.1 (template)
 **Lock Version referenced:** v0.1
 **Bible Version referenced:** v0.1
 **Reference:** `reference/visual-director-template-pack.md` (T18 Insert Shot, T19 Comic / Manga Page) — planning reference only
 
 > Each spec field notes where it lands in the prompt fence: `→ Field:` or **[Internal QC only]**. Persistent story state (wardrobe, persistent props/marks/injuries) is referenced from `continuity-locks.md` by the range covering the Panel ID. **Transient per-panel state** (hands, contacts, support, head direction, gaze, expression) is recorded here, in each panel's Character Physical Inventory.
+
+## Story Pacing & Page Type (VD)
+
+- **Story-beat density:** __ beats in the requested story → **pages needed:** __ (split dense multi-beat stories across multiple pages, 3–4 panels per page, instead of crowding one page)
+- **This page covers beats:** ___
+- **Page type:** story page | cover / title page
+- **If cover / title page — title lock:** lettering text: ___ · placement/typography: ___ · visual setup beat: ___
 
 ## Page Map (VD)
 
@@ -25,6 +32,8 @@
 
 - **Panel hierarchy:** largest panel = ___ because it contains ___ (the decisive story beat). **[Internal QC only]** (expressed through panel size in the layout header)
 - **Page rhythm:** e.g., quiet → explosive → quiet | wide → close → wide | setup → escalation → punchline. **[Internal QC only]**
+- **Shot variety check (VD):** adjacent panels vary shot distance, camera height, angle, or framing based on what just happened and what is happening now: yes | no — deliberate repeated medium shot for a comedic/freeze beat? reason ___
+- **Locked set geometry used (from `continuity-locks.md` → Locked Spatial Layout & Set Geometry):** ___ → `Scene:`
 
 ### Inserts (0–1 within the 3–4 default; 2 only in the 5-panel exception; T18)
 | Panel ID | Insert cue (position + %, overlapping …) | Detail shown | Storytelling question it answers | Region covered (keep faces / key hands / bubbles out) |
@@ -43,12 +52,8 @@
 - **Silent (ma) pause:** yes | no — **[Internal QC only]**
 - **Visual intention:** — **[Internal QC only]**
 
-### Scene (not attached to characters)
-- **Visible environment, set pieces, background objects:** → `Scene:`
-- **Broader setting anchor (only if distinct from the above):** → `Location:`
-- **Light, weather, air:** → `Atmosphere:`
+### Camera Plan (VD) — first field of each panel in the fence; camera only, no scene details
 
-### Camera Plan (VD) — camera only, no scene details
 - **Viewpoint:** → `Camera:`
 - **Angle:** → `Camera:`
 - **Height:** → `Camera:`
@@ -59,6 +64,11 @@
 - **Screen direction:** → `Camera:` as shot orientation; subject facing → `Pose:`
 - **Focal priority:** — **[Internal QC only]** (may be reflected by crop)
 - **Approved effects:** → `Scene:` (environmental) or `Pose:` (attached to a body)
+
+### Scene (not attached to characters; restated concretely, never "same room")
+- **Visible environment, set pieces, background objects:** → `Scene:`
+- **Broader setting anchor (only if distinct from the above):** → `Location:`
+- **Light, weather, air:** → `Atmosphere:`
 
 ### Exact Frozen Instant Declaration (SB)
 > One photographable instant. Zero process language (no "then", "starts to", "after"). → `Pose:` (+ `Hands:`)
@@ -86,6 +96,9 @@ Repeat per character, in Spatial Anchor Order. Reference present state as `locks
 - **Limb count check:** arms __ / hands __ / legs __ (expected 2/2/2) — **[Internal QC only]**
 - **Weight / support:** → `Pose:`
 - **Hands:** left — (visible? open/gripping? object? contact?) ; right — (visible? open/gripping? object? contact?) → `Hands:`
+- **If wrists are cuffed/tied/restrained:** both wrists (position, restraint) AND both visible hands/fingers (palm direction, finger curl/grip) → `Hands:`
+- **Body geometry down to the crop boundary:** torso facing, shoulders, hips, weight, leg/thigh stance if framed head-to-mid-thigh or full-body → `Pose:`
+- **Facial geometry:** brows, eyes, mouth (no mood shorthand) → `Expression:`
 - **Exact contacts:** whose + body part/object + contacts + location → `Pose:` (hand contacts may sit in `Hands:`)
 - **Present-state clothes / props:** `locks: [Character] @ [Panel ID]` (visible geometry) → `Clothes:`
 - **Expression level:** → `Expression:`
@@ -119,12 +132,16 @@ No numerical quality scores. Record pass/fail per check, then describe findings 
 
 | Check | P01-A | P01-B | P01-C | P01-D |
 | --- | --- | --- | --- | --- |
-| Field order: Style → Scene → characters → Camera → Location → Atmosphere | | | | |
-| `Scene:` at top of panel; `Camera:` free of scene details | | | | |
-| Identity verbatim (adult status explicit); `Clothes:` from locks | | | | |
+| Field order: Style → Camera → Scene → characters → Location → Atmosphere (each panel opens with `Camera:`, then `Scene:`) | | | | |
+| `Camera:` first line of panel, `Scene:` immediately after; `Camera:` free of scene details | | | | |
+| Identity verbatim (adult status explicit); full `Clothes:` from locks; both copied in full, no compression | | | | |
+| `Expression:` / `Pose:` concrete geometry down to crop boundary; no mood/concept shorthand | | | | |
+| Cuffed/bound wrists: both wrists + both visible hands/fingers in `Hands:` (or N/A) | | | | |
+| `Scene:` concrete restatement; no "same room" / "same <place/outfit/prop>" | | | | |
+| Shot variety vs. adjacent panel (or deliberate beat noted) | | | | |
 | Gaze present in `Expression:` (or `N/A`: object-only insert / rear view, no visible face/eyeline) | | | | |
 | Contacts / support explicit | | | | |
-| One frozen instant; wording lint (no "same as", "still wearing/holding/‹verb-ing›", "again") | | | | |
+| One frozen instant; wording lint (no "same as", "same room", "same <place/outfit/prop>", "still wearing/holding/‹verb-ing›", "again") | | | | |
 | Dialogue ≤6 words (default), tail/no-go cue | | | | |
 | Layout header: reading direction, gutters, overlapping insets, panel count | | | | |
 
@@ -143,6 +160,9 @@ No numerical quality scores. Record pass/fail per check, then describe findings 
 | Speech bubble ownership / placement | | | | |
 | Proportion drift | | | | |
 | Apparent age reads clearly adult | | | | |
+| Missing hands on cuffed/bound wrists | | | | |
+| Cropped/missing lower body vs. `Camera:` crop | | | | |
+| Merged / floating rooms, cells, or bays vs. locked set geometry | | | | |
 | Element mixing across panels | | | | |
 | Panel positions / % / reading order match Page Map; no extra row | | | | |
 | Soft conflicts | | | | |

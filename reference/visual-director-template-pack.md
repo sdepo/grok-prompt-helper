@@ -1,12 +1,14 @@
 # GROK VISUAL DIRECTOR — PROMPT TEMPLATE PACK
 
-> ## PLANNING-TO-OUTPUT MAPPING BANNER (Framework v2.0.1)
+> ## PLANNING-TO-OUTPUT MAPPING BANNER (Framework v2.0.2)
 >
 > **T01–T25 below are planning and directing references, not final output formats.** The **authoritative field order for every final Grok Imagine prompt** is the one in `README.md` (*Prompt field order*) and `project/prompts/TEMPLATE-page-01-prompt.md`:
 >
-> **`Style:` → `Scene:` → Character blocks (`Character:`, `Clothes:`, `Hands:`, `Expression:` incl. gaze, `Dialogue:`, `Pose:`) → `Camera:` → `Location:` (optional) → `Atmosphere:`**
+> **`Style:` → `Camera:` → `Scene:` → Character blocks (`Character:`, `Clothes:`, `Hands:`, `Expression:` incl. gaze, `Dialogue:`, `Pose:`) → `Location:` (optional) → `Atmosphere:`**
 >
-> On multi-panel pages, `Style:` comes first, then the layout header, then `Scene:` at the **top of each panel**. `Camera:` never contains scene details. Translate any plan made with this pack into that grammar before delivery, emit plain-text labels (drop the pack's `**bold**` asterisks), and replace `PANEL` / `INSERT` headings with position + % cues.
+> **v2.0.2:** `Camera:` comes **before** `Scene:` (live-test proven: it stopped Grok Imagine cutting off legs and crops). On multi-panel pages each panel opens with `Camera:` as its first line, immediately followed by `Scene:`.
+>
+> On multi-panel pages, `Style:` comes first, then the layout header, then `Camera:` as the **first line of each panel**, immediately followed by `Scene:`. `Camera:` never contains scene details. Translate any plan made with this pack into that grammar before delivery, emit plain-text labels (drop the pack's `**bold**` asterisks), and replace `PANEL` / `INSERT` headings with position + % cues.
 >
 > | Legacy pack label / structure | Authoritative v2 fence destination |
 > | --- | --- |
@@ -18,7 +20,7 @@
 > | `Expression` + `Gaze` | `Expression: <facial expression>, gaze <direction/target>` |
 > | `Dialogue` | `Dialogue:` (inside the speaker's character block) |
 > | `DISTINCTIVE` | Planning only (focal priority is [Internal QC only]); the crop that emphasizes it goes in `Camera:` |
-> | `POSE / CAMERA` | Split: body state → `Pose:`; viewpoint → `Camera:` |
+> | `POSE / CAMERA` | Split: body state → `Pose:`; viewpoint → `Camera:` (placed before `Scene:` in v2.0.2) |
 > | `ACTION STATE` | `Pose:` (one frozen instant) |
 > | `SPATIAL LAYERS` (foreground/midground/background, left/center/right) | Environment layers → `Scene:`; character left/center/right placement → `Pose:` |
 > | `Vector` (attention / weapon / motion direction) | Gaze vector → `Expression:`; body, limb, or weapon direction → `Pose:`; environmental motion → `Scene:` |
@@ -1148,6 +1150,7 @@ Style: [medium + rendering language + palette + page treatment]
 Orientation | Reading order: left-to-right | Top-left (48% W × 46% H) | Top-right (48% W × 46% H) | Bottom full-width (96% W × 50% H) | Bottom-right inset (22% W × 20% H, overlapping the bottom-right corner of the bottom panel) | narrow white gutters between panels
 
 Top-left (48% W × 46% H)
+Camera: [camera only — no scene details]
 Scene: [visible environment, set pieces, background objects]
 Character: [verbatim Permanent Identity incl. explicit adult status]
 Clothes: [present-state clothing as visible geometry]
@@ -1155,25 +1158,24 @@ Hands: [...]
 Expression: [facial expression], gaze [direction/target]
 Dialogue: "[short line]" — optional
 Pose: [one frozen state]
-Camera: [camera only — no scene details]
 Location: [optional — only if distinct from Scene:]
 Atmosphere: [...]
 
 Top-right (48% W × 46% H)
+Camera: [...]
 Scene: [...]
 Character: [...]
 Pose: [one frozen state]
-Camera: [...]
 
 Bottom full-width (96% W × 50% H)
+Camera: [...]
 Scene: [...]
 Character: [...]
 Pose: [one frozen state]
-Camera: [...]
 
 Bottom-right inset (22% W × 20% H, overlapping the bottom-right corner of the bottom panel)
-Scene: [...]
 Camera: [...]
+Scene: [...]
 ```
 
 **Page rhythm:**  
@@ -1204,13 +1206,14 @@ Usually better than rebuilding the subject from scratch.
 
 ## TEMPLATE (v2 output grammar)
 
-`Style:` comes first; the reference-image directive and PRESERVE / CHANGE lines follow; then the standard `Scene:` → character blocks → `Camera:` → `Location:` → `Atmosphere:` block. The fence stays self-contained even though the reference image carries identity.
+`Style:` comes first; the reference-image directive and PRESERVE / CHANGE lines follow; then the standard `Camera:` → `Scene:` → character blocks → `Location:` → `Atmosphere:` block. The fence stays self-contained even though the reference image carries identity.
 
 ```text
 Style: [verbatim Style lock]
 Use the supplied image as the primary continuity reference.
 Preserve unchanged: facial identity, adult status, apparent age, hair shape/color, body proportions, visible outfit construction/colors, recurring accessories, environment architecture, palette, rendering style, general lighting direction.
 Change only: [pose] [expression] [camera] [specific new object/event]
+Camera: [camera only — no scene details]
 Scene: [new frozen scene — visible environment, set pieces, background objects]
 Character: [verbatim Permanent Identity, or shortened when the supplied reference image already locks identity, always keeping explicit adult status]
 Clothes: [present-state clothing as visible geometry]
@@ -1218,7 +1221,6 @@ Hands: [...]
 Expression: [facial expression], gaze [direction/target]
 Dialogue: "[short line]" — optional
 Pose: [new frozen state in full]
-Camera: [camera only — no scene details]
 Location: [optional — only if distinct from Scene:]
 Atmosphere: [...]
 ```
@@ -1245,6 +1247,7 @@ Use the supplied image as the source.
 Keep unchanged: [identity] [hair] [outfit] [environment] [composition elements that are correct]
 Change: [wrong hand → corrected hand state] [head direction] [missing prop] [camera crop] [garment detail]
 Final state: [corrected image described positively and literally]
+Camera: [camera only — no scene details]
 Scene: [visible environment, set pieces, background objects]
 Character: [verbatim Permanent Identity, or shortened when the supplied reference image already locks identity, always keeping explicit adult status]
 Clothes: [present-state clothing as visible geometry]
@@ -1252,7 +1255,6 @@ Hands: [...]
 Expression: [facial expression], gaze [direction/target]
 Dialogue: "[short line]" — optional
 Pose: [...]
-Camera: [camera only — no scene details]
 Location: [optional — only if distinct from Scene:]
 Atmosphere: [...]
 ```

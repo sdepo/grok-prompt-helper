@@ -1,7 +1,7 @@
 # Continuity Locks
 
 **Owner:** Storyboard & Continuity (SB)
-**Framework Version:** v2.0.1 · **Project Lock Version:** v0.1 (template)
+**Framework Version:** v2.0.2 · **Project Lock Version:** v0.1 (template)
 **Reference:** `reference/visual-director-template-pack.md` (T20 Continuation, T21 Correction, Clothing State Rule, Hands Rule, Physical Contact Rule) — planning reference only
 
 > Single source of truth for **persistent story state**: wardrobe and layer progression, persistent marks, persistent props, persistent injuries. This includes `Clothes:` in every prompt. **Transient per-panel state** — hands, contacts, support for that instant, gaze/eyeline, expression — lives in the panel's section of `panel-specs/`. Every user correction is recorded here as a delta with its scope and bumps the project lock version. Panel specs and prompts reference the lock version and Panel IDs they were built from.
@@ -45,6 +45,18 @@ Stable IDs. Position cues live only in the Page Map of `panel-specs/`, so they a
 | P01-D | 4 | overlapping insert (optional) |
 | S01 | — | standalone image (S02, S03 … for further standalone images) |
 | REF-01 | — | supplied reference image used as a T20/T21 source (REF-02 …) |
+
+## Locked Spatial Layout & Set Geometry
+
+Locks the fixed physical arrangement of the set so multi-bay, multi-cell, or multi-room scenes never merge, swap, or float. `Scene:` restates the relevant anchors concretely in every panel that shows them (never "same room").
+
+| Zone (room / cell / bay) | Fixed left-to-right position | Physical separation cues (wall, bars, doorway, gap, partition) | Floor / wall anchors (floor line, tiles, wall color/material, fixtures) | Applies from / through (Panel ID) |
+| --- | --- | --- | --- | --- |
+| | | | | |
+| | | | | |
+
+- **Overall arrangement (left → right):** ___
+- **Fixed props attached to the set:** ___
 
 ## Reference-Image Continuation / Correction (T20 / T21)
 

@@ -1,6 +1,6 @@
 # Opt-in Module — Intimate Wardrobe & Reactions
 
-**Framework Version:** v2.0.1
+**Framework Version:** v2.0.2
 **Status:** opt-in. Load this module only when the user requests intimate, reaction-heavy, or restraint content. Ordinary action, comedy, or drama projects use the core files without these fields.
 **Owners:** Storyboard & Continuity (SB) records the state; Visual Director (VD) approves visibility/intent; Prompt-Format (PF) places it in the fence.
 
@@ -55,10 +55,11 @@ Fence placement: `Clothes:`, sourced from the populated undergarment table in th
 
 When using T12 from the reference pack:
 - [ ] Every restraint is a visible contact: whose + body part/object + contacts + location (e.g., "the metal cuff encircling her left wrist").
+- [ ] **Cuffed / bound wrists rule:** whenever wrists are cuffed, tied, or restrained, `Hands:` describes **both wrists AND both visible hands/fingers** — position, palm direction, finger curl/grip — so Grok Imagine never drops or hides the hands. Post-Gen QC checks "Missing hands on cuffed/bound wrists".
 - [ ] Support and weight are explicit; no floating bodies.
 - [ ] Limb count verified (2/2/2 unless the story says otherwise).
 - [ ] Adult status explicit for every character.
-- [ ] T12 output compiled into the authoritative v2 field order (`Style → Scene → Characters → Camera → Location → Atmosphere`).
+- [ ] T12 output compiled into the authoritative v2 field order (`Style → Camera → Scene → Characters → Location → Atmosphere`).
 
 ## QC additions (non-numeric)
 Add to the page spec's Pre-Gen and Post-Gen QC tables when this module is enabled: blush/tears visible geometry matches lock; skin marks match lock; visible undergarment state matches lock; anatomy visibility matches crop; apparent age reads clearly adult.
