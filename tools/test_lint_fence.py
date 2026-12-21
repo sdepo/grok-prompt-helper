@@ -152,6 +152,43 @@ Character: Mara, adult woman, late 20s, short black hair, gray eyes, petite adul
         self.assertIn("PASS", out)
         self.assertIn("0 error(s), 0 warning(s)", out)
 
+    # --- v2.2 pre-merge linter tightening (spatial "just", waist-back leak, crop footwear) ---
+    def assert_passes_clean(self, text):
+        code, out = run(text)
+        self.assertEqual(code, 0, "expected PASS exit 0, got %s\n%s" % (code, out))
+        self.assertIn("0 error(s), 0 warning(s)", out)
+
+    def test_09a_spatial_just_below_and_just_visible_pass(self):
+        fence = GOOD_FENCE.replace(
+            "Scene: open garage doorway, rain streaks falling outside",
+            "Scene: open garage doorway, a dark-red sash edge visible just below the coat hem, "
+            "rain streaks falling outside, gate stonework just visible at the edge of the frame, "
+            "a lamp just above the door, a bench just beside the wall, a mat just inside the threshold, "
+            "a puddle just outside the doorway")
+        self.assert_passes_clean(doc(HEADER, fence))
+
+    def test_09b_temporal_just_faded_and_just_opened_fail(self):
+        for phrase in ("the timer just faded on the wall", "the garage door just opened", "just after the rain"):
+            fence = GOOD_FENCE.replace("Scene: open garage doorway, rain streaks falling outside",
+                                       "Scene: open garage doorway, " + phrase)
+            self.assert_fails_with(doc(HEADER, fence), "SCENE_PURITY")
+
+    def test_10_back_of_her_waist_on_front_facing_panel_fails(self):
+        fence = GOOD_FENCE.replace("Camera: low-angle three-quarter wide shot, 24mm, framed from head to boots",
+                                   "Camera: eye-level wide shot, straight-on, framed from head to boots")
+        fence = fence.replace("Clothes: mustard-yellow rain jacket zipped to the chin, black cargo pants, brown lace-up boots",
+                              "Clothes: mustard-yellow rain jacket zipped to the chin, wide red sash tied at the back of her waist, black cargo pants")
+        self.assert_fails_with(doc(HEADER, fence), "ANGLE_VISIBILITY")
+
+    def test_11_boots_on_head_to_waist_crop_fail(self):
+        fence = GOOD_FENCE.replace("Camera: low-angle three-quarter wide shot, 24mm, framed from head to boots",
+                                   "Camera: eye-level medium-close shot, three-quarter, framed from head to waist")
+        self.assertIn("brown lace-up boots", fence)
+        self.assert_fails_with(doc(HEADER, fence), "CROP_VISIBILITY")
+
+    def test_11b_boots_on_full_body_panel_pass(self):
+        self.assert_passes_clean(doc(HEADER, GOOD_FENCE))
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

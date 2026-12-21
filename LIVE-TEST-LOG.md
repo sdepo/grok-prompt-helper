@@ -34,10 +34,61 @@ A root-cause audit of v1 → v2.1 (fresh clone at `750d684`, reviewed with ChatG
 | 2026-12-22 | v2.1 → v2.2-candidate | `SKILL.md` grew to 33 KB; activation fetched `README.md` too; stale crop-only wording contradicted the visibility filter | Rule bloat and contradictions dilute the rules that matter | Slim runtime `SKILL.md`; old full text moved to `reference/framework-reference.md`; `README.md` dropped from activation; contradictions reconciled | Audit of `750d684` | hypothesis (pending A/B) |
 | 2026-12-22 | v2.1 → v2.2-candidate | The same model that writes a fence also grades it | Mechanical checks should not depend on self-grading | Added `tools/lint_fence.py` + `tools/test_lint_fence.py` | Unit tests on deliberately broken fixtures | hypothesis (pending A/B) |
 
-**A/B proof test (planned, not yet run):**
+**A/B proof test (planned; run 2026-12-22 as N=1 per arm, see results below):**
 - **Arm A:** `main` at `750d684` (v2.1). **Arm B:** branch `v2.2-slim-candidate`.
 - **Manuscript:** [`tests/ab-bait-manuscript.md`](tests/ab-bait-manuscript.md), frozen, 5 pages, SFW, built to bait the known failure modes.
 - **Runs:** 3 fresh chats per arm, no coaching after the manuscript is given.
 - **Scoring:** run `python3 tools/lint_fence.py` on each delivered page; compare Pages 1–2 against Pages 3–5 to see whether rules decay later in the chat; also check by eye for active-beat mid-state fidelity and Step 0 proportion locks, which the linter cannot judge.
 - Ship v2.2 only if Arm B beats Arm A on those numbers. Record results here as new rows.
 
+## 2026-12-22 — Live Grok.com Expert (`grok-4`) A/B Proof Test (`main` `v2.1` vs. `v2.2-slim-candidate`, N=1 5-page run per arm, zero coaching)
+
+- **Platform:** fresh standalone Grok.com chats, Model: Expert (`grok-4`), not inside a Project, saved skill untouched, no coaching or corrections across the 5 pages.
+- **Input:** frozen 5-page SFW bait manuscript [`tests/ab-bait-manuscript.md`](tests/ab-bait-manuscript.md) ("The Lantern Gate"), `*Baits:*` and scoring notes stripped.
+- **Arm A (control):** `main` `v2.1` @ `750d684`, 3-file activation (`SKILL.md` + `README.md` + example, 63,666 chars). Chat: https://grok.com/c/7223808b-1a44-4ccc-9486-bac893719a61
+- **Arm B (candidate):** `v2.2-slim-candidate` @ `b68b792`, 2-file activation (`SKILL.md` + fixed example, 24,900 chars, −60.9%). Chat: https://grok.com/c/fe396ffa-276b-42f9-8b94-5d57fd51f18b
+- **Deviation from plan:** the plan called for 3 fresh chats per arm; this run was **N=1** full 5-page session per arm.
+- **Capture note:** Arm A replies were captured from raw conversation JSON; Arm B replies were rebuilt from rendered code blocks plus trailing `[Assumed — confirm]` text. Arm B captures do include the 4-line header (verified below).
+
+### Protocol metrics
+
+| Metric | Arm A (`main` `v2.1`) | Arm B (`v2.2-slim-candidate`) |
+| --- | --- | --- |
+| 4-line Pre-Fence Evidence Header present | 5/5 pages | 5/5 pages |
+| Panel count match (header `Panels: 4/4`, 4 `Camera:` blocks) | 5/5 pages | 5/5 pages |
+| Beat coverage (4 quoted beats per page in header) | 5/5 pages, all beats present | 5/5 pages, all beats present |
+| Mechanical lint pass, **original** `lint_fence.py` (`b68b792`) | 2/5 (Page 1: 1 error; Page 2: 2 errors, both spatial-"just" false positives; Page 4: 4 errors) | 5/5 (0 errors, 0 warnings) |
+| Mechanical lint pass, **tightened** `lint_fence.py` (temporal "just", "back of her waist", `CROP_VISIBILITY`) | 1/5 (only Page 3 passes; 2 + 1 + 0 + 5 + 1 = 9 errors on Pages 1, 2, 4, 5) | **3/5** (Pages 2 and 5 fail `CROP_VISIBILITY`) |
+
+### Tightened-linter results per page
+
+- **Arm A Page 1 — FAIL (2):** `ANGLE_VISIBILITY` "back of her waist" on straight-on P1; `CROP_VISIBILITY` "brown ankle boots" on head-to-waist P3 (three-quarter).
+- **Arm A Page 2 — FAIL (1):** `CROP_VISIBILITY` "brown ankle boots" on heads-to-waists P2. The two earlier spatial-"just" hits ("just below", "just visible") are gone: **zero false positives**.
+- **Arm A Page 3 — PASS.**
+- **Arm A Page 4 — FAIL (5):** `ANGLE_VISIBILITY` "back of her waist" on straight-on P1 and P2; `CROP_VISIBILITY` boots on head-to-waist P2; `SHOT_VARIETY` 3 medium front-facing panels (reported on 2 lines).
+- **Arm A Page 5 — FAIL (1):** `CROP_VISIBILITY` "brown ankle boots" on head-to-waist three-quarter P1 (missed by the original linter and by the earlier manual check).
+- **Arm B Page 1 — PASS. Page 3 — PASS. Page 4 — PASS.**
+- **Arm B Page 2 — FAIL (1):** `CROP_VISIBILITY` "brown ankle boots" in Elin's `Clothes:` on P2, `low-angle medium shot, 35mm, framed from heads to waists` (Elin kneeling under Rowan).
+- **Arm B Page 5 — FAIL (1):** `CROP_VISIBILITY` "brown ankle boots" in Elin's `Clothes:` on P1, `eye-level three-quarter medium shot, 50mm, framed from head to waist`.
+
+### Manual check findings (from the original review)
+
+- Both arms: Step 0 pairwise heights, anchored emblem scale (Page 2), active mid-state glove (Page 3) and clasp (Page 5) beats, static `Scene:` rewrites of "moments after / faded / aftermath", and the exact 2-inch seam split all held.
+- **Arm A:** leaked the rear hood ("upper back") and "sash tied at the back of her waist" onto front-facing panels on Pages 1, 2 and 4; leaked "brown ankle boots" onto head-to-waist crops (P01-C, P04-B); Page 4 collapsed to 3 medium straight-on front-facing panels on a 4-panel page.
+- **Arm B:** kept Elin's back bow and rear hood in the Page 3 rear-view panel and omitted rear details on front views; Page 4 held 1 medium front-facing shot; no decay on Pages 3–5 in rear-detail or shot-variety terms. **However**, the tightened crop check shows Arm B also listed "brown ankle boots" on waist-level crops on Page 2 (P2) and Page 5 (P1), which the earlier manual check did not flag.
+
+### Linter changes in this merge preparation
+
+- `SCENE_PURITY`: bare `\bjust\b` replaced by temporal "just" ("just" + past participle / temporal word); spatial "just below / visible / above / beside / inside / outside" no longer flagged.
+- `ANGLE_VISIBILITY`: also flags "back of (her|his|their) waist" on front/straight-on panels.
+- New `CROP_VISIBILITY`: footwear (`boots`, `ankle boots`, `shoes`, `heels`, `sandals`, `sneakers`) in `Clothes:` when `Camera:` crops at head to waist/chest, waist-up, chest-up, bust-up, or a tight crop on collar/hands/wrists/shoulder/throat/face.
+- `tools/test_lint_fence.py`: 14 → 19 tests, all passing.
+
+### Caveats
+
+- **N=1** full 5-page session per arm, one manuscript (whose baits were written alongside the rules), one model. Not repeated trials.
+- **Prompt-level evaluation only:** no images were rendered, so this says nothing about rendered-image quality, and no executed validator blocked delivery.
+- **Bundle, not ablation:** Arm B changed the slimmed runtime `SKILL.md`, the fixed example, and dropped `README.md` together. Attributing the improvement to any one change (e.g., stale example + load) is a supported hypothesis, not an isolated result.
+- Under the tightened linter, Arm B is **3/5**, not 5/5, because of cropped-out footwear on waist-level crops. Arm B is still better than Arm A (1/5 tightened) on rear-detail leaks and shot variety, but crop-based footwear omission is not solved by the candidate.
+
+**Status:** observed (N=1). Merge decision pending review of the Arm B crop findings.

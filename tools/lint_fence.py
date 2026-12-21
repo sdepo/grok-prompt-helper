@@ -21,19 +21,35 @@ RULES = [
     "SCENE_PURITY",
     "ANCHORED_SCALE",
     "ANGLE_VISIBILITY",
+    "CROP_VISIBILITY",
 ]
 
 FENCE_RE = re.compile(r"^\s*(```|~~~)")
 CHECKMARKS = "\u2713\u2714\u2705"
 
+# SCENE_PURITY: narration / elapsed-time wording in Scene:.
+# "just" is flagged only in temporal constructions ("just faded", "just opened", "just after",
+# "just now"); spatial uses ("just below", "just visible", "just above", "just beside",
+# "just inside", "just outside") are allowed.
 SCENE_LINT = re.compile(
-    r"\b(just|aftermath|forced|fading|recently|previously|same room|earlier|moments ago)\b", re.I)
+    r"\b(aftermath|forced|fading|recently|previously|same room|earlier|moments ago)\b", re.I)
+JUST_TEMPORAL = re.compile(
+    r"\bjust\s+(?:(?:finished|ended|faded|happened|left|stepped|arrived|opened|closed|dropped|stopped|"
+    r"started|turned|passed|forced|before|after|now|ago)\b|[a-z]+ed\b)", re.I)
+# Spatial uses of "just" that happen to end in "ed" are not temporal.
+JUST_SPATIAL_ED = re.compile(r"\bjust\s+(?:placed|positioned|beside|centered|framed|angled)\b", re.I)
 INTENSIFIER = re.compile(r"\b(large|huge|massive|giant|tiny|enormous)\b", re.I)
 ANCHOR = re.compile(
     r"(\b\d+(\.\d+)?\s*-?\s*(cm|mm|inch|inches|in)\b|\b(cm|inch|inches)\b|-width\b|-sized\b|"
     r"\b(spanning|reaching|across)\b|\b(palm|fist|hand|collar|coin|thumb|forearm|shoulder|waist|head)[- ](width|sized|size|length)\b)",
     re.I)
-REAR_LEAK = re.compile(r"(upper back|back bow|rear bow|behind (her|his|their) back)", re.I)
+REAR_LEAK = re.compile(
+    r"(upper back|back bow|rear bow|behind (her|his|their) back|back of (?:her|his|their) waist)", re.I)
+# CROP_VISIBILITY: explicit upper-body crops in Camera: hide footwear.
+UPPER_CROP = re.compile(
+    r"((?:head|heads)\s+to\s+(?:the\s+)?(?:waist|waists|chest|chests)|waist[- ]up|chest[- ]up|bust[- ]up|"
+    r"tight crop on (?:the )?(?:collar|hands|wrists|shoulder|throat|face))", re.I)
+FOOTWEAR = re.compile(r"\b(boots|ankle boots|shoes|heels|sandals|sneakers)\b", re.I)
 FRONT_CUE = re.compile(r"(straight[- ]on|front[- ]facing|front view|frontal|facing the (camera|viewer)|face[- ]on|head[- ]on)", re.I)
 NOT_FRONT = re.compile(r"(rear|from behind|back view|\bback\b|over[- ]the[- ]shoulder|over[- ]shoulder|three[- ]quarter|3/4|profile|side view|from the side)", re.I)
 MEDIUM_SHOT = re.compile(r"\bmedium\b(?![- ](wide|long|close))", re.I)
@@ -239,6 +255,12 @@ def lint_text(text, name="<stdin>"):
                 for m in SCENE_LINT.finditer(s):
                     out.append(Finding("ERROR", "SCENE_PURITY", k + 1,
                                        f"Scene: contains narration/time wording '{m.group(0)}'"))
+                spatial_ed = [m.span() for m in JUST_SPATIAL_ED.finditer(s)]
+                for m in JUST_TEMPORAL.finditer(s):
+                    if any(a <= m.start() and m.end() <= b for a, b in spatial_ed):
+                        continue
+                    out.append(Finding("ERROR", "SCENE_PURITY", k + 1,
+                                       f"Scene: contains temporal narration wording '{m.group(0)}'"))
             if s.startswith(("Clothes:", "Scene:", "Pose:")):
                 for m in INTENSIFIER.finditer(s):
                     if not ANCHOR.search(s):
@@ -254,6 +276,18 @@ def lint_text(text, name="<stdin>"):
                         if m:
                             out.append(Finding("ERROR", "ANGLE_VISIBILITY", j + 1,
                                                f"panel {pno} is a front/straight-on view but Clothes: mentions rear-only detail '{m.group(0)}'"))
+
+        for pno, k, cue, b in cams:
+            mc = UPPER_CROP.search(cue)
+            if not mc:
+                continue
+            for j in b:
+                sj = lines[j].strip()
+                if sj.startswith("Clothes:"):
+                    mf = FOOTWEAR.search(sj)
+                    if mf:
+                        out.append(Finding("ERROR", "CROP_VISIBILITY", j + 1,
+                                           f"panel {pno} Camera: crops at '{mc.group(0)}' but Clothes: mentions cropped-out footwear '{mf.group(0)}'"))
     return out, len(fences)
 
 
