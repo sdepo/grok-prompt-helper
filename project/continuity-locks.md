@@ -1,28 +1,39 @@
 # Continuity Locks
 
 **Owner:** Storyboard & Continuity (SB)
-**Lock Version:** v1.1.0
-**Reference:** `reference/visual-director-template-pack.md` (T20 Continuation, T21 Correction, Clothing State Rule, Hands Rule, Physical Contact Rule)
+**Framework Version:** v2.0 · **Project Lock Version:** v0.1 (template)
+**Reference:** `reference/visual-director-template-pack.md` (T20 Continuation, T21 Correction, Clothing State Rule, Hands Rule, Physical Contact Rule) — planning reference only
 
-> Single source of truth for present state. Every user correction is recorded here as a delta and bumps the lock version. Panel specs and prompts reference the lock version they were built from.
+> Single source of truth for present state, including `Clothes:` in every prompt. Every user correction is recorded here as a delta and bumps the project lock version. Panel specs and prompts reference the lock version and Panel IDs they were built from.
 
 ## Version History
 
 | Date | Version | Change | Rationale |
 | --- | --- | --- | --- |
-| | v1.0.0 | Initial locks | Baseline |
-| | v1.1.0 | Added reference-image PRESERVE / CHANGE block; clothing as visible geometry; contact and hands formats | Approved Manga Pack upgrades |
+| | Project v0.1 | Initial locks (framework v1.x content) | Baseline |
+| | Project v0.1 · Framework v2.0 | Stable Panel IDs; Applies from / through ranges; Per-Panel State Delta Log; intimate/reaction fields moved to opt-in module; framework and project versions separated | Round 1 reviews (ChatGPT, Gemini, Claude) |
+
+## Panel ID Registry
+
+Every panel gets a stable ID `P<page>-<letter>` in reading order. IDs never change, even if a position cue changes.
+
+| Panel ID | Page | Position cue (position + %) | Role |
+| --- | --- | --- | --- |
+| P01-A | 01 | | major |
+| P01-B | 01 | | major |
+| P01-C | 01 | | major |
+| P01-D | 01 | | overlapping insert (optional) |
 
 ## Reference-Image Continuation / Correction (T20 / T21)
 
 Use when the user supplies an image to continue from (T20) or correct (T21). Record what stays and what changes; everything not listed under CHANGE is preserved.
 
 - **Mode:** continuation (T20) | correction (T21)
-- **Source image:** (name / link / page-panel)
+- **Source image:** (name / link / Panel ID)
 
 | PRESERVE unchanged (T20) / KEEP unchanged (T21) | CHANGE (only these) |
 | --- | --- |
-| Facial identity, apparent age | |
+| Facial identity, adult status, apparent age | |
 | Hair shape / color | |
 | Body proportions | |
 | Visible outfit construction / colors (unless the story changes them) | |
@@ -35,33 +46,28 @@ Use when the user supplies an image to continue from (T20) or correct (T21). Rec
 
 ## Active Character Present-State Blocks
 
-Repeat this block for each active character. State the current panel or scene these locks apply to.
+Repeat this block for each active character and each state range. Close a range with **Applies through** when the state changes, and open a new block; never overwrite an earlier range, so earlier panels stay regenerable.
 
-### [Character name] — applies from: [page/panel]
+### [Character name] — Applies from: [Panel ID] · Applies through: [Panel ID or "open"]
 
 #### Wardrobe Layer Progression State (visible geometry)
-Describe the current visible shape of each layer, not the action that changed it: "jacket open, both front panels hanging beside the torso", "sleeves rolled to the elbows". Include only layers visible in the crop.
+Describe the current visible shape of each layer, not the action that changed it: "jacket open, both front panels hanging beside the torso", "sleeves rolled to the elbows". Include only layers visible in the crop. If the wardrobe is unchanged from the Default Scene Wardrobe in `visual-bible.md`, write "default (fallback)".
 
 | Layer | Present state (visible geometry) |
 | --- | --- |
 | Outer layer | (worn / open / removed / torn / displaced — describe how it sits) |
 | Upper garment | |
 | Lower garment (e.g., skirt / pants) | |
-| Undergarments | (only if visible) |
 | Shoes / legwear | |
 | Accessories | |
 | Damage or displacement | |
 
-#### Skin Marks & Direct Visual Targets
-- Blush level:
-- Tears level:
-- Reddened / pinkened marks (location, intensity):
-- Other marks:
+> Undergarment layers, skin marks (blush/tears, pinkening), and anatomy visibility flags are tracked only when the opt-in module `modules/intimate-wardrobe-and-reactions.md` is enabled.
 
-#### Anatomy Visibility Flags
-| Region | Visible / Hidden / Off-frame | Reason (crop, clothing, occlusion) |
-| --- | --- | --- |
-| | | |
+#### Head Direction & Eyeline
+- **Head direction:**
+- **Eyeline / gaze target:** → goes into the fence as `Expression: <facial expression>, gaze <direction/target>`
+- **Expression:**
 
 #### Hands & Active Props
 | Hand (L / R) | Visible? | Open / closed / gripping | Object | Contact point / location relative to torso |
@@ -72,9 +78,9 @@ Describe the current visible shape of each layer, not the action that changed it
 #### Physical Contacts, Support Surface & Elevated Support
 Write each contact as **whose + body part/object + contacts + location**, e.g., "his left palm against her right shoulder", "her right boot planted on the overturned chair seat".
 
-| Contact (whose + body part/object + contacts + location) | Visible from camera? |
-| --- | --- |
-| | |
+| Contact (whose + body part/object + contacts + location) | Essential to the beat? | Visible from camera? |
+| --- | --- | --- |
+| | | |
 
 - **Support surface:** (ground / seat / held by / leaning on)
 - **Elevated support status:** grounded | elevated, supported by ___
@@ -85,6 +91,16 @@ Write each contact as **whose + body part/object + contacts + location**, e.g., 
 | Lock | Approved by | PF compatibility | SB compatibility |
 | --- | --- | --- | --- |
 | | user | OK / conflict | OK / conflict |
+
+## Per-Panel State Delta Log
+
+Lightweight ledger of every state change by Panel ID. To regenerate an earlier panel, start from the state range that covers its ID and apply only the deltas up to that ID.
+
+| Panel ID | Character | Changed layer / hand / contact / gaze / mark | New visible geometry | Lock version | Date / rationale |
+| --- | --- | --- | --- | --- | --- |
+| P01-A | | (page-start state) | | | |
+| P01-B | | | | | |
+| P01-C | | | | | |
 
 ## Limb Count Reference
 | Character | Arms | Hands | Legs | Notes |

@@ -1,5 +1,38 @@
 # GROK VISUAL DIRECTOR — PROMPT TEMPLATE PACK
 
+> ## PLANNING-TO-OUTPUT MAPPING BANNER (Framework v2.0)
+>
+> **T01–T25 below are planning and directing references, not final output formats.** The **authoritative field order for every final Grok Imagine prompt** is the one in `README.md` (*Prompt field order*) and `project/prompts/TEMPLATE-page-01-prompt.md`:
+>
+> **`Style:` → `Scene:` → Character blocks (`Character:`, `Clothes:`, `Hands:`, `Expression:` incl. gaze, `Dialogue:`, `Pose:`) → `Camera:` → `Location:` (optional) → `Atmosphere:`**
+>
+> On multi-panel pages, `Style:` comes first, then the layout header, then `Scene:` at the **top of each panel**. `Camera:` never contains scene details. Translate any plan made with this pack into that grammar before delivery, emit plain-text labels (drop the pack's `**bold**` asterisks), and replace `PANEL` / `INSERT` headings with position + % cues.
+>
+> | Legacy pack label / structure | Authoritative v2 fence destination |
+> | --- | --- |
+> | `STYLE` | `Style:` (always first) |
+> | `CINEMATIC SCENE OF` (visual thesis) | Fold into `Scene:` as the visible setup, or keep as planning only |
+> | `Identity` (incl. adult age/status) | `Character:` — verbatim Permanent Identity from `visual-bible.md`, explicit adult status, no clothing |
+> | `Visible clothes` | `Clothes:` — present state from `continuity-locks.md` (fallback: Default Scene Wardrobe) |
+> | `Hands` | `Hands:` |
+> | `Expression` + `Gaze` | `Expression: <facial expression>, gaze <direction/target>` |
+> | `Dialogue` | `Dialogue:` (inside the speaker's character block) |
+> | `DISTINCTIVE` | Planning only; express through crop/focal priority, or fold the visible cue into `Scene:` / `Pose:` |
+> | `POSE / CAMERA` | Split: body state → `Pose:`; viewpoint → `Camera:` |
+> | `ACTION STATE` | `Pose:` (one frozen instant) |
+> | `SPATIAL LAYERS` (foreground/midground/background, left/center/right) | Environment layers → `Scene:`; character left/center/right placement → `Pose:` |
+> | `SCENE` (pack: location + atmosphere) | Split: environment/objects → `Scene:`; broader anchor → `Location:`; light/weather/air → `Atmosphere:` |
+> | `Environment:` | `Scene:` (or `Location:` if a broader anchor) |
+> | `Lighting:` | `Atmosphere:` |
+> | `Composition:` | `Camera:` (framing/crop); character placement → `Pose:` |
+> | `Subject:` | `Character:` + `Pose:` |
+> | `Action:` | `Pose:` as a frozen state (no process verbs) |
+> | `CONSTRAINTS` | Short positive phrasing inside the relevant field; otherwise internal QC only |
+> | `### PANEL n — [FUNCTION]` / `### INSERT A` headings | Position + % cues, e.g., `Top-left (48% W × 46% H)`, `Bottom-right inset (22% W × 20% H, overlapping …)` |
+> | Panel count "3 major + 0–2 inserts" | 3–4 panels default; 5 (3 major + 2 overlapping inserts) only as a documented exception |
+>
+> **Load on demand:** do not load this whole pack every turn; load only the T-sections a task needs (see `SKILL.md`).
+
 ## PURPOSE
 
 These templates are production tools, not rigid forms.
@@ -1093,45 +1126,47 @@ Several chronological beats should be experienced together.
 
 ## DEFAULT
 
-Prefer:
+- **3–4 panels per page by default.**
+- **5 panels (3 major + 2 overlapping inserts) only as an explicit, documented exception.**
 
-- 3 major panels
-- plus 0–2 small inserts
+Prefer a few clearly weighted panels over many equally weighted panels.
 
-rather than many equally weighted panels.
+## PAGE TEMPLATE (planning → v2 output grammar)
 
-## PAGE TEMPLATE
+Plan the page here, then serialize it in the authoritative v2 fence grammar. Panels are located by position + % cues (no `PANEL` / `INSERT` headings). Each insert is marked **overlapping** with the region it covers.
 
-**Style:**  
-[medium + rendering language + palette + page treatment].
+```text
+Style: [medium + rendering language + palette + page treatment]
+[Orientation | Reading order: left-to-right | Top-left (48% W × 46% H) | Top-right (48% W × 46% H) | Bottom full-width (96% W × 50% H) | Bottom-right inset (22% W × 20% H, overlapping the bottom-right corner of the bottom panel) | narrow white gutters between panels]
 
-**Create one [vertical/horizontal] comic page containing [number] major panels and [number] inserts.**
+Top-left (48% W × 46% H) — [function, e.g., establishing / anticipation]
+Scene: [visible environment, set pieces, background objects]
+Character: [verbatim Permanent Identity incl. explicit adult status]
+Clothes: [present-state clothing as visible geometry]
+Hands: [...]
+Expression: [facial expression], gaze [direction/target]
+Dialogue: "[short line]" — optional
+Pose: [one frozen state]
+Camera: [camera only — no scene details]
+Location: [optional — only if distinct from Scene:]
+Atmosphere: [...]
 
-Maintain identical character design, wardrobe, environment and visual style across all panels.
-
-### PANEL 1 — [FUNCTION]
-Example: establishing / anticipation
-
-[one frozen state]
-
+Top-right (48% W × 46% H) — [function, e.g., peak action]
+Scene: [...]
+Character: [...]
+Pose: [one frozen state]
 Camera: [...]
 
-### PANEL 2 — [FUNCTION]
-Example: peak action
-
-[one frozen state]
-
+Bottom full-width (96% W × 50% H) — [function, e.g., reveal / aftermath]
+Scene: [...]
+Character: [...]
+Pose: [one frozen state]
 Camera: [...]
 
-### INSERT A
-[one eye/hand/object detail]
-
-### PANEL 3 — [FUNCTION]
-Example: reveal / aftermath
-
-[one frozen state]
-
+Bottom-right inset (22% W × 20% H, overlapping the bottom-right corner of the bottom panel) — [one eye/hand/object detail]
+Scene: [...]
 Camera: [...]
+```
 
 **Page rhythm:**  
 [quiet → explosive → quiet]  
@@ -1142,6 +1177,9 @@ or
 
 **Panel hierarchy:**  
 Make [panel] largest because it contains the decisive story beat.
+
+**Continuity across panels (planning note):**  
+Keep character design, wardrobe state (per panel), environment, and visual style consistent; repeat each panel's current state in full inside that panel rather than writing model-addressed instructions.
 
 **Important:**  
 Each panel depicts one timestamp. Do not place multiple sequential copies of the same character inside one panel unless the requested visual language deliberately uses motion-afterimage conventions.
@@ -1156,32 +1194,28 @@ A prior image is already close to correct and the user wants the next beat.
 
 Usually better than rebuilding the subject from scratch.
 
-## TEMPLATE
+## TEMPLATE (v2 output grammar)
 
+`Style:` comes first; the reference-image directive and PRESERVE / CHANGE lines follow; then the standard `Scene:` → character blocks → `Camera:` → `Location:` → `Atmosphere:` block. The fence stays self-contained even though the reference image carries identity.
+
+```text
+Style: [verbatim Style lock]
 Use the supplied image as the primary continuity reference.
+Preserve unchanged: facial identity, adult status, apparent age, hair shape/color, body proportions, visible outfit construction/colors, recurring accessories, environment architecture, palette, rendering style, general lighting direction.
+Change only: [pose] [expression] [camera] [specific new object/event]
+Scene: [new frozen scene — visible environment, set pieces, background objects]
+Character: [verbatim Permanent Identity incl. explicit adult status]
+Clothes: [present-state clothing as visible geometry]
+Hands: [...]
+Expression: [facial expression], gaze [direction/target]
+Dialogue: "[short line]" — optional
+Pose: [new frozen state in full]
+Camera: [camera only — no scene details]
+Location: [optional — only if distinct from Scene:]
+Atmosphere: [...]
+```
 
-**Preserve unchanged:**
-- facial identity
-- apparent age
-- hair shape/color
-- body proportions
-- visible outfit construction/colors
-- recurring accessories
-- environment architecture
-- palette
-- rendering style
-- general lighting direction
-
-**Change only:**
-- [pose]
-- [expression]
-- [camera]
-- [specific new object/event]
-
-**New frozen scene:**  
-[describe the new state in full].
-
-Do not redesign unrequested features.
+Planning note: do not redesign unrequested features; describe the next beat in full.
 
 ---
 
@@ -1193,28 +1227,27 @@ The image is mostly right but contains one or more errors.
 
 ## RULE
 
-Separate **KEEP** from **CHANGE**.
+Separate **KEEP** from **CHANGE**, and keep the change dependency-limited: only the wrong detail and the fields that physically depend on it.
 
-## TEMPLATE
+## TEMPLATE (v2 output grammar)
 
+```text
+Style: [verbatim Style lock]
 Use the supplied image as the source.
-
-### KEEP UNCHANGED
-[identity]  
-[hair]  
-[outfit]  
-[environment]  
-[composition elements that are correct]
-
-### CHANGE
-[wrong hand → corrected hand state]  
-[head direction]  
-[missing prop]  
-[camera crop]  
-[garment detail]
-
-### FINAL STATE
-Describe the corrected image positively and literally.
+Keep unchanged: [identity] [hair] [outfit] [environment] [composition elements that are correct]
+Change: [wrong hand → corrected hand state] [head direction] [missing prop] [camera crop] [garment detail]
+Final state: [corrected image described positively and literally]
+Scene: [visible environment, set pieces, background objects]
+Character: [verbatim Permanent Identity incl. explicit adult status]
+Clothes: [present-state clothing as visible geometry]
+Hands: [...]
+Expression: [facial expression], gaze [direction/target]
+Dialogue: "[short line]" — optional
+Pose: [...]
+Camera: [camera only — no scene details]
+Location: [optional — only if distinct from Scene:]
+Atmosphere: [...]
+```
 
 Do not merely say:
 “fix the hand.”

@@ -1,17 +1,21 @@
 # Visual Bible
 
 **Owner:** Visual Director (VD)
-**Bible version:** v1.1.0
-**Reference:** `reference/visual-director-template-pack.md` (T01 Character Hero, T02 Outfit Showcase, Clothing State Rule, Constraint Rule)
+**Framework Version:** v2.0 · **Project Bible Version:** v0.1 (template)
+**Reference:** `reference/visual-director-template-pack.md` (T01 Character Hero, T02 Outfit Showcase, Clothing State Rule, Constraint Rule) — planning reference only
 
 ## 1. Project Metadata
 
 - **Title:**
-- **Generation mode:** fresh generation | continuation (T20) | correction (T21)
 - **Reference sheets:** (links or notes)
+- **Opt-in module enabled:** no | yes — `modules/intimate-wardrobe-and-reactions.md`
 - **Notes:**
 
+> Generation mode (fresh / T20 continuation / T21 correction) is recorded per generation in the prompt file's Generation Log, not here.
+
 ## 2. Style & Rendering Lock (VD)
+
+Paste this block verbatim as `Style:` in every prompt.
 
 ```
 Style:
@@ -32,39 +36,42 @@ Repeat this block for each character.
 ### [Character name]
 
 #### Permanent Identity (never changes between scenes)
-- **SIGNATURE traits (CAPS = must appear every panel):**
-- **Adult status:** adult | 18+ (state explicitly when relevant)
+- **Adult status (MANDATORY, explicit):** e.g., "adult woman, late 20s" / "adult man, early 30s". Every character is declared an adult in plain words; this line is carried into every prompt that shows the character, including inserts.
+- **SIGNATURE traits (must appear whenever that part of the character is inside the crop):**
 - **Face / hair:**
-- **Body proportions:** (e.g., petite / thin / A-cup / flat / athletic; height)
+- **Body proportions:** (e.g., petite / thin / athletic adult build; height). Phrase builds as adult builds.
 - **Permanent skin marks / features:**
 - **Default expression baseline:**
 
-#### Scene Wardrobe (changes by scene; present state lives in `continuity-locks.md`)
-- **Default outfit, layer by layer:**
-- **Signature accessories / props worn:**
-
-#### Character Anchor (verbatim, concise)
-> Paste this block word for word into every prompt that shows this character. Permanent identity first, then the scene outfit. Never write "same as" or "as before".
+#### Character Anchor (verbatim — Permanent Identity only)
+> Paste this block word for word into every prompt that shows this character, keeping only the traits visible in that panel's crop. It contains **no** `Clothes:` line. Clothing is never taken from this file's anchor.
 
 ```
-Character: [NAME]
-[permanent identity: adult status, face, hair, build/proportions, signature traits]
-Clothes: [scene outfit as visible geometry]
+Character: [NAME], [explicit adult status]
+[permanent identity: face, hair, eyes, build/proportions, permanent marks, signature traits]
+```
+
+#### Default Scene Wardrobe (Fallback Only)
+> Used for `Clothes:` **only** when `continuity-locks.md` has no present-state entry for this character at that Panel ID (i.e., the wardrobe is unchanged from the default). Whenever `continuity-locks.md` records a state, it wins.
+
+- **Default outfit, layer by layer (visible geometry):**
+- **Signature accessories / props worn:**
+
+```
+Clothes: [default outfit as visible geometry — fallback only]
 ```
 
 ### Relative Height Locks
 
-| Character A | Character B | Relationship |
-| --- | --- | --- |
-| | | (e.g., A is a head shorter than B) |
+Relational locks apply only when both characters are present in the same panel ("when A and B both present"). In the fence they go in `Pose:`.
 
-## 4. Base Wardrobe & Major Props Inventory (VD)
+| Character A | Character B | Relationship | Fence placement |
+| --- | --- | --- | --- |
+| | | (e.g., A is a head shorter than B) | `Pose:` of A or B |
 
-> The per-panel **present state** in `continuity-locks.md` and `panel-specs/` ALWAYS overrides these default outfits.
+## 4. Clothing source rule
 
-| Character | Default outfit (layer by layer) | Major props |
-| --- | --- | --- |
-| | outer / lower / undergarments / shoes / accessories | |
+`Clothes:` in every prompt is sourced **strictly from `project/continuity-locks.md`** (the present state for that character at that Panel ID). It falls back to the **Default Scene Wardrobe** above only when the wardrobe is unchanged. Panel specs reference the lock by Panel ID rather than acting as a second source.
 
 ## 5. Setting Landmarks & Lighting Baselines (VD)
 
@@ -76,17 +83,17 @@ Clothes: [scene outfit as visible geometry]
 
 ## 6. Drift-Grouped Avoid Notes (VD)
 
-Keep these short. State the desired result first (positive phrasing); add a constraint only for a predictable failure.
+Keep these short. State the desired result first (positive phrasing); add a constraint only for a predictable failure. These notes are planning aids; in the fence, fold the positive phrasing into the relevant field (`Character:`, `Pose:`) or keep it [Internal QC only].
 
-- **Identity Bleed (two-way):** each character's note names the other characters' signature traits. Add both directions or neither.
-  - [Character A]: [A's own signature traits] — distinct from [B], who has [B's traits]
-  - [Character B]: [B's own signature traits] — distinct from [A], who has [A's traits]
-- **Contract Bleed:** state the wanted count positively, e.g., "exactly two arms and two hands per person", "only the characters listed for this panel".
-- **Proportion Drift:** restate the locked build, e.g., "petite, slim adult build" and the relative height lock.
+- **Identity Bleed:** describe each character with its own positive signature traits. Avoid naming the other character's traits inside a character's prompt text, because those tokens can prime the bleed; test one-sided positive phrasing first.
+  - [Character A]: [A's own signature traits]
+  - [Character B]: [B's own signature traits]
+- **Count Bleed:** state the wanted count positively, e.g., "exactly two arms and two hands per person", "only the characters listed for this panel".
+- **Proportion Drift:** restate the locked build as an adult build, e.g., "petite, slim adult build", and the relative height lock when both characters are present.
 
 ## Version History
 
 | Date | Version | Change | Rationale |
 | --- | --- | --- | --- |
-| | v1.0.0 | Initial bible | Baseline |
-| | v1.1.0 | Split permanent identity vs. scene wardrobe; added verbatim Character Anchor; positive-first avoid notes | Approved Manga Pack upgrades |
+| | Project v0.1 | Initial template bible (framework v1.x content) | Baseline |
+| | Project v0.1 · Framework v2.0 | Character Anchor limited to Permanent Identity (no `Clothes:`); Default Scene Wardrobe marked fallback only; mandatory explicit adult status; "Contract Bleed" typo fixed to "Count Bleed"; intimate fields moved to opt-in module; framework and project versions separated | Round 1 reviews (ChatGPT, Gemini, Claude) |
