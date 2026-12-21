@@ -1,6 +1,6 @@
 # Opt-in Module — Intimate Wardrobe & Reactions
 
-**Framework Version:** v2.1
+**Framework Version:** v2.2-candidate
 **Status:** opt-in. Load this module only when the user requests intimate, reaction-heavy, or restraint content. Ordinary action, comedy, or drama projects use the core files without these fields.
 **Owners:** Storyboard & Continuity (SB) records the state; Visual Director (VD) approves visibility/intent; Prompt-Format (PF) places it in the fence.
 

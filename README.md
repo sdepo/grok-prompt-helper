@@ -1,19 +1,27 @@
 # grok-prompt-helper
 
-**Framework Version:** v2.1 · **Project Version:** v0.1 (template)
+**Framework Version:** v2.2-candidate · **Project Version:** v0.1 (template)
 
 Markdown folder flow for Grok Imagine multi-panel comic work. It keeps a persistent source of truth for visual bibles, continuity locks, panel specs, and freeze-frame prompts, so clothing, geometry, contacts, proportions, expressions, and speech bubbles don't drift between panels and iterations.
 
-> **Agents start at [`SKILL.md`](SKILL.md)** — entry point, loading plan per task type, single-agent sequential fallback, QC gates, and the spec-to-fence field map.
+> **Agents start at [`SKILL.md`](SKILL.md)** — the slim runtime kernel (activation fetch, Stop-and-Ask triggers, Step 0, Pre-Fence Evidence Header, prompt grammar, 10 hard rules).
+>
+> **Activation fetch (v2.2-candidate):** on skill load or reload, fetch only `SKILL.md` and `examples/EXAMPLE-page-01-spec-and-prompt.md`, plus `modules/intimate-wardrobe-and-reactions.md` only if intimate/reaction content is requested. This `README.md` is for human onboarding and is **not** fetched on activation. Deep reference: [`reference/framework-reference.md`](reference/framework-reference.md) (not fetched on activation).
 
 ## Layout
 
 ```
-SKILL.md                               # Host entry point: bootstrap, loading plan, roles, QC gates
-README.md
-LIVE-TEST-LOG.md                         # Empirical log of live Grok Imagine test runs (findings batched before minor releases)
+SKILL.md                               # Runtime kernel (single source of truth; fetched on activation)
+README.md                              # Human onboarding (not fetched on activation)
+LIVE-TEST-LOG.md                       # Empirical log of live Grok Imagine test runs (findings batched before minor releases)
 reference/
-└── visual-director-template-pack.md   # Visual Director Template Pack, T01–T25 (planning reference only; load on demand)
+├── framework-reference.md             # Former full SKILL.md: roles, routing, field map, Post-Gen QC, rationale (not fetched on activation)
+├── visual-director-template-pack.md   # Visual Director Template Pack, T01–T25 (planning reference only; load on demand)
+tools/
+├── lint_fence.py                      # Mechanical validator for prompt fences + evidence header (stdlib Python)
+└── test_lint_fence.py                 # Unit tests for lint_fence.py
+tests/
+└── ab-bait-manuscript.md              # Frozen 5-page SFW manuscript for the v2.1 vs v2.2-candidate A/B test
 modules/
 └── intimate-wardrobe-and-reactions.md # Opt-in: blush/tears, skin marks, anatomy visibility, undergarments, T12 checks
 examples/
@@ -100,7 +108,7 @@ Atmosphere:   in-world light, weather, air, haze, color temperature
 - **Repeat, Never Point Back:** never write "same as", "as before", "again", "same room", "same <place/outfit/prop>", or "still" as continuation ("still wearing", "still holding", "still <verb-ing>"). Freeze-frame phrases like "holds still" are fine. Repeat the full current state, including concrete visible environment details in every panel's `Scene:`, in every panel.
 - **Concrete Geometry:** `Expression:` and `Pose:` never use vague mood/concept shorthand (e.g., "Expression: ready", "Expression: upset", "Pose: standing in final display pose"). `Expression:` names brows, eyes, mouth, and gaze; `Pose:` describes visible body geometry down to the `Camera:` crop boundary (torso facing, shoulders, hips, weight, leg/thigh stance when framed head-to-mid-thigh or full-body).
 - **Cuffed / Bound Wrists:** when wrists are cuffed, tied, or restrained, `Hands:` describes both wrists AND both visible hands/fingers (position, palm direction, finger curl/grip).
-- **No Compression:** never paraphrase or abbreviate any *included* item of the verbatim `Character:` or the full present-state `Clothes:` on later panels or later pages; copy included items in full every time. The only permitted omission is dropping **whole items** outside that panel's `Camera:` crop (partly visible items are included whole). **Named exception:** T20/T21 `Character:` may be shortened when the supplied reference image already locks identity, always keeping explicit adult status.
+- **No Compression:** never paraphrase or abbreviate any *included* item of the verbatim `Character:` or the full present-state `Clothes:` on later panels or later pages; copy included items in full every time. The only permitted omission is dropping **whole items** hidden by that panel's `Camera:` crop, its camera angle, or occlusion (Unified Visibility Filter; partly visible items are included whole). **Named exception:** T20/T21 `Character:` may be shortened when the supplied reference image already locks identity, always keeping explicit adult status.
 - **Locked Spatial Layout & Set Geometry:** fixed room/cell/bay order defined in world space or relative to a named reference viewpoint (a reverse camera angle may flip screen left/right), separation cues, and floor/wall anchors are locked in `continuity-locks.md` and restated in `Scene:`, so multi-bay or multi-cell scenes never merge or float.
 - **Identity vs. Wardrobe:** the verbatim Character Anchor holds Permanent Identity only; `Clothes:` is always sourced from `continuity-locks.md` for that Panel ID.
 - **State Ownership:** persistent story state (wardrobe, persistent marks, persistent props/injuries) lives in `continuity-locks.md` in Applies from / through ranges; transient per-panel state (hands, contacts, gaze, expression) lives in `panel-specs/`.
@@ -111,9 +119,9 @@ Atmosphere:   in-world light, weather, air, haze, color temperature
 
 Before drafting Page 1 or any standalone image, **Step 0** (`SKILL.md`) checks every named character whose identity anchor or Relative Height Lock is not yet locked in the active story's working bible. When web search is available it looks up canon visual details (one query per named existing character), keeps canon numbers only as planning notes outside the fence, and writes standalone `Character:` anchors with visual-only cues (petite adults described with clearly mature adult cues; no cross-character comparisons). Canon height differences become pairwise Relative Height Locks, emitted only when both characters share a panel. Without search, for OCs, or with multiple canon eras, proposed picks are flagged `[Assumed — confirm]`. Results stay in the active story's working bible, never in the blank `project/` starter.
 
-## v2.1 summary
+## v2.1 → v2.2-candidate summary
 
-v2.1 targets multi-panel drift seen in live tests ([`LIVE-TEST-LOG.md`](LIVE-TEST-LOG.md)); the rules live in `SKILL.md` §4A.
+v2.1 targeted multi-panel drift seen in live tests ([`LIVE-TEST-LOG.md`](LIVE-TEST-LOG.md)) but grew `SKILL.md` and left contradictions (e.g., crop-only wording) and a stale example. v2.2-candidate keeps those rules in the slim runtime [`SKILL.md`](SKILL.md), fixes the example, and adds `tools/lint_fence.py`. Status: hypothesis (pending A/B).
 
 - **4-line Pre-Fence Evidence Header:** printed first, above and outside every prompt fence — mode and panel count, quoted story beats, verbatim shot cues, and omitted items/anchored scales. No checkmarks; if beats can't be quoted or Step 0 cast locks are missing, the agent stops and asks. A Multi-Panel fence must hold exactly N `Camera:` blocks.
 - **Visibility Filter:** complete garment state (with front/back/both tags) stays in `continuity-locks.md`; prompts omit whole items hidden by crop, camera angle, or occlusion and never shorten visible items.
@@ -136,7 +144,7 @@ Lens choices (35mm / 50mm / 85mm; 24mm for wide establishing shots), the positio
 
 ## Generate-and-composite fallback
 
-If a multi-panel % layout keeps drifting (extra row, merged or resized panels), or only one panel needs a retake, generate each panel as its own standalone fence from its Panel ID locks, retake only the failed panel, and composite the panels into the Page Map layout (positions, %, gutters, overlapping insets). Derive each panel's aspect ratio from page dimensions × its width/height % (see `SKILL.md` §8). Record every run in the Generation Log.
+If a multi-panel % layout keeps drifting (extra row, merged or resized panels), or only one panel needs a retake, generate each panel as its own standalone fence from its Panel ID locks, retake only the failed panel, and composite the panels into the Page Map layout (positions, %, gutters, overlapping insets). Derive each panel's aspect ratio from page dimensions × its width/height % (see `reference/framework-reference.md` §8). Record every run in the Generation Log.
 
 ## Assumptions & Suggested Dialogue checkpoint
 

@@ -1,7 +1,7 @@
 # Page 01 — Prompt
 
 **Owner:** Prompt-Format (PF)
-**Framework Version:** v2.1 · **Project Version:** v0.1 (template)
+**Framework Version:** v2.2-candidate · **Project Version:** v0.1 (template)
 
 ## Generation Log
 
@@ -34,7 +34,7 @@ One row per generation run, so live Grok Imagine tests can be compared.
 **Identity and wardrobe**
 - [ ] `Character:` is the verbatim Permanent Identity from `visual-bible.md`, with explicit adult status, limited to traits inside the crop; it contains no clothing
 - [ ] No compression: the verbatim `Character:` and the full present-state `Clothes:` (item, color/material, fit, exact visible geometry) are never paraphrased or abbreviated on any panel or page; every *included* item is copied in full
-- [ ] Crop-limited omission only: the only permitted omission is dropping **whole items** outside that panel's `Camera:` crop; partly visible items are included whole
+- [ ] Unified Visibility Filter: the only permitted omission is dropping **whole items** hidden by that panel's `Camera:` crop, its camera angle, or occlusion (e.g., a back bow or rear hood in a front view); partly visible items are included whole; list omissions on the header's `Omitted` line
 - [ ] T20/T21 named exception: `Character:` may be shortened when the supplied reference image already locks identity, always keeping explicit adult status
 - [ ] T20/T21 only: `Character:` is the verbatim Permanent Identity, or shortened when the supplied reference image already locks identity, always keeping explicit adult status
 - [ ] `Clothes:` comes from `continuity-locks.md` for that character at that Panel ID (fallback: Default Scene Wardrobe only when unchanged)
@@ -65,7 +65,7 @@ One row per generation run, so live Grok Imagine tests can be compared.
 
 ## Copy-Ready Fence — Standalone Image
 
-Pre-Fence Evidence Header (outside the fence, printed first — `SKILL.md` §4A; no checkmarks):
+Pre-Fence Evidence Header (outside the fence, printed first — `SKILL.md` *Mandatory Pre-Fence Evidence Header*; no checkmarks):
 
 ```text
 Mode: Single-Panel | Panels: 1/1 (1 distinct Camera: block)
@@ -92,7 +92,7 @@ Atmosphere: [in-world light, weather, air, haze, color temperature]
 
 Example: portrait page, left-to-right reading order, 4 panels (3 major + 1 overlapping insert), within the 3–4 default.
 
-Pre-Fence Evidence Header (outside the fence, printed first — `SKILL.md` §4A; no checkmarks):
+Pre-Fence Evidence Header (outside the fence, printed first — `SKILL.md` *Mandatory Pre-Fence Evidence Header*; no checkmarks):
 
 ```text
 Mode: Multi-Panel | Panels: 4/4 (4 distinct Camera: blocks)
@@ -147,6 +147,15 @@ Expression:
 
 ## Optional Fence — T20 Reference-Image Continuation
 
+Pre-Fence Evidence Header (outside the fence, printed first — `SKILL.md`; no checkmarks):
+
+```text
+Mode: Single-Panel | Panels: 1/1 (1 distinct Camera: block)
+Beats: P1 "[≤8-word manuscript quote]" → [frozen instant]
+Shots: P1 [verbatim Camera: cue]
+Omitted (crop/angle/occlusion): [items or none] | Scales: [anchored prop/damage sizes or none]
+```
+
 ```text
 Style: [verbatim Style lock from visual-bible.md]
 Use the supplied image as the primary continuity reference.
@@ -165,6 +174,15 @@ Atmosphere:
 ```
 
 ## Optional Fence — T21 Reference-Image Correction
+
+Pre-Fence Evidence Header (outside the fence, printed first — `SKILL.md`; no checkmarks):
+
+```text
+Mode: Single-Panel | Panels: 1/1 (1 distinct Camera: block)
+Beats: P1 "[≤8-word manuscript quote]" → [frozen instant]
+Shots: P1 [verbatim Camera: cue]
+Omitted (crop/angle/occlusion): [items or none] | Scales: [anchored prop/damage sizes or none]
+```
 
 ```text
 Style: [verbatim Style lock from visual-bible.md]
@@ -192,7 +210,16 @@ Deliver these below the fence, never inside it:
 
 ## Single-Panel Fallback Fence
 
-To retake one panel, or when the page layout keeps drifting, emit that panel alone as a standalone fence (same fields as *Copy-Ready Fence — Standalone Image*), built from its Panel ID locks, then composite (see `SKILL.md` §8). Derive the panel's aspect ratio from page dimensions × its width/height % (`SKILL.md` §8).
+Pre-Fence Evidence Header (outside the fence, printed first — `SKILL.md`; no checkmarks):
+
+```text
+Mode: Single-Panel | Panels: 1/1 (1 distinct Camera: block)
+Beats: P1 "[≤8-word manuscript quote]" → [frozen instant]
+Shots: P1 [verbatim Camera: cue]
+Omitted (crop/angle/occlusion): [items or none] | Scales: [anchored prop/damage sizes or none]
+```
+
+To retake one panel, or when the page layout keeps drifting, emit that panel alone as a standalone fence (same fields as *Copy-Ready Fence — Standalone Image*), built from its Panel ID locks, then composite (see `reference/framework-reference.md` §8). Derive the panel's aspect ratio from page dimensions × its width/height % (`reference/framework-reference.md` §8).
 
 Field notes:
 - Replace the example position + % cues with the exact cues from the Page Map.
