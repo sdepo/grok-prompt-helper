@@ -1,6 +1,6 @@
 # grok-prompt-helper
 
-**Framework Version:** v2.0.3 · **Project Version:** v0.1 (template)
+**Framework Version:** v2.0.4 · **Project Version:** v0.1 (template)
 
 Markdown folder flow for Grok Imagine multi-panel comic work. It keeps a persistent source of truth for visual bibles, continuity locks, panel specs, and freeze-frame prompts, so clothing, geometry, contacts, proportions, expressions, and speech bubbles don't drift between panels and iterations.
 
@@ -11,6 +11,7 @@ Markdown folder flow for Grok Imagine multi-panel comic work. It keeps a persist
 ```
 SKILL.md                               # Host entry point: bootstrap, loading plan, roles, QC gates
 README.md
+LIVE-TEST-LOG.md                         # Empirical log of live Grok Imagine test runs (findings batched before minor releases)
 reference/
 └── visual-director-template-pack.md   # Visual Director Template Pack, T01–T25 (planning reference only; load on demand)
 modules/
@@ -105,6 +106,10 @@ Atmosphere:   in-world light, weather, air, haze, color temperature
 - **State Ownership:** persistent story state (wardrobe, persistent marks, persistent props/injuries) lives in `continuity-locks.md` in Applies from / through ranges; transient per-panel state (hands, contacts, gaze, expression) lives in `panel-specs/`.
 - **Adult Status:** every character carries explicit adult-status framing (e.g., "adult woman, late 20s") in `visual-bible.md` and in every prompt that shows the character.
 - **Non-Numeric QC:** no invented numerical quality scores. QC records concrete strengths, likely failure modes, and recommended fixes, plus a verdict — separately for the prompt (Pre-Gen) and the rendered image (Post-Gen).
+
+## Workflow: Step 0 Canon Cast & Proportion Check
+
+Before drafting Page 1 or any standalone image, **Step 0** (`SKILL.md`) checks every named character whose identity anchor or Relative Height Lock is not yet locked in the active story's working bible. When web search is available it looks up canon visual details (one query per named existing character), keeps canon numbers only as planning notes outside the fence, and writes standalone `Character:` anchors with visual-only cues (petite adults described with clearly mature adult cues; no cross-character comparisons). Canon height differences become pairwise Relative Height Locks, emitted only when both characters share a panel. Without search, for OCs, or with multiple canon eras, proposed picks are flagged `[Assumed — confirm]`. Results stay in the active story's working bible, never in the blank `project/` starter.
 
 ## Page default
 

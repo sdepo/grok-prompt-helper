@@ -1,6 +1,6 @@
 # GROK VISUAL DIRECTOR — PROMPT TEMPLATE PACK
 
-> ## PLANNING-TO-OUTPUT MAPPING BANNER (Framework v2.0.3)
+> ## PLANNING-TO-OUTPUT MAPPING BANNER (Framework v2.0.4)
 >
 > **T01–T25 below are planning and directing references, not final output formats.** The **authoritative field order for every final Grok Imagine prompt** is the one in `README.md` (*Prompt field order*) and `project/prompts/TEMPLATE-page-01-prompt.md`:
 >

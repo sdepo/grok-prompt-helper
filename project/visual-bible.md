@@ -1,7 +1,7 @@
 # Visual Bible
 
 **Owner:** Visual Director (VD)
-**Framework Version:** v2.0.3 · **Project Bible Version:** v0.1 (template)
+**Framework Version:** v2.0.4 · **Project Bible Version:** v0.1 (template)
 **Reference:** `reference/visual-director-template-pack.md` (T01 Character Hero, T02 Outfit Showcase, Clothing State Rule, Constraint Rule) — planning reference only
 
 ## 1. Project Metadata
@@ -30,6 +30,8 @@ Style:
 - **Lighting baseline:**
 
 ## 3. Character Identity Anchors (VD)
+
+> This file is a **per-story working template**: populate it via **Step 0 — Canon Cast & Proportion Check** (`SKILL.md`) for the active story (in `projects/<name>/visual-bible.md` or the active chat bible). It is **not** a permanent multi-series character repository; keep this starter blank. Keep pairwise height comparisons in the **Relative Height Locks** table below, never inside a standalone `Character:` anchor.
 
 Repeat this block for each character.
 

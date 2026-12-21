@@ -1,7 +1,7 @@
 # Continuity Locks
 
 **Owner:** Storyboard & Continuity (SB)
-**Framework Version:** v2.0.3 · **Project Lock Version:** v0.1 (template)
+**Framework Version:** v2.0.4 · **Project Lock Version:** v0.1 (template)
 **Reference:** `reference/visual-director-template-pack.md` (T20 Continuation, T21 Correction, Clothing State Rule, Hands Rule, Physical Contact Rule) — planning reference only
 
 > Single source of truth for **persistent story state**: wardrobe and layer progression, persistent marks, persistent props, persistent injuries. This includes `Clothes:` in every prompt. **Transient per-panel state** — hands, contacts, support for that instant, gaze/eyeline, expression — lives in the panel's section of `panel-specs/`. Every user correction is recorded here as a delta with its scope and bumps the project lock version. Panel specs and prompts reference the lock version and Panel IDs they were built from.

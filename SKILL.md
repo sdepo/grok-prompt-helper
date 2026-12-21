@@ -5,7 +5,7 @@ description: Build and maintain freeze-frame Grok Imagine prompts for standalone
 
 # grok-prompt-helper — Host Entry Point
 
-**Framework Version:** v2.0.3
+**Framework Version:** v2.0.4
 **Project Version:** v0.1 (template project; each project bumps its own version independently of the framework)
 **Authoritative output grammar:** `README.md` → *Prompt field order* and `project/prompts/TEMPLATE-page-01-prompt.md`.
 
@@ -107,6 +107,36 @@ Atmosphere:   in-world light, weather, air, haze, color temperature
 - **Position + % Cues:** panels are located by position and % size, never `PANEL 1:` / `INSERT:` titles.
 - **Non-Numeric QC:** no invented numerical scores.
 
+## Step 0. Canon Cast & Proportion Check (before Page 1 or any standalone image)
+
+**v2.0.4.** Run this once per story **before drafting Page 1** (or any standalone image), and again whenever a new named character enters the story.
+
+- **Trigger:** the story names characters whose Permanent Identity anchors or Relative Height Locks are not yet locked in the active story's working bible (`<root>/visual-bible.md`, or the active chat bible in paste-in mode). Owner: VD drafts the anchors and height locks; Main surfaces the checkpoint; Pre-Gen QC gates it (§12).
+- **Where results live:** in the active story's working bible (`projects/<name>/visual-bible.md`) or the active chat bible — **never** in the repo's blank `project/visual-bible.md` starter, and never as a multi-series character roster in this repo.
+
+### 0.1 Canon search (when web search is available)
+1. List every named character in the story.
+2. For each named **existing** character not yet locked, run **one concise lookup** (e.g., `"<Character name>" <series> canon height appearance hair eyes build wiki`). Collect: canon height, build/silhouette, hair color/length, eye color, distinctive marks/tattoos, and the canon era/version that fits the story.
+3. For original characters (OCs), skip the search and go to 0.4.
+
+### 0.2 Translate into visual-only standalone `Character:` locks
+- Keep canon numbers (`cm`, `kg`, cup codes) **only as internal planning notes outside the prompt fence**, used to calculate height ratios. Never paste them into `Character:`.
+- Write each standalone anchor with clear, directly renderable visual cues: stature, shoulder/waist/hip silhouette, hair, eyes, signature marks, plus explicit adult status.
+- **Petite adult women:** describe clearly mature adult visual cues (mature facial structure, adult proportions, petite stature, compact build, small/modest bust) instead of weight numbers or vague shorthand that could skew youthful. Petite is a normal adult body type; the goal is that the render reads unmistakably as a petite **adult** woman.
+- **No cross-character comparisons inside standalone anchors.** Never write phrases like `"smallest chest of the three"` or `"largest bust of the three"` inside a `Character:` block — they break solo panels and violate Identity Bleed. Each anchor describes only that character's own traits.
+
+### 0.3 Pairwise Relative Height Locks
+- Convert canon height differences into concrete visual alignment statements, e.g., `"top of Character B's head reaches Character A's chin"` or `"… reaches Character A's collarbone"`, and record them in the working bible's **Relative Height Locks** table.
+- Emit a pair's Relative Height Lock (in `Pose:`) **only when both characters appear in the same panel**.
+
+### 0.4 Fallback & `[Assumed — confirm]` checkpoint
+- If web search is unavailable (offline, or paste-in mode), or a character is an OC, draft proposed build/height proportions and list them outside the fence under **`[Assumed — confirm]`** before generating. In paste-in mode, ask the user to paste or confirm the character details.
+- If a character has multiple canon eras/hairstyles (e.g., pre- vs. post-timeskip), pick the era that fits the story, write the anchor for that version, and flag the era/hairstyle pick under **`[Assumed — confirm]`**.
+- If search results conflict or are missing for a trait, propose it and flag it the same way rather than silently defaulting to a generic build.
+
+### 0.5 Gate
+Do not draft Page 1 (or the standalone image) until every named character has an explicit proportion/build cue, every multi-character pair has a Relative Height Lock row, and any `[Assumed — confirm]` items are surfaced to the user.
+
 ## 6. Page default and calibrated defaults
 
 - **Cross-page continuity:** `Continuity From Previous Panel` on the first panel of Page N+1 checks carry-over from the last panel of Page N (persistent state, transient hands/contacts/gaze/expression, set geometry), not only panels within the same page.
@@ -156,6 +186,7 @@ Record the fallback in the Generation Log.
 | Expression level | `Expression:` |
 | Left/center/right placement of characters | `Pose:` of each character (e.g., "standing on the left side of the frame"); shared staging may be stated in `Scene:` only as a non-character anchor |
 | Relative height locks | `Pose:` of the shorter/taller character, only when both characters are present ("when A and B both present" line) |
+| Step 0 canon planning notes (height in `cm`, era picks) | **outside** the fence only (planning math); never inside `Character:` |
 | Speech bubble text | `Dialogue:` |
 | Bubble tail_anchor / reading_order / no_go_boxes / blank bubbles | `Dialogue:` (short placement cue after the quoted line, e.g., `— tail to Juno, upper left, clear of faces`); empty bubble space is left by positive staging in `Pose:` |
 | Camera plan: viewpoint, angle, height, distance, lens, perspective, crop | `Camera:` |
@@ -184,7 +215,7 @@ Record the fallback in the Generation Log.
 ## 12. QC — two separate gates
 
 ### Pre-Gen Prompt QC (before generating; checks what the prompt requests)
-Run on the assembled fence: v2.0.2 field order (`Camera:` before `Scene:`; each panel opens with `Camera:` immediately followed by `Scene:`), `Camera:` free of scene details, identity verbatim and `Clothes:` full present state copied in full on every panel/page (no compression), concrete `Expression:`/`Pose:` geometry down to the crop boundary, cuffed/bound wrists describe both wrists and both visible hands/fingers, `Scene:` restates concrete environment (no `"same room"` / `"same <place/outfit/prop>"`), shot variety across adjacent panels, multi-page pacing respected, gaze present in `Expression:` (`N/A` for object-only inserts or rear-view panels with no visible face/eyeline), contacts and support explicit, layout cues + reading direction + overlapping insets, panel count, wording lint, one fence per page.
+Run on the assembled fence: v2.0.2 field order (`Camera:` before `Scene:`; each panel opens with `Camera:` immediately followed by `Scene:`), `Camera:` free of scene details, identity verbatim and `Clothes:` full present state copied in full on every panel/page (no compression), concrete `Expression:`/`Pose:` geometry down to the crop boundary, cuffed/bound wrists describe both wrists and both visible hands/fingers, `Scene:` restates concrete environment (no `"same room"` / `"same <place/outfit/prop>"`), shot variety across adjacent panels, multi-page pacing respected, **Step 0 cast check:** every shown character has an explicit proportion/build cue in `Character:` (no cross-character comparisons, no raw `cm`/`kg`/cup codes), and every pair of characters sharing a panel has a filled Relative Height Lock in `Pose:`; any unconfirmed Step 0 picks are listed under `[Assumed — confirm]` outside the fence, gaze present in `Expression:` (`N/A` for object-only inserts or rear-view panels with no visible face/eyeline), contacts and support explicit, layout cues + reading direction + overlapping insets, panel count, wording lint, one fence per page.
 
 ### Post-Gen Image QC (after generating; checks what the image actually rendered)
 Inspect the rendered image panel by panel against the locks: limbs, clothing state, contacts/support, expression and gaze, bubble ownership/placement, proportions, apparent age reads clearly adult, missing hands on cuffed/bound wrists, cropped/missing lower body vs. `Camera:` crop, merged/floating rooms or bays vs. locked set geometry, element mixing, panel positions/% and reading order.

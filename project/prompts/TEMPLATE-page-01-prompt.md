@@ -1,7 +1,7 @@
 # Page 01 — Prompt
 
 **Owner:** Prompt-Format (PF)
-**Framework Version:** v2.0.3 · **Project Version:** v0.1 (template)
+**Framework Version:** v2.0.4 · **Project Version:** v0.1 (template)
 
 ## Generation Log
 
@@ -38,6 +38,7 @@ One row per generation run, so live Grok Imagine tests can be compared.
 - [ ] T20/T21 named exception: `Character:` may be shortened when the supplied reference image already locks identity, always keeping explicit adult status
 - [ ] T20/T21 only: `Character:` is the verbatim Permanent Identity, or shortened when the supplied reference image already locks identity, always keeping explicit adult status
 - [ ] `Clothes:` comes from `continuity-locks.md` for that character at that Panel ID (fallback: Default Scene Wardrobe only when unchanged)
+- [ ] Step 0 cast check: every shown character has an explicit proportion/build cue in `Character:` (visual cues only; no cross-character comparisons; no raw `cm`/`kg`/cup codes), and every pair sharing a panel has its filled Relative Height Lock in `Pose:`
 
 **Layout**
 - [ ] Multi-panel positions and % width × % height match the Page Map in `panel-specs/` exactly; cues listed in the stated reading direction

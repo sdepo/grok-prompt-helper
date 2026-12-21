@@ -1,7 +1,7 @@
 # Page 01 — Panel Specs
 
 **Owners:** Visual Director (VD) + Storyboard & Continuity (SB); QC recorded by Main
-**Framework Version:** v2.0.3 · **Project Version:** v0.1 (template)
+**Framework Version:** v2.0.4 · **Project Version:** v0.1 (template)
 **Lock Version referenced:** v0.1
 **Bible Version referenced:** v0.1
 **Reference:** `reference/visual-director-template-pack.md` (T18 Insert Shot, T19 Comic / Manga Page) — planning reference only
@@ -146,6 +146,7 @@ No numerical quality scores. Record pass/fail per check, then describe findings 
 | One frozen instant; wording lint (no "same as", "same room", "same <place/outfit/prop>", "still wearing/holding/‹verb-ing›", "again") | | | | |
 | Dialogue ≤6 words (default), tail/no-go cue | | | | |
 | Layout header: reading direction, gutters, overlapping insets, panel count | | | | |
+| Step 0 cast check: explicit proportion/build cue in each `Character:`; filled Relative Height Lock for every pair sharing the panel | | | | |
 
 - **Strengths:**
 - **Likely failure modes:**
