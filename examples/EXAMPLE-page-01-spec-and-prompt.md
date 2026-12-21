@@ -1,6 +1,6 @@
 # Example — Page 01 Spec and Prompt (filled)
 
-**Framework Version:** v2.0.4 · **Project Version:** v0.1 (example)
+**Framework Version:** v2.1 · **Project Version:** v0.1 (example)
 **Opt-in module enabled:** no
 **Purpose:** a concise, filled-in multi-panel flow plus one dependency-limited correction. Text example only; no image has been generated or tested yet. Blank masters keep their `TEMPLATE-` prefix in `project/panel-specs/` and `project/prompts/`.
 

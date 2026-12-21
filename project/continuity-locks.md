@@ -1,7 +1,7 @@
 # Continuity Locks
 
 **Owner:** Storyboard & Continuity (SB)
-**Framework Version:** v2.0.4 · **Project Lock Version:** v0.1 (template)
+**Framework Version:** v2.1 · **Project Lock Version:** v0.1 (template)
 **Reference:** `reference/visual-director-template-pack.md` (T20 Continuation, T21 Correction, Clothing State Rule, Hands Rule, Physical Contact Rule) — planning reference only
 
 > Single source of truth for **persistent story state**: wardrobe and layer progression, persistent marks, persistent props, persistent injuries. This includes `Clothes:` in every prompt. **Transient per-panel state** — hands, contacts, support for that instant, gaze/eyeline, expression — lives in the panel's section of `panel-specs/`. Every user correction is recorded here as a delta with its scope and bumps the project lock version. Panel specs and prompts reference the lock version and Panel IDs they were built from.
@@ -87,7 +87,10 @@ Repeat this block for each active character and each persistent-state range. Nev
 ### [Character name] — Applies from: [Panel ID] · Applies through: [Panel ID or "open"]
 
 #### Wardrobe Layer Progression State (visible geometry)
-Describe the current visible shape of each layer, not the action that changed it: "jacket open, both front panels hanging beside the torso", "sleeves rolled to the elbows". Store the **complete persistent wardrobe state** for the range, including layers that are outside the crop of some panels (e.g., boots in a waist-up panel), so a later full-body panel keeps them. Visibility is filtered only when assembling each panel's prompt: whole items outside that panel's `Camera:` crop may be dropped, partly visible items are included whole, and included items are never paraphrased or abbreviated. If the wardrobe is unchanged from the Default Scene Wardrobe in `visual-bible.md`, write "default (fallback)".
+Describe the current visible shape of each layer, not the action that changed it: "jacket open, both front panels hanging beside the torso", "sleeves rolled to the elbows". Store the **complete persistent wardrobe state** for the range, including layers that are outside the crop of some panels (e.g., boots in a waist-up panel), so a later full-body panel keeps them. Visibility is filtered only when assembling each panel's prompt: whole items hidden by that panel's `Camera:` crop, camera angle, or occlusion may be dropped, partly visible items are included whole, and included items are never paraphrased or abbreviated. If the wardrobe is unchanged from the Default Scene Wardrobe in `visual-bible.md`, write "default (fallback)".
+
+- **v2.1 directional tags:** tag details that sit on one side of a garment as (front), (back), or (both), e.g., "red bow (back)", so PF's visibility filter can drop whole items the panel's camera angle cannot see.
+- **v2.1 anchored sizes:** size accessories and garment damage against body or garment landmarks, and state what stays intact, e.g., "collar-width red bow", "2-inch seam split at left shoulder, rest of sleeve intact" — never bare "large" / "huge" or escalating damage words.
 
 | Layer | Present state (visible geometry) |
 | --- | --- |

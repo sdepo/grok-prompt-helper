@@ -1,12 +1,12 @@
 # Live Test Log
 
-**Framework Version:** v2.0.4
+**Framework Version:** v2.1
 
 Lightweight empirical log of live Grok Imagine test runs. Findings are batched here before cutting minor releases (`v2.1`, etc.), while [Issue #1](https://github.com/sdepo/grok-prompt-helper/issues/1) stays focused on review discussions.
 
 - Log **one symptom per row**.
 - Prefer **testing one change at a time**, so it is clear which change moved the result.
-- **Batch 3–5 runs** before cutting `v2.1`.
+- **Batch 3–5 runs** before cutting the next minor release.
 
 **Status values:** `observed` (seen in a run, not yet retested) · `A/B-confirmed` (compared against the previous version in live tests) · `adopted` (written into the framework).
 
@@ -15,3 +15,11 @@ Lightweight empirical log of live Grok Imagine test runs. Findings are batched h
 | 2026-12-21 | v2.0.1 → v2.0.2 | Lower-body / leg crops cut off; bound wrists missing visible hands; vague pose/expression shorthand; multi-panel crowding & room shortcuts | Moving Camera before Scene sets framing early; explicit hand/finger visibility + crop-boundary pose geometry + pacing gate prevent drift | Moved Camera before Scene; required visible hands/fingers for cuffed wrists; banned vague pose/expression shorthand; added pacing gate, shot variety, no-compression & spatial layout rules | Live Grok.com Expert blind tests (user-confirmed) | adopted |
 | 2026-12-21 | v2.0.3 | Duplicate Camera line in SKILL.md §4; tension between No-Compression and crop-limited omission; situational title covering; cross-page continuity gap | Clean template contradictions and anchor spatial layout to world space | Deleted duplicate Camera line; separated full storage (continuity-locks) from crop-only prompt omission; marked title covering situational; added Page N → Page N+1 check | Round 3 reviews (ChatGPT, Gemini, Claude) + user confirmation | adopted |
 | 2026-12-21 | v2.0.4 | Named existing characters generated with generic identical body sizes when story prompt omitted measurements | Agent lacked a mandatory pre-Page-1 cast/proportion gate and canon lookup step | Added Step 0 Canon Cast & Proportion Check (search when available, visual-only standalone anchors, pairwise Relative Height Locks, `[Assumed — confirm]` fallback, Pre-Gen QC gate) | Live Grok.com Expert multi-panel story test + 3-AI critique + live canon-lookup verification | adopted (pending live A/B confirmation) |
+| 2026-12-21 | v2.0.4 → v2.1 | Page 03 overstated clothing damage | Damage wording was not anchored and escalated in render | Anchored scale & damage: landmark-sized damage that states what stays intact (kept in `Clothes:`) | Page 03 render vs. manuscript damage | adopted — pending live A/B verification |
+| 2026-12-21 | v2.0.4 → v2.1 | Page 03 was a bland medium group shot; Page 04 was nearly the same medium shot as Page 03; four face-on / medium direct shots are not manga; most prompts in the chat were medium front-facing | Single-image medium front-facing default overrode shot-variety rules | Shot-variety anti-autopilot: medium front-facing ≤1 per 4-panel page unless repetition is required; variety counted by real distance/height/angle changes | Pages 03–04 and chat-wide prompt sample | adopted — pending live A/B verification |
+| 2026-12-21 | v2.0.4 → v2.1 | Page 05 read as a generic costume shot; missed the dressing action (ordered to put the garment on slowly, fabric leaping on) | Active beats skipped to a static standing-in-costume aftermath | Story-beat quotes in the header + peak mid-state instant for active beats; at least one panel shows the turn beat | Page 05 render vs. manuscript | adopted — pending live A/B verification |
+| 2026-12-21 | v2.0.4 → v2.1 | Scene lines explained what was happening instead of describing the room | Narrative/elapsed-time wording leaked into `Scene:` | Scene purity: visual-verifiability test; rewrite narrative hints as static visible facts | Scene lines across the tested pages | adopted — pending live A/B verification |
+| 2026-12-21 | v2.0.4 → v2.1 | Clothes lines mentioned front and back bows when the back was not visible; "large red bow" rendered huge | Clothing filtered by crop only, not camera angle; unanchored size adjective | Unified Visibility Filter (crop + angle + occlusion) and anchored accessory scale | Clothes lines on front-facing panels | adopted — pending live A/B verification |
+| 2026-12-21 | v2.0.4 → v2.1 | Fence claimed four panels but described one scene; skill loaded but multi-panel rules did not fire first | Silent internal checklists skipped when single-image habits dominate | Mandatory 4-line falsifiable Pre-Fence Evidence Header + structural panel-count gate (exactly N `Camera:` blocks) | Multi-panel fences in the tested chat | adopted — pending live A/B verification |
+
+**Activation test (v2.1):** compare the `grok-prompt-helper-live` wrapper that requires the 4-line Pre-Fence Evidence Header against the wrapper without it, over ≥3 runs each, and record whether the header appeared and whether the rules were followed.

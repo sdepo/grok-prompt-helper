@@ -1,7 +1,7 @@
 # Page 01 — Prompt
 
 **Owner:** Prompt-Format (PF)
-**Framework Version:** v2.0.4 · **Project Version:** v0.1 (template)
+**Framework Version:** v2.1 · **Project Version:** v0.1 (template)
 
 ## Generation Log
 
@@ -65,6 +65,15 @@ One row per generation run, so live Grok Imagine tests can be compared.
 
 ## Copy-Ready Fence — Standalone Image
 
+Pre-Fence Evidence Header (outside the fence, printed first — `SKILL.md` §4A; no checkmarks):
+
+```text
+Mode: Single-Panel | Panels: 1/1 (1 distinct Camera: block)
+Beats: P1 "[≤8-word manuscript quote]" → [frozen instant]
+Shots: P1 [verbatim Camera: cue]
+Omitted (crop/angle/occlusion): [items or none] | Scales: [anchored prop/damage sizes or none]
+```
+
 ```text
 Style: [verbatim Style lock from visual-bible.md]
 Camera: [viewpoint, angle, height, shot distance, lens, perspective, crop — no scene details]
@@ -82,6 +91,15 @@ Atmosphere: [in-world light, weather, air, haze, color temperature]
 ## Copy-Ready Fence — Multi-Panel Page
 
 Example: portrait page, left-to-right reading order, 4 panels (3 major + 1 overlapping insert), within the 3–4 default.
+
+Pre-Fence Evidence Header (outside the fence, printed first — `SKILL.md` §4A; no checkmarks):
+
+```text
+Mode: Multi-Panel | Panels: 4/4 (4 distinct Camera: blocks)
+Beats: P1 "[≤8-word manuscript quote]" → [frozen instant] · P2 ... · P3 ... · P4 ...
+Shots: P1 [verbatim Camera: cue] · P2 [...] · P3 [...] · P4 [...]
+Omitted (crop/angle/occlusion): [items or none] | Scales: [anchored prop/damage sizes or none]
+```
 
 ```text
 Style: [verbatim Style lock from visual-bible.md]

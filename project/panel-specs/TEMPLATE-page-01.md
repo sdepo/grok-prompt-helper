@@ -1,7 +1,7 @@
 # Page 01 — Panel Specs
 
 **Owners:** Visual Director (VD) + Storyboard & Continuity (SB); QC recorded by Main
-**Framework Version:** v2.0.4 · **Project Version:** v0.1 (template)
+**Framework Version:** v2.1 · **Project Version:** v0.1 (template)
 **Lock Version referenced:** v0.1
 **Bible Version referenced:** v0.1
 **Reference:** `reference/visual-director-template-pack.md` (T18 Insert Shot, T19 Comic / Manga Page) — planning reference only
@@ -118,6 +118,7 @@ Repeat per character, in Spatial Anchor Order. Reference present state as `locks
 - **Changed:** persistent changes (see State Delta Log in `continuity-locks.md`, with panel-only / persistent scope) and transient per-panel changes (hands, contacts, gaze, expression)
 - **Unchanged (carried locks, restated in full in the prompt):**
 - **Crop visibility check:** which locked details are inside the crop
+- **Visible from camera:** ___ | **Omitted (crop/angle/occlusion):** ___ (whole items only; feeds the `Omitted` line of the Pre-Fence Evidence Header, `SKILL.md` §4A)
 - **Contact visibility check:** is every contact essential to the beat visible from this camera angle? yes | no — if no, note the fix
 
 ---

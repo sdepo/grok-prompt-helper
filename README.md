@@ -1,6 +1,6 @@
 # grok-prompt-helper
 
-**Framework Version:** v2.0.4 · **Project Version:** v0.1 (template)
+**Framework Version:** v2.1 · **Project Version:** v0.1 (template)
 
 Markdown folder flow for Grok Imagine multi-panel comic work. It keeps a persistent source of truth for visual bibles, continuity locks, panel specs, and freeze-frame prompts, so clothing, geometry, contacts, proportions, expressions, and speech bubbles don't drift between panels and iterations.
 
@@ -110,6 +110,15 @@ Atmosphere:   in-world light, weather, air, haze, color temperature
 ## Workflow: Step 0 Canon Cast & Proportion Check
 
 Before drafting Page 1 or any standalone image, **Step 0** (`SKILL.md`) checks every named character whose identity anchor or Relative Height Lock is not yet locked in the active story's working bible. When web search is available it looks up canon visual details (one query per named existing character), keeps canon numbers only as planning notes outside the fence, and writes standalone `Character:` anchors with visual-only cues (petite adults described with clearly mature adult cues; no cross-character comparisons). Canon height differences become pairwise Relative Height Locks, emitted only when both characters share a panel. Without search, for OCs, or with multiple canon eras, proposed picks are flagged `[Assumed — confirm]`. Results stay in the active story's working bible, never in the blank `project/` starter.
+
+## v2.1 summary
+
+v2.1 targets multi-panel drift seen in live tests ([`LIVE-TEST-LOG.md`](LIVE-TEST-LOG.md)); the rules live in `SKILL.md` §4A.
+
+- **4-line Pre-Fence Evidence Header:** printed first, above and outside every prompt fence — mode and panel count, quoted story beats, verbatim shot cues, and omitted items/anchored scales. No checkmarks; if beats can't be quoted or Step 0 cast locks are missing, the agent stops and asks. A Multi-Panel fence must hold exactly N `Camera:` blocks.
+- **Visibility Filter:** complete garment state (with front/back/both tags) stays in `continuity-locks.md`; prompts omit whole items hidden by crop, camera angle, or occlusion and never shorten visible items.
+- **Anchored Scale & Damage:** props, accessories, and garment damage are sized against body/garment landmarks, with what stays intact stated, instead of "large"/"huge".
+- **Active-Beat Fidelity:** action and dressing beats are shown at their peak mid-state instant, not as a static pose afterward; medium front-facing shots are capped at 1 per 4-panel page unless the beat needs repetition; `Scene:` holds only static visible environment.
 
 ## Page default
 
