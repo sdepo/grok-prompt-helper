@@ -25,7 +25,7 @@ Example (`S1-HERO`):
 Mode: Single-Panel | Panels: 1/1 (1 distinct Camera: block)
 Beats: P1 "Mara arrives at Juno's garage" → Mara stands in the open doorway holding the case
 Shots: P1 low-angle three-quarter medium-wide shot, 35mm, framed from head to knees
-Omitted (crop/angle/occlusion): Mara hood (back, angle), boots (crop) | Scales: dented metal case = Mara's forearm length
+Omitted (crop/angle/occlusion): Mara hood (back, angle), boots (crop) | Scales: metal case = Mara's forearm length
 ```
 
 ```text

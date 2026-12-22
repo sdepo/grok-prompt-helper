@@ -36,7 +36,7 @@ On 2+ page sequences, don't repeat the same 3-panel silhouette back-to-back: avo
 - `L3-INSET-FOCUS` — one big action/impact beat with a detail and a reaction:
   Full-bleed dominant (`96% W × 68% H`) + detail inset (`26% W × 22% H`, overlapping a corner of the dominant panel clear of faces/key hands)
   + Bottom reaction strip (`96% W × 26% H`).
-- `L4-TALL-SIDE` — full-body stance, fall, or vertical scale (manga right-to-left: tall panel on the right):
+- `L4-TALL-SIDE` — full-body stance, fall, or vertical scale (right-to-left reading mirrors left/right, so the tall panel sits on the right):
   Left tall vertical (`42% W × 96% H`) + Right top (`54% W × 46% H`) + Right bottom (`54% W × 46% H`).
 
 Suggested rotation for a 3-page mini-comic: `L1-DOM-TOP` → `L4-TALL-SIDE` or `L3-INSET-FOCUS` → `L2-DOM-BOT`.
@@ -66,4 +66,4 @@ at most 1 medium front-facing / straight-on panel (core Rule 3).
 
 ## 7. Verified Example
 `examples/EXAMPLE-page-01-spec-and-prompt.md` — 4-panel asymmetric `L2-DOM-BOT` page with evidence header:
-`https://raw.githubusercontent.com/sdepo/grok-prompt-helper/v2.3-modular-candidate/examples/EXAMPLE-page-01-spec-and-prompt.md`
+`https://raw.githubusercontent.com/sdepo/grok-prompt-helper/v2.3.0/examples/EXAMPLE-page-01-spec-and-prompt.md`

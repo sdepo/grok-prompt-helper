@@ -3,15 +3,14 @@ name: grok-prompt-helper
 description: Freeze-frame Grok Imagine prompts for standalone images, reference remixes, mini-comics, major-beats adaptations, and multi-page manga. Runtime kernel (v2.3 modular).
 ---
 
-# grok-prompt-helper — Runtime Kernel (v2.3-modular-candidate)
+# grok-prompt-helper — Runtime Kernel (v2.3.0)
 
-**Framework Version:** v2.3-modular-candidate · **Project Version:** v0.1 (template project)
+**Framework Version:** v2.3.0 · **Project Version:** v0.1 (template project)
 
 ## Activation Fetch & Scope/Mode Router (Turn 1)
 Fetch this `SKILL.md` on load/reload. Then pick the scope and **eagerly fetch the matching mode file on Turn 1**:
-- **M — Manga / Mini-Comic / Major-Beats:** `https://raw.githubusercontent.com/sdepo/grok-prompt-helper/v2.3-modular-candidate/modes/manga-comic.md`
-- **S — Single Image / Reference Reproduction / Remix:** `https://raw.githubusercontent.com/sdepo/grok-prompt-helper/v2.3-modular-candidate/modes/single-image.md`
-<!-- Testing URLs point at branch v2.3-modular-candidate. On merge to main, pin both to the release commit SHA/tag. -->
+- **M — Manga / Mini-Comic / Major-Beats:** `https://raw.githubusercontent.com/sdepo/grok-prompt-helper/v2.3.0/modes/manga-comic.md`
+- **S — Single Image / Reference Reproduction / Remix:** `https://raw.githubusercontent.com/sdepo/grok-prompt-helper/v2.3.0/modes/single-image.md`
 - **Ambiguous scope** (single image/remix vs. 2–4 page mini-comic/major-beats vs. full multi-page manga) → ask **1 quick scope/context question** before drafting.
   **Clear scope** → state it (`Assuming: 3-page mini-comic`) and proceed.
 - **Proof-of-Load:** after fetching, print `Loaded: modes/<file>.md | Code: <template-or-framing-code>` using a real code from that file
@@ -66,6 +65,7 @@ Optional mechanical check: `python3 tools/lint_fence.py <file>`.
   **immediately after that speaker's `Expression:` and before `Pose:`** so the bubble attaches to the right speaker even when `Pose:` names another character (e.g., `"seated beside X"`).
 - `Pose:` one fixed body configuration down to the crop boundary: placement, angles, limbs, support, contacts.
 - `Location:` optional, only if broader than `Scene:`.
+- `Bottom caption:` optional narrative caption line for single-image story panels or comic narration; place it last, after `Atmosphere:`.
 - `Atmosphere:` in-world light, weather, air, color temperature.
 
 Order:
@@ -115,6 +115,8 @@ no backward pointers (`"same as"`, `"again"`, continuation `"still"`); use relat
 1. **Diagnose first (1 line):** `Fix target: [broken element] | Locked: [unchanged elements]`. Declare scope panel-only vs. persistent if unclear.
 2. **Image-Edit Mode** (accepted render attached): keep preserved elements brief so Imagine does not redraw them;
    state only the 1–2 concrete changes plus unavoidable physical dependencies (sleeves following an arm move, shadows, contacts, lighting).
+   **Exception:** Image-Edit Mode (when editing an attached render) is exempt from full-grammar regeneration: keep preserved elements brief so Imagine does not redraw them.
+   The full grammar applies to fresh generation or full regeneration.
 3. **Prompt Regen Mode** (no attached render, or full re-roll requested): edit only the 1–2 owning fields plus dependent fields
    (e.g., `Hands:` + `Atmosphere:` for a flashlight beam); every other line stays byte-identical; never rewrite working panels.
 4. Cap at 1–2 changes per pass. Run the evidence header + Rules 1–10 on the corrected fence.
