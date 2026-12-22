@@ -60,6 +60,10 @@ Observed: <visible traits> | Hidden/occluded: <regions> [unclear — confirm]
 PRESERVE: <brief kept traits> | CHANGE: <hyper-literal changes>
 ```
 
-## 5. Fixes After a Render
+## 5. Single-Image Story Panel (optional)
+When the user wants a standalone comic/story panel rather than a plain illustration, allow 1–2 short speech bubbles
+(`Dialogue:` right after the speaker's `Expression:`, before `Pose:`) plus an optional `Bottom caption:` line for narrative punch.
+
+## 6. Fixes After a Render
 Use core **Surgical Post-Render Fixes**: diagnose (`Fix target | Locked`), choose Image-Edit Mode (render attached) or Prompt Regen Mode,
 1–2 changes per pass, 2-strike fallback.

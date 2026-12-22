@@ -62,7 +62,8 @@ Optional mechanical check: `python3 tools/lint_fence.py <file>`.
 - `Clothes:` full present-state clothing for that Panel ID from `continuity-locks.md`, after the Visibility Filter.
 - `Hands:` L/R, open or gripping, object, contact.
 - `Expression:` concrete brows, eyes, mouth, plus `, gaze <direction/target>` (omit gaze only if no face is visible).
-- `Dialogue:` optional short quoted line (≤6 words default) with a brief placement cue.
+- `Dialogue:` optional short quoted line (≤6 words default) with a brief placement cue. When a character speaks, place `Dialogue:`
+  **immediately after that speaker's `Expression:` and before `Pose:`** so the bubble attaches to the right speaker even when `Pose:` names another character (e.g., `"seated beside X"`).
 - `Pose:` one fixed body configuration down to the crop boundary: placement, angles, limbs, support, contacts.
 - `Location:` optional, only if broader than `Scene:`.
 - `Atmosphere:` in-world light, weather, air, color temperature.
@@ -70,8 +71,8 @@ Optional mechanical check: `python3 tools/lint_fence.py <file>`.
 Order:
 - **Standalone:** `Style:` → `Camera:` → `Scene:` → character blocks (`Character:` `Clothes:` `Hands:` `Expression:` `Dialogue:` `Pose:`) → `Location:` → `Atmosphere:`.
 - **Multi-panel:** `Style:` → layout line (orientation, reading direction, each panel position with exact `% W × % H`, gutters,
-  inserts marked `overlapping` with the region covered) → per panel: position cue, `Camera:` → `Scene:` → character blocks →
-  `Dialogue:` if any → `Location:` → `Atmosphere:`.
+  inserts marked `overlapping` with the region covered) → per panel: position cue, `Camera:` → `Scene:` → character blocks (speaker's `Dialogue:` right after
+  their `Expression:`) → `Location:` → `Atmosphere:`.
 - **T20/T21 retakes:** `Style:` → reference directive + PRESERVE/KEEP · CHANGE (· FINAL STATE) → `Camera:` → `Scene:` → character blocks → `Atmosphere:`.
 
 Repeat character blocks per visible person; keep order when omitting unseen subfields.
@@ -83,15 +84,20 @@ Plain labels: no bold, no `[...]` brackets, no `PANEL 1:`/`INSERT:` titles. ONE 
    peak mid-state (hands gripping fabric, garment half-positioned, clasp half-closed), never skipped to a static aftermath pose.
 3. **Shot Variety:** at most 1 medium front-facing / straight-on panel per 4-panel page unless the beat requires repetition.
    Vary real shot distance, camera height, or angle, not minor focal-length tweaks.
+   Never describe front-face expressions on a character shot strictly from behind (rear/OTS view); split the beat into two panels or use a three-quarter/side-profile angle if both reaction and reveal are needed.
 4. **Unified Visibility Filter:** locks store the complete garment with `front`/`back`/`both` tags. At assembly, omit whole items hidden by
    crop, angle, or occlusion; never abbreviate items visible in the crop from that angle (No-Compression verbatim `Character:` + visible `Clothes:`).
-   If `Camera:` stops at the waist, chest, or above, strip lower-body items/footwear (boots, trouser/skirt hems) from `Clothes:`.
+   If `Camera:` stops at the waist, chest, knees, or above, strip garments, underwear, and footwear below the crop line from `Clothes:`
+   (e.g., `framed heads to waists` omits panties, pants, and shoes; knee crops omit shoes).
+   Headshot/face/ECU crops showing any neck, collarbone, or shoulders **never omit `Clothes:`**: write the short visible upper-frame state
+   (e.g., `Clothes: bare neck and shoulders, no collar or top visible`) so Imagine does not restore a removed top or collar.
    List omissions on the header's `Omitted (crop/angle/occlusion):` line.
 5. **Anchored Scale:** size props, accessories, and garment damage against landmarks (`"collar-width red bow"`,
    `"2-inch seam split at left shoulder, rest of sleeve intact"`) and state what remains intact. Avoid bare `"large"`, `"huge"`, `"torn"`.
 6. **Scene Purity:** `Scene:` holds only static visible environment verifiable from the still image: no elapsed time, plot recap, or causal
    narration (`"just"`, `"aftermath"`, `"fading"`, `"moments ago"`). Rewrite as static facts (`"timer fading"` → `"dim translucent timer bar"`).
    Garment damage goes in `Clothes:`, not `Pose:` or `Scene:`.
+   Never use `"same [place]"` shortcuts or framing notes in `Scene:`: state visible static background elements directly (no `"same ballroom"`, no `"tight crop on X's expression"`).
 7. **Hands & Bound Wrists:** when wrists are cuffed, tied, or restrained, `Hands:` states both wrists AND both visible hands/fingers.
 8. **Spatial Anchor, Elevated Support & Locked Set Geometry:** describe the supporting figure completely before the supported subject; a raised figure needs an
    explicit support; never invent furniture or props the user did not authorize. Lock the set layout once (walls, doors, furniture positions)
@@ -103,7 +109,7 @@ Plain labels: no bold, no `[...]` brackets, no `PANEL 1:`/`INSERT:` titles. ONE 
     Full role specs, routing, templates, Post-Gen QC: `reference/framework-reference.md`.
 
 Also: explicit adult status per character; concrete `Expression:`/`Pose:` geometry, no vague shorthand (no `"ready"`, `"upset"`, `"standing normally"`);
-no backward pointers (`"same as"`, `"again"`, continuation `"still"`).
+no backward pointers (`"same as"`, `"again"`, continuation `"still"`); use relative height locks (`top of X's head at Y's chin`) only when both characters are visibly in that same panel.
 
 ## Surgical Post-Render Fixes (lives here: never depends on a mid-chat fetch)
 1. **Diagnose first (1 line):** `Fix target: [broken element] | Locked: [unchanged elements]`. Declare scope panel-only vs. persistent if unclear.

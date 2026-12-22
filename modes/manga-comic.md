@@ -25,6 +25,7 @@ In the outline, list `Kept: <beats>` and `Skipped: <beats>`, then route to **tig
 **Hard preference:** avoid four equal `48% × 46%/50%` boxes unless explicitly requested. Give each page at least one dominant panel
 (`96% W × 50–55% H`, or a tall vertical) plus 1–3 smaller reaction/detail panels. Vary the layout across consecutive pages.
 Put the dominant panel on the page's focal beat. Panels stay below 100% so narrow white gutters remain.
+On 2+ page sequences, don't repeat the same 3-panel silhouette back-to-back: avoid pairing `L1-DOM-TOP` and `L2-DOM-BOT` alone; mix in `L4-TALL-SIDE` or `L3-INSET-FOCUS`.
 
 **Templates (portrait page, left-to-right reading unless stated):**
 - `L1-DOM-TOP` — establishing/arrival opens the page:
