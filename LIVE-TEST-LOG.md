@@ -92,3 +92,14 @@ A root-cause audit of v1 → v2.1 (fresh clone at `750d684`, reviewed with ChatG
 - Under the tightened linter, Arm B is **3/5**, not 5/5, because of cropped-out footwear on waist-level crops. Arm B is still better than Arm A (1/5 tightened) on rear-detail leaks and shot variety, but crop-based footwear omission is not solved by the candidate.
 
 **Status:** observed (N=1). Approved by Derek and merged: `v2.2-slim-candidate` merged into `main`, with the previous `main` (`v2.1` @ `750d684`) preserved on branch `v2.1-archive`. Known open items for the next pass: 2 remaining waist-crop footwear leaks in Arm B (Page 2 P2 and Page 5 P1, "brown ankle boots" in `Clothes:` on "heads to waists" / "head to waist" crops), now caught by `CROP_VISIBILITY`.
+
+## 2026-12-22 — `v2.2.1-crop-fix` Live Grok.com Expert Verification Run (`N=1`, 5 pages, zero coaching)
+
+- **Branch & commit tested:** `v2.2.1-crop-fix` (`7895af0`), `SKILL.md` 105 lines / 8,098 bytes (1 line added to Rule 4 explicitly stripping lower-body garments/footwear when `Camera:` stops at the waist, chest, or above).
+- **Chat:** https://grok.com/c/aa57d6ca-8565-406b-b75b-1812af176af9 (fresh standalone Grok.com chat, `Model: Expert` / `grok-4`, 2-file fetch, zero coaching).
+- **Input:** same frozen 5-page SFW bait manuscript [`tests/ab-bait-manuscript.md`](tests/ab-bait-manuscript.md) as the A/B run.
+- **Tightened `tools/lint_fence.py` (all 8 checks, including `CROP_VISIBILITY`):** **5/5 PASS (0 errors, 0 warnings)** across Pages 1–5. Progression under the tightened linter: `v2.1` 1/5 → `v2.2` 3/5 → `v2.2.1-crop-fix` 5/5.
+- **Manual check:** passed Step 0 proportions, anchored emblem scale, active glove/clasp beats, Page 3 rear bow/hood, Page 4 static `Scene:` + 2-inch seam split + shot variety, and stripped footwear on every waist, chest, or tight crop.
+- **Minor manual observations (open, not linter failures):** Page 3 P2 (`head to waist`) still listed "dark trousers" at the waist line; Page 1 P1 (wide, from behind) omitted Elin's rear bow/hood.
+- **Caveats:** `N=1` run, prompt-level only (not rendered images), replies reconstructed from the rendered page DOM.
+- **Status:** observed (N=1). Ready to merge to `main` as `v2.2.1`.

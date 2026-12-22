@@ -81,8 +81,9 @@ Plain labels: no bold, no `[...]` brackets, no `PANEL 1:`/`INSERT:` titles. ONE 
 3. **Shot Variety:** at most 1 medium front-facing / straight-on panel per 4-panel page unless the beat requires repetition.
    Vary real shot distance, camera height, or angle, not minor focal-length tweaks.
 4. **Unified Visibility Filter:** locks store the complete garment with `front`/`back`/`both` tags. At assembly, omit whole items hidden by
-   crop, camera angle, or occlusion (e.g., a back bow or rear hood in a front view); never abbreviate visible items; partly visible = included whole.
-   List omissions on the header's `Omitted` line.
+   crop, angle, or occlusion; never abbreviate items visible in the crop from that angle (No-Compression).
+   If `Camera:` stops at the waist, chest, or above, strip lower-body items/footwear (boots, trouser/skirt hems) from `Clothes:`.
+   List omissions on the header's `Omitted (crop/angle/occlusion):` line.
 5. **Anchored Scale:** size props, accessories, and garment damage against landmarks (`"collar-width red bow"`,
    `"2-inch seam split at left shoulder, rest of sleeve intact"`) and state what remains intact. Avoid bare `"large"`, `"huge"`, `"torn"`.
 6. **Scene Purity:** `Scene:` holds only static visible environment verifiable from the still image: no elapsed time, plot recap, or causal
