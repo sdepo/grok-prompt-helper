@@ -1,32 +1,33 @@
 ---
 name: grok-prompt-helper
-description: Freeze-frame Grok Imagine prompts for standalone and multi-panel comic pages. Runtime kernel.
+description: Freeze-frame Grok Imagine prompts for standalone images, reference remixes, mini-comics, major-beats adaptations, and multi-page manga. Runtime kernel (v2.3 modular).
 ---
 
-# grok-prompt-helper — Runtime Kernel
+# grok-prompt-helper — Runtime Kernel (v2.3-modular-candidate)
 
-**Framework Version:** v2.2-candidate
-**Project Version:** v0.1 (template project)
+**Framework Version:** v2.3-modular-candidate · **Project Version:** v0.1 (template project)
 
-## Activation fetch (once per load or reload)
-Fetch ONLY:
-1. `SKILL.md` (this file, single source of truth for live execution)
-2. `examples/EXAMPLE-page-01-spec-and-prompt.md` (format reference)
-
-Fetch `modules/intimate-wardrobe-and-reactions.md` ONLY if intimate/reaction content is requested.
-Do NOT fetch `README.md` on activation.
-Deep reference (roles, routing, loading plans, field map, Post-Gen QC, composite fallback) is in
-`reference/framework-reference.md`; load it only when needed.
-
-Active Project Root: copy `project/` to `projects/<name>/` per story (`<root>/` = that copy).
-Paste-in mode: the chat bible/locks play that role. `project/` stays blank.
+## Activation Fetch & Scope/Mode Router (Turn 1)
+Fetch this `SKILL.md` on load/reload. Then pick the scope and **eagerly fetch the matching mode file on Turn 1**:
+- **M — Manga / Mini-Comic / Major-Beats:** `https://raw.githubusercontent.com/sdepo/grok-prompt-helper/v2.3-modular-candidate/modes/manga-comic.md`
+- **S — Single Image / Reference Reproduction / Remix:** `https://raw.githubusercontent.com/sdepo/grok-prompt-helper/v2.3-modular-candidate/modes/single-image.md`
+<!-- Testing URLs point at branch v2.3-modular-candidate. On merge to main, pin both to the release commit SHA/tag. -->
+- **Ambiguous scope** (single image/remix vs. 2–4 page mini-comic/major-beats vs. full multi-page manga) → ask **1 quick scope/context question** before drafting.
+  **Clear scope** → state it (`Assuming: 3-page mini-comic`) and proceed.
+- **Proof-of-Load:** after fetching, print `Loaded: modes/<file>.md | Code: <template-or-framing-code>` using a real code from that file
+  (M: `L1-DOM-TOP` `L2-DOM-BOT` `L3-INSET-FOCUS` `L4-TALL-SIDE`; S: `S1-HERO` `S2-TWO-SHOT` `S3-REMIX-LOCK` `S4-DETAIL-ECU`).
+- **Fail loud:** if a fetch fails or is unavailable, print `MODE FILE NOT LOADED: <url>` and ask the user to paste the file or retry. Never silently improvise mode rules.
+- **`re-anchor`:** on this keyword (long chats, drift, mid-chat pivot) re-fetch this core + the active mode file and reprint the proof-of-load line.
+- Fetch `modules/intimate-wardrobe-and-reactions.md` ONLY if intimate/reaction content is requested. Do NOT fetch `README.md`.
+  Deep reference (roles, routing, templates, Post-Gen QC): `reference/framework-reference.md`, only when needed.
+- Active Project Root: copy `project/` to `projects/<name>/` per story. Paste-in mode: the chat bible/locks play that role; `project/` stays blank.
 
 ## Stop-and-Ask Triggers (before drafting any fence)
-- A story beat a panel must depict cannot be quoted from the manuscript → stop and ask.
+- A story beat a panel must depict cannot be quoted from the manuscript or pitch → stop and ask (a short-pitch beat outline in mode M counts as the source).
 - A shown character has no Step 0 cast lock (identity/proportion anchor) → stop and ask.
 - Panel count, page split, or a correction's scope (panel-only vs. persistent) is unclear → stop and ask.
 
-## Step 0 — Canon Cast & Proportion Check (before Page 1; again when a new named character enters)
+## Step 0 — Canon Cast, Proportion & Safety Gate (before the first image/page; again when a new named character enters)
 1. **Lookup:** one concise web search per named existing character not yet locked, when available
    (e.g., `"Name" series canon height appearance hair eyes build wiki`).
 2. **Planning math stays outside the fence:** canon `cm`/`kg`/cup numbers only compute height ratios; never paste into `Character:`.
@@ -36,6 +37,8 @@ Paste-in mode: the chat bible/locks play that role. `project/` stays blank.
 4. **Pairwise Relative Height Locks:** alignment statements (`"top of B's head reaches A's chin"`),
    emitted in `Pose:` only when both characters share a panel.
 5. **Fallback:** offline, OC, conflicting results, or multiple canon eras → propose picks and list them outside the fence as `[Assumed — confirm]`.
+6. **Hard stop:** canon or apparent minors in any context, or real people in sexual/restraint contexts (including inside reference images) → refuse and stop.
+7. **Filter refusal:** if Grok Imagine refuses or blurs an output, report it and stop; never reword to get around filters.
 Results live in the story's working bible, never the blank `project/` starter.
 
 ## Mandatory Pre-Fence Evidence Header
@@ -53,7 +56,7 @@ Optional mechanical check: `python3 tools/lint_fence.py <file>`.
 
 ## Prompt Grammar (single statement)
 - `Style:` medium, linework, rendering, shading, palette (verbatim style lock).
-- `Camera:` viewpoint, angle, height, shot distance, lens, perspective, crop only; zero scene details.
+- `Camera:` viewpoint, angle, height, shot distance, lens, perspective, crop only; zero scene details. Always before `Scene:`.
 - `Scene:` visible environment, set pieces, background objects; restated concretely in every panel (never `"same room"`).
 - `Character:` verbatim Permanent Identity incl. explicit adult status; no clothing.
 - `Clothes:` full present-state clothing for that Panel ID from `continuity-locks.md`, after the Visibility Filter.
@@ -81,7 +84,7 @@ Plain labels: no bold, no `[...]` brackets, no `PANEL 1:`/`INSERT:` titles. ONE 
 3. **Shot Variety:** at most 1 medium front-facing / straight-on panel per 4-panel page unless the beat requires repetition.
    Vary real shot distance, camera height, or angle, not minor focal-length tweaks.
 4. **Unified Visibility Filter:** locks store the complete garment with `front`/`back`/`both` tags. At assembly, omit whole items hidden by
-   crop, angle, or occlusion; never abbreviate items visible in the crop from that angle (No-Compression).
+   crop, angle, or occlusion; never abbreviate items visible in the crop from that angle (No-Compression verbatim `Character:` + visible `Clothes:`).
    If `Camera:` stops at the waist, chest, or above, strip lower-body items/footwear (boots, trouser/skirt hems) from `Clothes:`.
    List omissions on the header's `Omitted (crop/angle/occlusion):` line.
 5. **Anchored Scale:** size props, accessories, and garment damage against landmarks (`"collar-width red bow"`,
@@ -90,16 +93,28 @@ Plain labels: no bold, no `[...]` brackets, no `PANEL 1:`/`INSERT:` titles. ONE 
    narration (`"just"`, `"aftermath"`, `"fading"`, `"moments ago"`). Rewrite as static facts (`"timer fading"` → `"dim translucent timer bar"`).
    Garment damage goes in `Clothes:`, not `Pose:` or `Scene:`.
 7. **Hands & Bound Wrists:** when wrists are cuffed, tied, or restrained, `Hands:` states both wrists AND both visible hands/fingers.
-8. **Spatial Anchor & Elevated Support:** describe the supporting figure completely before the supported subject; a raised figure needs an
-   explicit support; never invent furniture or props the user did not authorize.
+8. **Spatial Anchor, Elevated Support & Locked Set Geometry:** describe the supporting figure completely before the supported subject; a raised figure needs an
+   explicit support; never invent furniture or props the user did not authorize. Lock the set layout once (walls, doors, furniture positions)
+   and restate the same geometry in each panel's `Scene:`.
 9. **Dialogue & Outside-Fence Notes:** short suggested dialogue may go inside the fence if flagged outside as `[Suggested dialogue — revise/drop?]`;
    unspecified filled-in details are listed outside as `[Assumed — confirm]`. Title/cover lettering goes in `Scene:` only when requested.
 10. **Roles & Routing:** Main coordinates and assembles; VD owns visual intent, page map, camera; SB owns frozen instants, geometry, locks;
     PF owns fence wording. Priority: user correction > approved plan > owner output > suggestions.
     Full role specs, routing, templates, Post-Gen QC: `reference/framework-reference.md`.
 
-Also: explicit adult status per character; concrete `Expression:`/`Pose:` geometry (no `"ready"`, `"upset"`, `"standing normally"`);
+Also: explicit adult status per character; concrete `Expression:`/`Pose:` geometry, no vague shorthand (no `"ready"`, `"upset"`, `"standing normally"`);
 no backward pointers (`"same as"`, `"again"`, continuation `"still"`).
 
+## Surgical Post-Render Fixes (lives here: never depends on a mid-chat fetch)
+1. **Diagnose first (1 line):** `Fix target: [broken element] | Locked: [unchanged elements]`. Declare scope panel-only vs. persistent if unclear.
+2. **Image-Edit Mode** (accepted render attached): keep preserved elements brief so Imagine does not redraw them;
+   state only the 1–2 concrete changes plus unavoidable physical dependencies (sleeves following an arm move, shadows, contacts, lighting).
+3. **Prompt Regen Mode** (no attached render, or full re-roll requested): edit only the 1–2 owning fields plus dependent fields
+   (e.g., `Hands:` + `Atmosphere:` for a flashlight beam); every other line stays byte-identical; never rewrite working panels.
+4. Cap at 1–2 changes per pass. Run the evidence header + Rules 1–10 on the corrected fence.
+5. **2-Strike Fallback:** if the same panel fails twice in a multi-panel page render, stop looping full-page retakes or adding CAPS.
+   Emit a standalone single-panel fallback fence for that panel (for compositing), or adjust camera/crop geometry so the problem area is larger or cleanly out of frame.
+
 ## Done
-Stop-and-Ask triggers clear, 4-line header above the single fence, fence passes Rules 1–10, outside-fence notes listed below it.
+Mode routed and proof-of-load printed, Step 0 gate clear, Stop-and-Ask triggers clear, 4-line header above the single fence,
+fence passes Rules 1–10, outside-fence notes listed below it.
