@@ -272,5 +272,54 @@ class MangaFlowLintTests(unittest.TestCase):
         self.assert_passes_clean(doc(HEADER, GOOD_FENCE))
 
 
+# --- v2.3.2-present-state: advisory Clothes: present-state geometry warning ---
+class PresentStateLintTests(unittest.TestCase):
+    BASE = "Clothes: mustard-yellow rain jacket zipped to the chin, black cargo pants, brown lace-up boots"
+
+    def lint(self, fence):
+        code, out = run(doc(H2, fence))
+        return code, out
+
+    def test_23_process_wording_in_clothes_warns_without_error(self):
+        for phrase in ("pulled down", "being pulled", "yanked", "sliding down", "sliding off",
+                       "slipped off", "pushed aside", "being unzipped", "removing", "lowering"):
+            fence = PAGE_LEVEL_FENCE.replace(self.BASE, self.BASE + ", jacket " + phrase)
+            code, out = self.lint(fence)
+            self.assertEqual(code, 0, phrase + "\n" + out)
+            self.assertIn("0 error(s)", out, phrase)
+            self.assertIn("WARNING", out, phrase)
+            self.assertIn("[CLOTHES_PRESENT_STATE]", out, phrase)
+            self.assertNotIn("0 warning(s)", out, phrase)
+
+    def test_24_static_geometry_wording_in_clothes_clean(self):
+        for phrase in ("sleeves cuffed above the elbows", "shirt tucked into the waistband", "collar folded flat",
+                       "coat fastened with two buttons", "fabric bunched around the mid-thighs",
+                       "sleeves gathered at the wrists", "hood resting flat on the shoulders",
+                       "scarf hanging loosely from the neck", "jacket open down the front"):
+            fence = PAGE_LEVEL_FENCE.replace(self.BASE, self.BASE + ", " + phrase)
+            code, out = self.lint(fence)
+            self.assertEqual(code, 0, phrase + "\n" + out)
+            self.assertIn("0 error(s), 0 warning(s)", out, phrase)
+
+    def test_25_process_words_outside_clothes_do_not_warn(self):
+        fence = PAGE_LEVEL_FENCE.replace(
+            "Clothes: navy mechanic coveralls, gray t-shirt",
+            "Clothes: navy mechanic coveralls, gray t-shirt\n"
+            "Hands: right hand pulling a sleeve down, left hand removing a glove\n"
+            "Pose: standing at the bench, torso leaning forward, lowering the case lid")
+        fence = fence.replace("Scene: open garage doorway, rain streaks falling outside",
+                              "Scene: open garage doorway, a lowered shutter, a crate pushed aside, rain streaks falling outside")
+        code, out = self.lint(fence)
+        self.assertEqual(code, 0, out)
+        self.assertNotIn("[CLOTHES_PRESENT_STATE]", out)
+        self.assertIn("0 error(s), 0 warning(s)", out)
+
+    def test_26_shipped_files_have_no_present_state_warning(self):
+        for path in (EXAMPLE, ACTION_EXAMPLE, SINGLE):
+            code, out = run_file(path)
+            self.assertEqual(code, 0, out)
+            self.assertNotIn("[CLOTHES_PRESENT_STATE]", out)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

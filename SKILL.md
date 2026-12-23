@@ -3,21 +3,21 @@ name: grok-prompt-helper
 description: Freeze-frame Grok Imagine prompts for standalone images, reference remixes, mini-comics, major-beats adaptations, and multi-page manga. Runtime kernel (v2.3 modular).
 ---
 
-# grok-prompt-helper — Runtime Kernel (v2.3.1)
+# grok-prompt-helper — Runtime Kernel (v2.3.2-present-state (candidate))
 
-**Framework Version:** v2.3.1 · **Project Version:** v0.1 (template project)
+**Framework Version:** v2.3.2-present-state (candidate) · **Project Version:** v0.1 (template project)
 
 ## Activation Fetch & Scope/Mode Router (Turn 1)
 Fetch this `SKILL.md` on load/reload. Then pick the scope and **eagerly fetch the matching mode file on Turn 1**:
-- **M — Manga / Mini-Comic / Major-Beats:** `https://raw.githubusercontent.com/sdepo/grok-prompt-helper/v2.3.1/modes/manga-comic.md`
-- **S — Single Image / Reference Reproduction / Remix:** `https://raw.githubusercontent.com/sdepo/grok-prompt-helper/v2.3.1/modes/single-image.md`
+- **M — Manga / Mini-Comic / Major-Beats:** `https://raw.githubusercontent.com/sdepo/grok-prompt-helper/v2.3.2-present-state/modes/manga-comic.md`
+- **S — Single Image / Reference Reproduction / Remix:** `https://raw.githubusercontent.com/sdepo/grok-prompt-helper/v2.3.2-present-state/modes/single-image.md`
 - **Ambiguous scope** (single image/remix vs. 2–4 page mini-comic/major-beats vs. full multi-page manga) → ask **1 quick scope/context question** before drafting.
   **Clear scope** → state it (`Assuming: 3-page mini-comic`) and proceed.
 - **Proof-of-Load:** after fetching, print `Loaded: modes/<file>.md | Code: <template-or-framing-code>` using a real code from that file
   (M: `M1-DOM-TOP` `M2-DOM-BOT` `M3-TALL-SIDE` `M4-DIAGONAL` `M5-KINETIC` `M6-SPLASH-INSET`; S: `S1-HERO` `S2-TWO-SHOT` `S3-REMIX-LOCK` `S4-DETAIL-ECU`).
 - **Fail loud:** if a fetch fails or is unavailable, print `MODE FILE NOT LOADED: <url>` and ask the user to paste the file or retry. Never silently improvise mode rules.
 - **`re-anchor`:** on this keyword (long chats, drift, mid-chat pivot) re-fetch this core + the active mode file and reprint the proof-of-load line.
-- Fetch `modules/intimate-wardrobe-and-reactions.md` ONLY if intimate/reaction content is requested. Do NOT fetch `README.md`.
+- Fetch `https://raw.githubusercontent.com/sdepo/grok-prompt-helper/v2.3.2-present-state/modules/intimate-wardrobe-and-reactions.md` ONLY if intimate/reaction content is requested. Do NOT fetch `README.md`.
   Deep reference (roles, routing, templates, Post-Gen QC): `reference/framework-reference.md`, only when needed.
 - Active Project Root: copy `project/` to `projects/<name>/` per story. Paste-in mode: the chat bible/locks play that role; `project/` stays blank.
 
@@ -59,12 +59,17 @@ Optional mechanical check: `python3 tools/lint_fence.py <file>`.
 - `Scene:` visible environment, set pieces, background objects; never `"same room"`. On a multi-panel page where panels share one
   location, declare `Scene:` once at the top of the page; a panel adds its own `Scene:` only when its location or visible set changes.
 - `Character:` verbatim Permanent Identity incl. explicit adult status; no clothing.
-- `Clothes:` full present-state clothing for that Panel ID from `continuity-locks.md`, after the Visibility Filter.
+- `Clothes:` full present-state clothing for that Panel ID from `continuity-locks.md`, after the Visibility Filter. Always **100% static visible geometry**:
+  where fabric visibly sits, bunches, or hangs in the frozen instant, never transition/process language (`pulled down`, `being pulled`, `yanked`, `sliding off`,
+  `pushed aside`, `being unzipped`) that creates conflicting state priors and duplicated garments on any clothing (jackets, sleeves, straps, lower garments).
+  Static geometry words (`cuffed`, `tucked`, `folded`, `fastened`) are fine.
 - `Hands:` L/R, open or gripping, object, contact.
 - `Expression:` concrete brows, eyes, mouth, plus `, gaze <direction/target>` (omit gaze only if no face is visible).
 - `Dialogue:` optional short quoted line (≤6 words default) with a brief placement cue. When a character speaks, place `Dialogue:`
   **immediately after that speaker's `Expression:` and before `Pose:`** so the bubble attaches to the right speaker even when `Pose:` names another character (e.g., `"seated beside X"`).
 - `Pose:` one fixed body configuration down to the crop boundary: placement, angles, limbs, support, contacts.
+  When a body is bent, twisted, reclining, or spatially ambiguous, start `Pose:` with a 3-slot frame-relative orientation anchor:
+  `[posture & body viewing angle], [head direction], [key landmark/depth]`, naming torso vs. head when they face different ways.
 - `Location:` optional, only if broader than `Scene:`.
 - `Bottom caption:` optional narrative caption line for single-image story panels or comic narration; place it last, after `Atmosphere:`.
 - `Atmosphere:` in-world light, weather, air, color temperature, plus manga kinetic effects: speed lines, impact flashes, radial bursts.
@@ -87,6 +92,8 @@ Plain labels: no bold, no `[...]` brackets, no `PANEL 1:`/`INSERT:` titles. ONE 
 1. **Panel-Count Gate:** a Multi-Panel fence has exactly N `Camera:` lines, each starting a distinct panel block; fix any mismatch before delivery.
 2. **Freeze-Frame Instant:** one photographable moment per panel, no sequence language. Active beats (dressing, fastening) are shown at their
    peak mid-state (hands gripping fabric, garment half-positioned, clasp half-closed), never skipped to a static aftermath pose.
+   Field split: `Clothes:` stays static geometry even in motion (`coat trailing behind`); `Hands:` and `Pose:` carry settled contact
+   (`open palm resting flat against...`) when the beat is settled, or peak mid-state (`fingers gripping fabric`, `arm extended at impact`, `both feet airborne`) for active dressing or kinetic strikes.
 3. **Shot Variety:** at most 1 medium front-facing / straight-on panel per 4-panel page unless the beat requires repetition.
    Vary real shot distance, camera height, or angle, not minor focal-length tweaks.
    Never describe front-face expressions on a character shot strictly from behind (rear/OTS view); split the beat into two panels or use a three-quarter/side-profile angle if both reaction and reveal are needed.

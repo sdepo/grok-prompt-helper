@@ -1,6 +1,6 @@
 # Opt-in Module — Intimate Wardrobe & Reactions
 
-**Framework Version:** v2.2-candidate
+**Framework Version:** v2.3.2-present-state (candidate)
 **Status:** opt-in. Load this module only when the user requests intimate, reaction-heavy, or restraint content. Ordinary action, comedy, or drama projects use the core files without these fields.
 **Owners:** Storyboard & Continuity (SB) records the state; Visual Director (VD) approves visibility/intent; Prompt-Format (PF) places it in the fence.
 
@@ -50,6 +50,20 @@ Track undergarment layers only when visible. Use visible geometry, not process l
 | | | | |
 
 Fence placement: `Clothes:`, sourced from the populated undergarment table in the project's `continuity-locks.md` for that Panel ID.
+
+## 4b. Present-State Geometry (Before → After) (SB / PF)
+
+`Clothes:` records only where fabric visibly sits, bunches, or hangs in the frozen instant. Rewrite process/transition verbs into static visible geometry, then pair the pose with a frame-relative orientation anchor and a settled or peak-state contact (see core `Clothes:`, `Pose:`, and Rule 2).
+
+| Before (process language) | After (`Clothes:` static visible geometry) | Pair with (`Pose:` / `Hands:`) |
+| --- | --- | --- |
+| lower garment pulled down / being pulled down | lower garment bunched and resting around the mid-thighs | `Pose:` bent forward, three-quarter view from behind, head turned toward frame left, hips raised |
+| jacket being unzipped / pushed aside | jacket open down the front, both front panels hanging apart | `Hands:` fingers gripping the zipper pull at mid-chest (peak mid-state) or hand resting at the side (settled) |
+| shirt sliding off the shoulder | shirt hanging loosely off one shoulder, collar resting against the upper arm | `Pose:` standing, torso angled toward frame right, head facing the camera |
+| sleeves being pushed up | sleeves gathered in thick cuffs above the elbows | `Hands:` both forearms bare, hands relaxed at the sides |
+| strap slipped off / yanked down | strap resting loosely against the upper arm, off the shoulder | settled contact: `Hands:` open palm resting flat against the opposite shoulder |
+
+Static geometry participles (`cuffed`, `tucked`, `folded`, `fastened`, `bunched`, `gathered`) are fine; only transition/process wording is rewritten.
 
 ## 5. T12 — Restraint / Capture Checks
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""lint_fence.py - mechanical validator for grok-prompt-helper prompt fences (v2.3.1).
+"""lint_fence.py - mechanical validator for grok-prompt-helper prompt fences (v2.3.2-present-state candidate).
 
 Pure Python 3 standard library. Usage:
     python3 tools/lint_fence.py FILE [FILE ...]
@@ -27,6 +27,7 @@ RULES = [
     "NO_META_INSTRUCTIONS",
     "NO_SPATIAL_LOCK_LABEL",
     "NO_VAGUE_SHORTHAND",
+    "CLOTHES_PRESENT_STATE (advisory warning)",
 ]
 
 FENCE_RE = re.compile(r"^\s*(```|~~~)")
@@ -154,6 +155,12 @@ META = re.compile(
     r"please (?:draw|render|generate|make)|note to (?:the )?(?:model|ai|generator)|as an ai|keep in mind|remember to|"
     r"regenerate|the model should|image generator should)\b", re.I)
 SPATIAL_LOCK = re.compile(r"^Spatial lock:", re.I)
+# CLOTHES_PRESENT_STATE (advisory WARNING only, scoped to Clothes: lines): transition/process wording
+# gives Imagine conflicting state priors and can duplicate garments. Static geometry participles
+# ("cuffed", "tucked", "folded", "fastened", "bunched", "gathered", "resting", "hanging") are fine.
+CLOTHES_PROCESS = re.compile(
+    r"\b(?:pulled\s+down|being\s+pulled|yanked|sliding\s+down|sliding\s+off|slipped\s+off|pushed\s+aside|"
+    r"being\s+unzipped|removing|lowering)\b", re.I)
 VAGUE = re.compile(
     r"\b(?:ready|upset|standing normally|final display pose|normal pose|normal expression|neutral pose|"
     r"looking (?:upset|happy|angry|sad)|appropriate(?:ly)? expression)\b", re.I)
@@ -324,6 +331,11 @@ def lint_text(text, name="<stdin>"):
                 if mv:
                     out.append(Finding("ERROR", "NO_VAGUE_SHORTHAND", k + 1,
                                        f"vague shorthand '{mv.group(0)}'; describe visible facial or body geometry"))
+            if s.startswith("Clothes:"):
+                for mc in CLOTHES_PROCESS.finditer(s):
+                    out.append(Finding("WARNING", "CLOTHES_PRESENT_STATE", k + 1,
+                                       f"Clothes: contains transition/process wording '{mc.group(0)}'; describe the static visible geometry "
+                                       f"(where the fabric sits, bunches, or hangs in the frozen instant)"))
 
         # SHOT_VARIETY (4-panel pages)
         n_panels = declared if declared is not None else actual
