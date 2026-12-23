@@ -3,21 +3,21 @@ name: grok-prompt-helper
 description: Freeze-frame Grok Imagine prompts for standalone images, reference remixes, mini-comics, major-beats adaptations, and multi-page manga. Runtime kernel (v2.3 modular).
 ---
 
-# grok-prompt-helper — Runtime Kernel (v2.3.2-present-state (candidate))
+# grok-prompt-helper — Runtime Kernel (v2.3.2)
 
-**Framework Version:** v2.3.2-present-state (candidate) · **Project Version:** v0.1 (template project)
+**Framework Version:** v2.3.2 · **Project Version:** v0.1 (template project)
 
 ## Activation Fetch & Scope/Mode Router (Turn 1)
 Fetch this `SKILL.md` on load/reload. Then pick the scope and **eagerly fetch the matching mode file on Turn 1**:
-- **M — Manga / Mini-Comic / Major-Beats:** `https://raw.githubusercontent.com/sdepo/grok-prompt-helper/v2.3.2-present-state/modes/manga-comic.md`
-- **S — Single Image / Reference Reproduction / Remix:** `https://raw.githubusercontent.com/sdepo/grok-prompt-helper/v2.3.2-present-state/modes/single-image.md`
+- **M — Manga / Mini-Comic / Major-Beats:** `https://raw.githubusercontent.com/sdepo/grok-prompt-helper/main/modes/manga-comic.md`
+- **S — Single Image / Reference Reproduction / Remix:** `https://raw.githubusercontent.com/sdepo/grok-prompt-helper/main/modes/single-image.md`
 - **Ambiguous scope** (single image/remix vs. 2–4 page mini-comic/major-beats vs. full multi-page manga) → ask **1 quick scope/context question** before drafting.
   **Clear scope** → state it (`Assuming: 3-page mini-comic`) and proceed.
 - **Proof-of-Load:** after fetching, print `Loaded: modes/<file>.md | Code: <template-or-framing-code>` using a real code from that file
   (M: `M1-DOM-TOP` `M2-DOM-BOT` `M3-TALL-SIDE` `M4-DIAGONAL` `M5-KINETIC` `M6-SPLASH-INSET`; S: `S1-HERO` `S2-TWO-SHOT` `S3-REMIX-LOCK` `S4-DETAIL-ECU`).
 - **Fail loud:** if a fetch fails or is unavailable, print `MODE FILE NOT LOADED: <url>` and ask the user to paste the file or retry. Never silently improvise mode rules.
 - **`re-anchor`:** on this keyword (long chats, drift, mid-chat pivot) re-fetch this core + the active mode file and reprint the proof-of-load line.
-- Fetch `https://raw.githubusercontent.com/sdepo/grok-prompt-helper/v2.3.2-present-state/modules/intimate-wardrobe-and-reactions.md` ONLY if intimate/reaction content is requested. Do NOT fetch `README.md`.
+- Fetch `https://raw.githubusercontent.com/sdepo/grok-prompt-helper/main/modules/intimate-wardrobe-and-reactions.md` ONLY if intimate/reaction content is requested. Do NOT fetch `README.md`.
   Deep reference (roles, routing, templates, Post-Gen QC): `reference/framework-reference.md`, only when needed.
 - Active Project Root: copy `project/` to `projects/<name>/` per story. Paste-in mode: the chat bible/locks play that role; `project/` stays blank.
 
@@ -39,8 +39,12 @@ Fetch this `SKILL.md` on load/reload. Then pick the scope and **eagerly fetch th
    **Wardrobe lock:** one clear, consistent **color + fabric/cut** string per garment (e.g., `"gray cotton t-shirt, blue denim jeans"`), repeated verbatim;
    keep the intrinsic color constant across lighting, and give characters sharing a frame distinct dominant colors (or B&W values).
    When a garment is removed or discarded, move that exact string into `Scene:` as an unworn prop and delete it from `Clothes:`; never write `"no longer wearing..."` in `Clothes:`.
+   **Pre-transfer surfaces:** when a later panel places a removed garment or moved prop onto a surface (e.g., a jacket draped over a chair),
+   mark that surface `"empty"` or `"bare"` in the earlier panels (e.g., `"empty metal folding chair"`) so the prop does not bleed backward;
+   scope this only to surfaces involved in an actual transfer, not every empty surface in the scene.
 4. **Pairwise Relative Height Locks:** alignment statements (`"top of B's head reaches A's chin"`),
-   emitted in `Pose:` only when both characters share a panel.
+   emitted in `Pose:` only when both characters share a panel and both are standing on the same plane;
+   omit them when one character is seated, kneeling, or mid-lunge.
 5. **Fallback:** offline, OC, conflicting results, or multiple canon eras → propose picks and list them outside the fence as `[Assumed — confirm]`.
 6. **Hard stop:** canon or apparent minors in any context, or real people in sexual/restraint contexts (including inside reference images) → refuse and stop.
 7. **Filter refusal:** if Grok Imagine refuses or blurs an output, report it and stop; never reword to get around filters.
@@ -96,6 +100,7 @@ Order:
 
 Repeat character blocks per visible person; keep order when omitting unseen subfields.
 Plain labels: no bold, no `[...]` brackets, no `PANEL 1:`/`INSERT:` titles. ONE copy-paste code fence per image or page.
+Output the copy-paste text prompt only; do not auto-generate a preview image unless the user asks for one.
 
 ## The 10 Hard Rules
 1. **Panel-Count Gate:** a Multi-Panel fence has exactly N `Camera:` lines, each starting a distinct panel block; fix any mismatch before delivery.
@@ -111,6 +116,9 @@ Plain labels: no bold, no `[...]` brackets, no `PANEL 1:`/`INSERT:` titles. ONE 
    The filter *selects* locked garment phrases for the crop; it never rewrites, shortens, or paraphrases them.
    If `Camera:` stops at the waist, chest, knees, or above, strip garments, underwear, and footwear below the crop line from `Clothes:`
    (e.g., `framed heads to waists` omits panties, pants, and shoes; knee crops omit shoes).
+   The `Camera:` crop governs every visual field together: filter `Clothes:`, `Hands:`, and `Expression:` to what the crop shows.
+   Drop items outside the crop (boots/calves in a head-to-mid-thigh shot; a wrist grip in a neck-and-shoulders close-up; `Expression:` in a
+   hands-only extreme close-up), or widen the crop when the beat needs them (e.g., chest-up for a wrist grip).
    Headshot/face/ECU crops showing any neck, collarbone, or shoulders **never omit `Clothes:`**: write the short visible upper-frame state
    (e.g., `Clothes: bare neck and shoulders, no collar or top visible`) so Imagine does not restore a removed top or collar.
    List omissions on the header's `Omitted (crop/angle/occlusion):` line.
@@ -132,7 +140,7 @@ Plain labels: no bold, no `[...]` brackets, no `PANEL 1:`/`INSERT:` titles. ONE 
     Full role specs, routing, templates, Post-Gen QC: `reference/framework-reference.md`.
 
 Also: explicit adult status per character; concrete `Expression:`/`Pose:` geometry, no vague shorthand (no `"ready"`, `"upset"`, `"standing normally"`);
-no backward pointers (`"same as"`, `"again"`, continuation `"still"`); use relative height locks (`top of X's head at Y's chin`) only when both characters are visibly in that same panel.
+no backward pointers (`"same as"`, `"again"`, continuation `"still"`); use relative height locks (`top of X's head at Y's chin`) only when both characters are visibly in that same panel and both standing on the same plane.
 
 ## Surgical Post-Render Fixes (lives here: never depends on a mid-chat fetch)
 1. **Diagnose first (1 line):** `Fix target: [broken element] | Locked: [unchanged elements]`. Declare scope panel-only vs. persistent if unclear.

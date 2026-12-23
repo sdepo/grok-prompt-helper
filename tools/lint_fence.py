@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""lint_fence.py - mechanical validator for grok-prompt-helper prompt fences (v2.3.2-present-state candidate).
+"""lint_fence.py - mechanical validator for grok-prompt-helper prompt fences (v2.3.2).
 
 Pure Python 3 standard library. Usage:
     python3 tools/lint_fence.py FILE [FILE ...]
@@ -30,6 +30,7 @@ RULES = [
     "CLOTHES_PRESENT_STATE (advisory warning)",
     "CHARACTER_GENDER_CUE (advisory warning)",
     "CHARACTER_DRIFT_MUTATION (advisory warning)",
+    "CROP_VISIBILITY_MISMATCH (advisory warning)",
 ]
 
 FENCE_RE = re.compile(r"^\s*(```|~~~)")
@@ -58,6 +59,16 @@ UPPER_CROP = re.compile(
     r"((?:head|heads)\s+to\s+(?:the\s+)?(?:waist|waists|chest|chests)|waist[- ]up|chest[- ]up|bust[- ]up|"
     r"tight crop on (?:the )?(?:collar|hands|wrists|shoulder|throat|face))", re.I)
 FOOTWEAR = re.compile(r"\b(boots|ankle boots|shoes|heels|sandals|sneakers)\b", re.I)
+# CROP_VISIBILITY_MISMATCH (advisory WARNING only): lower-body footwear/garments in Clothes: when the same
+# panel's Camera: frames above them. Full-body / heads-to-boots / feet crops never trigger it.
+CROP_ABOVE_LOWER = re.compile(
+    r"(\b(?:close[- ]up\s+)?headshots?\b|\bneck\s+(?:and|&)\s+shoulders\b|\bshoulders[- ]up\b|"
+    r"\b(?:chest|waist|bust)[- ]up\b|"
+    r"\b(?:head|heads)\s+to\s+(?:the\s+)?(?:shoulders?|chest|chests|waist|waists|hips?|mid[- ]thighs?|thighs?|knees?)\b)",
+    re.I)
+LOWER_BODY_ITEM = re.compile(
+    r"\b(boots?|shoes?|heels|socks?|ankles?|calf|calves|cuffed hem|cuffed hems|cuffs? bunched|bunched cuffs?)\b", re.I)
+
 FRONT_CUE = re.compile(r"(straight[- ]on|front[- ]facing|front view|frontal|facing the (camera|viewer)|face[- ]on|head[- ]on)", re.I)
 NOT_FRONT = re.compile(r"(rear|from behind|back view|\bback\b|over[- ]the[- ]shoulder|over[- ]shoulder|three[- ]quarter|3/4|profile|side view|from the side)", re.I)
 MEDIUM_SHOT = re.compile(r"\bmedium\b(?![- ](wide|long|close))", re.I)
@@ -426,6 +437,19 @@ def lint_text(text, name="<stdin>"):
                     if mf:
                         out.append(Finding("ERROR", "CROP_VISIBILITY", j + 1,
                                            f"panel {pno} Camera: crops at '{mc.group(0)}' but Clothes: mentions cropped-out footwear '{mf.group(0)}'"))
+
+        # CROP_VISIBILITY_MISMATCH (advisory warning)
+        for pno, k, cue, b in cams:
+            mc = CROP_ABOVE_LOWER.search(cue)
+            if not mc:
+                continue
+            for j in b:
+                sj = lines[j].strip()
+                if sj.startswith("Clothes:"):
+                    for mf in LOWER_BODY_ITEM.finditer(sj):
+                        out.append(Finding("WARNING", "CROP_VISIBILITY_MISMATCH", j + 1,
+                                           f"panel {pno} Camera: frames '{mc.group(0)}' but Clothes: mentions lower-body item '{mf.group(0)}' "
+                                           f"below that crop; drop it from Clothes: or widen the crop if the beat needs it"))
     return out, len(fences)
 
 

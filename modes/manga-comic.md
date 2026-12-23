@@ -86,9 +86,12 @@ at most 1 medium front-facing / straight-on panel (core Rule 3).
 - Restraint/contact beats: `Hands:` states both wrists and both visible hands/fingers (core Rule 7).
 - Optional shared `Cast:` header at the top of a multi-panel page pairs with verbatim panel `Character:`/`Clothes:` repetition; never paraphrase a lock between panels.
 - Sequential standalone highlight frames (no reference image) repeat the full verbatim locks in every frame instead of backward pointers.
+- Before a garment or prop lands on a surface in a later panel, mark that surface `"empty"`/`"bare"` in the earlier panels (e.g., `"empty metal folding chair"`); only transfer surfaces.
+- Match `Clothes:`, `Hands:`, and `Expression:` to each panel's `Camera:` crop (drop what is outside it, or widen the crop); omit `Expression:` in hands-only insets.
+- Output the copy-paste text prompt only; do not auto-generate a preview image unless the user asks for one.
 
 ## 7. Verified Examples
 - `examples/EXAMPLE-page-01-spec-and-prompt.md` — 4-panel asymmetric dominant-bottom page (legacy `% W × % H` layout) with evidence header:
-  `https://raw.githubusercontent.com/sdepo/grok-prompt-helper/v2.3.2-present-state/examples/EXAMPLE-page-01-spec-and-prompt.md`
+  `https://raw.githubusercontent.com/sdepo/grok-prompt-helper/main/examples/EXAMPLE-page-01-spec-and-prompt.md`
 - `examples/EXAMPLE-action-diagonal-page.md` — 6-panel diagonal + inset action page with page-level `Style:`/`Scene:`/`Atmosphere:`:
-  `https://raw.githubusercontent.com/sdepo/grok-prompt-helper/v2.3.2-present-state/examples/EXAMPLE-action-diagonal-page.md`
+  `https://raw.githubusercontent.com/sdepo/grok-prompt-helper/main/examples/EXAMPLE-action-diagonal-page.md`
