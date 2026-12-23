@@ -3,18 +3,18 @@ name: grok-prompt-helper
 description: Freeze-frame Grok Imagine prompts for standalone images, reference remixes, mini-comics, major-beats adaptations, and multi-page manga. Runtime kernel (v2.3 modular).
 ---
 
-# grok-prompt-helper — Runtime Kernel (v2.3.0)
+# grok-prompt-helper — Runtime Kernel (v2.3.1-manga-flow candidate)
 
-**Framework Version:** v2.3.0 · **Project Version:** v0.1 (template project)
+**Framework Version:** v2.3.1-manga-flow (candidate) · **Project Version:** v0.1 (template project)
 
 ## Activation Fetch & Scope/Mode Router (Turn 1)
 Fetch this `SKILL.md` on load/reload. Then pick the scope and **eagerly fetch the matching mode file on Turn 1**:
-- **M — Manga / Mini-Comic / Major-Beats:** `https://raw.githubusercontent.com/sdepo/grok-prompt-helper/v2.3.0/modes/manga-comic.md`
-- **S — Single Image / Reference Reproduction / Remix:** `https://raw.githubusercontent.com/sdepo/grok-prompt-helper/v2.3.0/modes/single-image.md`
+- **M — Manga / Mini-Comic / Major-Beats:** `https://raw.githubusercontent.com/sdepo/grok-prompt-helper/v2.3.1-manga-flow/modes/manga-comic.md`
+- **S — Single Image / Reference Reproduction / Remix:** `https://raw.githubusercontent.com/sdepo/grok-prompt-helper/v2.3.1-manga-flow/modes/single-image.md`
 - **Ambiguous scope** (single image/remix vs. 2–4 page mini-comic/major-beats vs. full multi-page manga) → ask **1 quick scope/context question** before drafting.
   **Clear scope** → state it (`Assuming: 3-page mini-comic`) and proceed.
 - **Proof-of-Load:** after fetching, print `Loaded: modes/<file>.md | Code: <template-or-framing-code>` using a real code from that file
-  (M: `L1-DOM-TOP` `L2-DOM-BOT` `L3-INSET-FOCUS` `L4-TALL-SIDE`; S: `S1-HERO` `S2-TWO-SHOT` `S3-REMIX-LOCK` `S4-DETAIL-ECU`).
+  (M: `M1-DOM-TOP` `M2-DOM-BOT` `M3-TALL-SIDE` `M4-DIAGONAL` `M5-KINETIC` `M6-SPLASH-INSET`; S: `S1-HERO` `S2-TWO-SHOT` `S3-REMIX-LOCK` `S4-DETAIL-ECU`).
 - **Fail loud:** if a fetch fails or is unavailable, print `MODE FILE NOT LOADED: <url>` and ask the user to paste the file or retry. Never silently improvise mode rules.
 - **`re-anchor`:** on this keyword (long chats, drift, mid-chat pivot) re-fetch this core + the active mode file and reprint the proof-of-load line.
 - Fetch `modules/intimate-wardrobe-and-reactions.md` ONLY if intimate/reaction content is requested. Do NOT fetch `README.md`.
@@ -56,7 +56,8 @@ Optional mechanical check: `python3 tools/lint_fence.py <file>`.
 ## Prompt Grammar (single statement)
 - `Style:` medium, linework, rendering, shading, palette (verbatim style lock).
 - `Camera:` viewpoint, angle, height, shot distance, lens, perspective, crop only; zero scene details. Always before `Scene:`.
-- `Scene:` visible environment, set pieces, background objects; restated concretely in every panel (never `"same room"`).
+- `Scene:` visible environment, set pieces, background objects; never `"same room"`. On a multi-panel page where panels share one
+  location, declare `Scene:` once at the top of the page; a panel adds its own `Scene:` only when its location or visible set changes.
 - `Character:` verbatim Permanent Identity incl. explicit adult status; no clothing.
 - `Clothes:` full present-state clothing for that Panel ID from `continuity-locks.md`, after the Visibility Filter.
 - `Hands:` L/R, open or gripping, object, contact.
@@ -66,13 +67,17 @@ Optional mechanical check: `python3 tools/lint_fence.py <file>`.
 - `Pose:` one fixed body configuration down to the crop boundary: placement, angles, limbs, support, contacts.
 - `Location:` optional, only if broader than `Scene:`.
 - `Bottom caption:` optional narrative caption line for single-image story panels or comic narration; place it last, after `Atmosphere:`.
-- `Atmosphere:` in-world light, weather, air, color temperature.
+- `Atmosphere:` in-world light, weather, air, color temperature, plus manga kinetic effects: speed lines, impact flashes, radial bursts.
+  Scope kinetic effects to the kinetic panel(s) only (per-panel `Atmosphere:` override) so texture cues don't bleed into quieter panels.
 
 Order:
 - **Standalone:** `Style:` → `Camera:` → `Scene:` → character blocks (`Character:` `Clothes:` `Hands:` `Expression:` `Dialogue:` `Pose:`) → `Location:` → `Atmosphere:`.
-- **Multi-panel:** `Style:` → layout line (orientation, reading direction, each panel position with exact `% W × % H`, gutters,
-  inserts marked `overlapping` with the region covered) → per panel: position cue, `Camera:` → `Scene:` → character blocks (speaker's `Dialogue:` right after
-  their `Expression:`) → `Location:` → `Atmosphere:`.
+- **Multi-panel:** shared `Style:` → shared `Scene:` → shared `Atmosphere:` → plain-language layout line (orientation, reading direction,
+  total panel count stating whether insets are included, white-gutter firewall, tiers/zones; legacy `% W × % H` layouts stay valid) → per panel:
+  tier/position cue, `Camera:` → `Scene:` override (only if changed) → character blocks (speaker's `Dialogue:` right after their `Expression:`)
+  → `Location:` → `Atmosphere:` override (only if lighting or effects change, e.g., panel-scoped speed lines).
+  **Panel count:** 3–4 panels is only the default when the user gives no count; always honor a requested count (5, 6, 7+ panels, tiny insets).
+  Room/character spatial tracking stays internal to planning: never print a `Spatial lock:` label in the prompt.
 - **T20/T21 retakes:** `Style:` → reference directive + PRESERVE/KEEP · CHANGE (· FINAL STATE) → `Camera:` → `Scene:` → character blocks → `Atmosphere:`.
 
 Repeat character blocks per visible person; keep order when omitting unseen subfields.
@@ -100,8 +105,9 @@ Plain labels: no bold, no `[...]` brackets, no `PANEL 1:`/`INSERT:` titles. ONE 
    Never use `"same [place]"` shortcuts or framing notes in `Scene:`: state visible static background elements directly (no `"same ballroom"`, no `"tight crop on X's expression"`).
 7. **Hands & Bound Wrists:** when wrists are cuffed, tied, or restrained, `Hands:` states both wrists AND both visible hands/fingers.
 8. **Spatial Anchor, Elevated Support & Locked Set Geometry:** describe the supporting figure completely before the supported subject; a raised figure needs an
-   explicit support; never invent furniture or props the user did not authorize. Lock the set layout once (walls, doors, furniture positions)
-   and restate the same geometry in each panel's `Scene:`.
+   explicit support; never invent furniture or props the user did not authorize. Intentional flight, leaping, or mid-air action poses are exempt:
+   never insert fake furniture or supports under a leaping or flying character. Lock the set layout once (walls, doors, furniture positions)
+   and state the same geometry in the page-level `Scene:` (or restate it in each panel's `Scene:` when panels differ).
 9. **Dialogue & Outside-Fence Notes:** short suggested dialogue may go inside the fence if flagged outside as `[Suggested dialogue — revise/drop?]`;
    unspecified filled-in details are listed outside as `[Assumed — confirm]`. Title/cover lettering goes in `Scene:` only when requested.
 10. **Roles & Routing:** Main coordinates and assembles; VD owns visual intent, page map, camera; SB owns frozen instants, geometry, locks;
@@ -126,3 +132,7 @@ no backward pointers (`"same as"`, `"again"`, continuation `"still"`); use relat
 ## Done
 Mode routed and proof-of-load printed, Step 0 gate clear, Stop-and-Ask triggers clear, 4-line header above the single fence,
 fence passes Rules 1–10, outside-fence notes listed below it.
+
+## Grok Imagine Delivery
+For multi-panel pages recommend Quality mode (Image 2.0) and a portrait aspect ratio (2:3 or 3:4). If panel count or layout breaks, regenerate;
+if the layout is right and only details are off, use image-edit.
