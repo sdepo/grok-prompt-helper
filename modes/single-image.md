@@ -18,6 +18,8 @@ Aspect ratio: <e.g., 2:3 portrait | 16:9 landscape | 1:1> (remix: match source /
 ## 3. Standalone Prompt Grammar
 Order: `Style:` → `Camera:` → `Scene:` → per character `Character:` `Clothes:` `Hands:` `Expression:` `Dialogue:` `Pose:` → `Location:` → `Atmosphere:`.
 One photographable freeze-frame; state the crop in `Camera:` and apply the Visibility Filter (no footwear/lower body in waist/chest-up crops).
+Sequential standalone frames without a reference image rely on the full verbatim `Character:` + `Clothes:` locks in every frame (no backward pointers).
+When image-to-image or a reference attachment is used, generate the lead-up frame first and attach it as a visual reference to lock faces, hair, and clothing colors.
 
 Example (`S1-HERO`):
 

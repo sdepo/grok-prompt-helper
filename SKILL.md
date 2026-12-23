@@ -33,6 +33,12 @@ Fetch this `SKILL.md` on load/reload. Then pick the scope and **eagerly fetch th
 3. **Standalone `Character:` locks are visual-only:** name, explicit adult status, stature, build, hair, eyes, signature marks.
    Petite adult women get clearly mature adult cues (mature facial structure, adult proportions, petite stature, modest bust).
    No cross-character comparisons (`"smallest of the three"`).
+   Lock **every recurring character** the same way (canon, OC, or role-labeled like `"the player"` / `"the guard"`): never a bare role label without its visual lock.
+   Keep each anchor tight (**15–25 words**), front-loaded `[Name], [explicit adult + gender cue + build], [hair color/length/silhouette], [1–2 unmistakable landmarks]`,
+   and copy it verbatim into every panel and every standalone frame: no silent paraphrasing, no 40-word bloat.
+   **Wardrobe lock:** one clear, consistent **color + fabric/cut** string per garment (e.g., `"gray cotton t-shirt, blue denim jeans"`), repeated verbatim;
+   keep the intrinsic color constant across lighting, and give characters sharing a frame distinct dominant colors (or B&W values).
+   When a garment is removed or discarded, move that exact string into `Scene:` as an unworn prop and delete it from `Clothes:`; never write `"no longer wearing..."` in `Clothes:`.
 4. **Pairwise Relative Height Locks:** alignment statements (`"top of B's head reaches A's chin"`),
    emitted in `Pose:` only when both characters share a panel.
 5. **Fallback:** offline, OC, conflicting results, or multiple canon eras → propose picks and list them outside the fence as `[Assumed — confirm]`.
@@ -81,6 +87,9 @@ Order:
   total panel count stating whether insets are included, white-gutter firewall, tiers/zones; legacy `% W × % H` layouts stay valid) → per panel:
   tier/position cue, `Camera:` → `Scene:` override (only if changed) → character blocks (speaker's `Dialogue:` right after their `Expression:`)
   → `Location:` → `Atmosphere:` override (only if lighting or effects change, e.g., panel-scoped speed lines).
+  **Hybrid lock:** an optional concise shared `Cast:` block may sit beside the shared `Style:`/`Scene:`/`Atmosphere:` headers; each panel still repeats
+  compact verbatim `Character:` + visible `Clothes:` strings.
+  **Standalone sequential frames** (no reference image attached) always repeat the full verbatim `Character:` + visible `Clothes:` locks, with no backward pointers (`"same as lead-up panel"`).
   **Panel count:** 3–4 panels is only the default when the user gives no count; always honor a requested count (5, 6, 7+ panels, tiny insets).
   Room/character spatial tracking stays internal to planning: never print a `Spatial lock:` label in the prompt.
 - **T20/T21 retakes:** `Style:` → reference directive + PRESERVE/KEEP · CHANGE (· FINAL STATE) → `Camera:` → `Scene:` → character blocks → `Atmosphere:`.
@@ -99,6 +108,7 @@ Plain labels: no bold, no `[...]` brackets, no `PANEL 1:`/`INSERT:` titles. ONE 
    Never describe front-face expressions on a character shot strictly from behind (rear/OTS view); split the beat into two panels or use a three-quarter/side-profile angle if both reaction and reveal are needed.
 4. **Unified Visibility Filter:** locks store the complete garment with `front`/`back`/`both` tags. At assembly, omit whole items hidden by
    crop, angle, or occlusion; never abbreviate items visible in the crop from that angle (No-Compression verbatim `Character:` + visible `Clothes:`).
+   The filter *selects* locked garment phrases for the crop; it never rewrites, shortens, or paraphrases them.
    If `Camera:` stops at the waist, chest, knees, or above, strip garments, underwear, and footwear below the crop line from `Clothes:`
    (e.g., `framed heads to waists` omits panties, pants, and shoes; knee crops omit shoes).
    Headshot/face/ECU crops showing any neck, collarbone, or shoulders **never omit `Clothes:`**: write the short visible upper-frame state
@@ -135,6 +145,8 @@ no backward pointers (`"same as"`, `"again"`, continuation `"still"`); use relat
 4. Cap at 1–2 changes per pass. Run the evidence header + Rules 1–10 on the corrected fence.
 5. **2-Strike Fallback:** if the same panel fails twice in a multi-panel page render, stop looping full-page retakes or adding CAPS.
    Emit a standalone single-panel fallback fence for that panel (for compositing), or adjust camera/crop geometry so the problem area is larger or cleanly out of frame.
+6. **Gender drift / clothing color drift:** restore the verbatim Step 0 anchor with its explicit adult + gender cue and the locked color + fabric/cut string, then regenerate;
+   or, when using image-to-image, generate the lead-up frame first and attach a clean lead-up frame as a visual reference.
 
 ## Done
 Mode routed and proof-of-load printed, Step 0 gate clear, Stop-and-Ask triggers clear, 4-line header above the single fence,

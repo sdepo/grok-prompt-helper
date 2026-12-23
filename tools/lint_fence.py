@@ -28,6 +28,8 @@ RULES = [
     "NO_SPATIAL_LOCK_LABEL",
     "NO_VAGUE_SHORTHAND",
     "CLOTHES_PRESENT_STATE (advisory warning)",
+    "CHARACTER_GENDER_CUE (advisory warning)",
+    "CHARACTER_DRIFT_MUTATION (advisory warning)",
 ]
 
 FENCE_RE = re.compile(r"^\s*(```|~~~)")
@@ -143,7 +145,7 @@ def check_header(lines, open_idx, out):
 
 FIELD_LABELS = (
     "Style:", "Camera:", "Scene:", "Character:", "Clothes:", "Hands:", "Expression:", "Dialogue:", "Pose:",
-    "Location:", "Atmosphere:", "Bottom caption:", "Spatial lock:",
+    "Location:", "Atmosphere:", "Bottom caption:", "Spatial lock:", "Cast:",
 )
 TIER_CUE = re.compile(
     r"^(?:(?:top|middle|mid|bottom|lower|upper|left|right|center|centre|tall|narrow|wide|tiny|small|"
@@ -161,6 +163,15 @@ SPATIAL_LOCK = re.compile(r"^Spatial lock:", re.I)
 CLOTHES_PROCESS = re.compile(
     r"\b(?:pulled\s+down|being\s+pulled|yanked|sliding\s+down|sliding\s+off|slipped\s+off|pushed\s+aside|"
     r"being\s+unzipped|removing|lowering)\b", re.I)
+# CHARACTER_GENDER_CUE (advisory WARNING only, scoped to Character: lines): a Character: line needs an
+# explicit adult/age marker AND a gender cue, or a combined phrase such as "adult woman" / "young man".
+ADULT_CUE = re.compile(
+    r"(\badults?\b|\b(?:late|mid|early)[- ](?:twenties|thirties|forties|fifties|sixties)\b|"
+    r"\b(?:1[89]|[2-9]\d)s\b|\b18\s*\+|\b(?:1[89]|[2-9]\d)\s*(?:years?[- ]old|yo|y/o)\b|\bmature\b|"
+    r"\b(?:young|middle[- ]aged|older|elderly)\s+(?:adult|woman|man)\b)", re.I)
+GENDER_CUE = re.compile(
+    r"\b(?:woman|women|man|men|female|male|girl|boy|lady|gentleman|feminine|masculine)\b", re.I)
+ADULT_GENDER_PHRASE = re.compile(r"\b(?:adult|young|middle[- ]aged|older|elderly)\s+(?:woman|man|female|male)\b", re.I)
 VAGUE = re.compile(
     r"\b(?:ready|upset|standing normally|final display pose|normal pose|normal expression|neutral pose|"
     r"looking (?:upset|happy|angry|sad)|appropriate(?:ly)? expression)\b", re.I)
@@ -336,6 +347,28 @@ def lint_text(text, name="<stdin>"):
                     out.append(Finding("WARNING", "CLOTHES_PRESENT_STATE", k + 1,
                                        f"Clothes: contains transition/process wording '{mc.group(0)}'; describe the static visible geometry "
                                        f"(where the fabric sits, bunches, or hangs in the frozen instant)"))
+
+        # CHARACTER_GENDER_CUE / CHARACTER_DRIFT_MUTATION (advisory warnings)
+        seen_chars = {}  # normalized name -> (first Character: text, first line idx)
+        char_lines = [(k, lines[k].strip()) for k in body if lines[k].strip().startswith("Character:")]
+        for k, s in char_lines:
+            text_c = s[len("Character:"):].strip()
+            if not (ADULT_GENDER_PHRASE.search(text_c) or (ADULT_CUE.search(text_c) and GENDER_CUE.search(text_c))):
+                out.append(Finding("WARNING", "CHARACTER_GENDER_CUE", k + 1,
+                                   "Character: lacks an explicit adult + gender cue (e.g., 'adult woman', 'adult man'); "
+                                   "restate it so gender/age never drifts, and never use a bare role label"))
+        if multi:
+            for k, s in char_lines:
+                text_c = re.sub(r"\s+", " ", s[len("Character:"):].strip())
+                name = re.split(r"[,:]", text_c, maxsplit=1)[0].strip().lower()
+                if not name:
+                    continue
+                if name not in seen_chars:
+                    seen_chars[name] = (text_c, k)
+                elif seen_chars[name][0] != text_c:
+                    out.append(Finding("WARNING", "CHARACTER_DRIFT_MUTATION", k + 1,
+                                       f"Character: for '{name}' differs from its first appearance on line {seen_chars[name][1] + 1}; "
+                                       f"copy the Step 0 anchor verbatim into every panel"))
 
         # SHOT_VARIETY (4-panel pages)
         n_panels = declared if declared is not None else actual

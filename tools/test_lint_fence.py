@@ -321,5 +321,69 @@ class PresentStateLintTests(unittest.TestCase):
             self.assertNotIn("[CLOTHES_PRESENT_STATE]", out)
 
 
+
+# --- v2.3.2-present-state pass 2: advisory character gender-cue + drift-mutation warnings, optional Cast: header ---
+class CharacterDriftLintTests(unittest.TestCase):
+    MARA = "Character: Mara, adult woman, late 20s, short black hair, gray eyes, petite adult build"
+    MARA_CLOTHES = "Clothes: mustard-yellow rain jacket zipped to the chin, black cargo pants, brown lace-up boots"
+
+    def with_mara_twice(self, second_char, second_clothes=None):
+        fence = PAGE_LEVEL_FENCE.replace(
+            "Clothes: navy mechanic coveralls, gray t-shirt\n",
+            "Clothes: navy mechanic coveralls, gray t-shirt\n" + second_char + "\n"
+            + (second_clothes or "Clothes: mustard-yellow rain jacket zipped to the chin") + "\n", 1)
+        self.assertEqual(fence.count("Character: Mara"), 2)
+        return doc(H2, fence)
+
+    def test_27_character_missing_adult_gender_cue_warns(self):
+        for bad in ("Character: The player, short dark hair", "Character: Mara, short black hair, gray eyes",
+                    "Character: The guard, tall broad build"):
+            fence = PAGE_LEVEL_FENCE.replace(self.MARA, bad)
+            code, out = run(doc(H2, fence))
+            self.assertEqual(code, 0, bad + "\n" + out)
+            self.assertIn("0 error(s)", out, bad)
+            self.assertIn("[CHARACTER_GENDER_CUE]", out, bad)
+
+    def test_27b_explicit_adult_gender_cues_clean(self):
+        for good in (self.MARA, "Character: Ren, young woman, short auburn hair, amber eyes",
+                     "Character: Mara, female, late 20s, short black hair", "Character: Mara, adult woman, shaved-side black hair"):
+            fence = PAGE_LEVEL_FENCE.replace(self.MARA, good)
+            code, out = run(doc(H2, fence))
+            self.assertEqual(code, 0, good + "\n" + out)
+            self.assertIn("0 error(s), 0 warning(s)", out, good)
+
+    def test_28_character_string_mutation_between_panels_warns(self):
+        text = self.with_mara_twice("Character: Mara, adult woman, late 20s, short black hair, gray eyes")
+        code, out = run(text)
+        self.assertEqual(code, 0, out)
+        self.assertIn("0 error(s)", out)
+        self.assertIn("[CHARACTER_DRIFT_MUTATION]", out)
+
+    def test_29_identical_character_across_panels_clean_even_if_clothes_change(self):
+        text = self.with_mara_twice(self.MARA, "Clothes: mustard-yellow rain jacket zipped to the chin")
+        code, out = run(text)
+        self.assertEqual(code, 0, out)
+        self.assertIn("0 error(s), 0 warning(s)", out)
+
+    def test_30_optional_cast_header_passes_clean(self):
+        fence = PAGE_LEVEL_FENCE.replace(
+            "Atmosphere: cold blue night light outside, warm amber light inside\n",
+            "Atmosphere: cold blue night light outside, warm amber light inside\n"
+            "Cast: Mara, adult woman, late 20s, short black hair, gray eyes, petite adult build; "
+            "Juno, adult man, early 30s, shaved head, short dark beard, tall broad-shouldered adult build\n", 1)
+        self.assertIn("\nCast: Mara", fence)
+        code, out = run(doc(H2, fence))
+        self.assertEqual(code, 0, out)
+        self.assertIn("0 error(s), 0 warning(s)", out)
+
+    def test_31_standalone_frame_not_compared_for_drift(self):
+        h = "Mode: Single-Panel | Panels: 1/1 (1 distinct Camera: block)\nBeats: P1 \"a\" -> a\nShots: P1 low-angle wide shot\nOmitted (crop/angle/occlusion): none | Scales: none"
+        fence = ("Style: clean manga linework\nCamera: low-angle wide shot, 24mm\nScene: open garage doorway\n"
+                 + self.MARA + "\n" + self.MARA_CLOTHES + "\n")
+        code, out = run(doc(h, fence))
+        self.assertEqual(code, 0, out)
+        self.assertIn("0 error(s), 0 warning(s)", out)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -84,6 +84,8 @@ at most 1 medium front-facing / straight-on panel (core Rule 3).
 - Keep Step 0 `Character:` locks verbatim on every page; track clothing state per panel in continuity locks.
 - Lock set geometry once and state it in the page-level `Scene:` (or restate it in each panel's `Scene:` when panels differ) (core Rule 8).
 - Restraint/contact beats: `Hands:` states both wrists and both visible hands/fingers (core Rule 7).
+- Optional shared `Cast:` header at the top of a multi-panel page pairs with verbatim panel `Character:`/`Clothes:` repetition; never paraphrase a lock between panels.
+- Sequential standalone highlight frames (no reference image) repeat the full verbatim locks in every frame instead of backward pointers.
 
 ## 7. Verified Examples
 - `examples/EXAMPLE-page-01-spec-and-prompt.md` — 4-panel asymmetric dominant-bottom page (legacy `% W × % H` layout) with evidence header:
