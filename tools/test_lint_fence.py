@@ -190,5 +190,87 @@ Character: Mara, adult woman, late 20s, short black hair, gray eyes, petite adul
         self.assert_passes_clean(doc(HEADER, GOOD_FENCE))
 
 
+# --- v2.3.1: page-level Scene:/Atmosphere:, plain-language tier layouts, new content checks ---
+ACTION_EXAMPLE = os.path.join(ROOT, "examples", "EXAMPLE-action-diagonal-page.md")
+SINGLE = os.path.join(ROOT, "modes", "single-image.md")
+
+H2 = """Mode: Multi-Panel | Panels: 2/2 (2 distinct Camera: blocks)
+Beats: P1 "Mara arrives at the garage" -> Mara in the doorway \u00b7 P2 "Juno opens the case" -> lid halfway up
+Shots: P1 low-angle three-quarter wide shot \u00b7 P2 eye-level over-the-shoulder medium shot
+Omitted (crop/angle/occlusion): none | Scales: none"""
+
+PAGE_LEVEL_FENCE = """Style: clean manga linework
+Scene: open garage doorway, rain streaks falling outside
+Atmosphere: cold blue night light outside, warm amber light inside
+Portrait page, 2 panels (no insets) | Reading order: left-to-right | clean white gutters, thick black borders, no blending between panels
+
+Top tier, wide panel:
+Camera: low-angle three-quarter wide shot, 24mm, framed from head to boots
+Character: Mara, adult woman, late 20s, short black hair, gray eyes, petite adult build
+Clothes: mustard-yellow rain jacket zipped to the chin, black cargo pants, brown lace-up boots
+
+Bottom tier, wide panel:
+Camera: eye-level over-the-shoulder medium shot from behind Mara, 50mm, framed from heads to waists
+Character: Juno, adult man, early 30s, shaved head, short dark beard, tall broad-shouldered adult build
+Clothes: navy mechanic coveralls, gray t-shirt
+Atmosphere: horizontal black speed lines streaking behind Juno, warm amber work-lamp light
+"""
+
+
+class MangaFlowLintTests(unittest.TestCase):
+    assert_fails_with = LintFenceTests.assert_fails_with
+    assert_passes_clean = LintFenceTests.assert_passes_clean
+
+    def test_12_page_level_scene_atmosphere_with_panel_override_passes(self):
+        self.assert_passes_clean(doc(H2, PAGE_LEVEL_FENCE))
+
+    def test_13_six_panel_diagonal_action_example_passes_clean(self):
+        code, out = run_file(ACTION_EXAMPLE)
+        self.assertEqual(code, 0, out)
+        self.assertIn("0 error(s), 0 warning(s)", out)
+        with open(ACTION_EXAMPLE, encoding="utf-8") as fh:
+            text = fh.read()
+        self.assertNotIn("% W", text.split(F + "text\nStyle:", 1)[-1].split(F, 1)[0])
+        self.assertEqual(text.count("\nCamera:"), 6)
+
+    def test_14_single_image_mode_passes_clean(self):
+        code, out = run_file(SINGLE)
+        self.assertEqual(code, 0, out)
+        self.assertIn("0 error(s), 0 warning(s)", out)
+
+    def test_15_panel_scene_override_before_camera_fails(self):
+        fence = PAGE_LEVEL_FENCE.replace("Bottom tier, wide panel:\nCamera: eye-level over-the-shoulder medium shot",
+                                         "Bottom tier, wide panel:\nScene: cluttered garage workbench\nCamera: eye-level over-the-shoulder medium shot")
+        self.assert_fails_with(doc(H2, fence), "CAMERA_BEFORE_SCENE")
+
+    def test_16_standalone_scene_before_camera_fails(self):
+        h = "Mode: Single-Panel | Panels: 1/1 (1 distinct Camera: block)\nBeats: P1 \"a\" -> a\nShots: P1 low-angle wide shot\nOmitted (crop/angle/occlusion): none | Scales: none"
+        self.assert_fails_with(doc(h, "Style: clean manga linework\nScene: open garage doorway\nCamera: low-angle wide shot\n"), "CAMERA_BEFORE_SCENE")
+
+    def test_17_dialogue_after_pose_fails(self):
+        fence = PAGE_LEVEL_FENCE.replace("Clothes: mustard-yellow rain jacket zipped to the chin, black cargo pants, brown lace-up boots\n",
+                                         "Clothes: mustard-yellow rain jacket zipped to the chin, black cargo pants, brown lace-up boots\nPose: standing centered in the doorway\nDialogue: \"Hello.\"\n", 1)
+        self.assert_fails_with(doc(H2, fence), "DIALOGUE_BEFORE_POSE")
+
+    def test_18_literal_panel_and_insert_labels_fail(self):
+        for lab in ("PANEL 1:", "INSERT:"):
+            self.assert_fails_with(doc(H2, PAGE_LEVEL_FENCE.replace("Top tier, wide panel:", lab)), "LITERAL_PANEL_LABEL")
+
+    def test_19_meta_instruction_fails(self):
+        fence = PAGE_LEVEL_FENCE.replace("Clothes: navy mechanic coveralls, gray t-shirt", "Clothes: navy mechanic coveralls, gray t-shirt\nMake sure the gutters stay white")
+        self.assert_fails_with(doc(H2, fence), "NO_META_INSTRUCTIONS")
+
+    def test_20_visible_spatial_lock_fails(self):
+        fence = PAGE_LEVEL_FENCE.replace("Atmosphere: cold blue night light outside", "Spatial lock: Mara left, Juno right\nAtmosphere: cold blue night light outside")
+        self.assert_fails_with(doc(H2, fence), "NO_SPATIAL_LOCK_LABEL")
+
+    def test_21_vague_shorthand_fails(self):
+        fence = PAGE_LEVEL_FENCE.replace("Clothes: navy mechanic coveralls, gray t-shirt", "Clothes: navy mechanic coveralls, gray t-shirt\nPose: standing normally")
+        self.assert_fails_with(doc(H2, fence), "NO_VAGUE_SHORTHAND")
+
+    def test_22_legacy_percent_layout_still_passes(self):
+        self.assert_passes_clean(doc(HEADER, GOOD_FENCE))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

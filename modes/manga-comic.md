@@ -1,12 +1,12 @@
 # Mode M — Manga, Mini-Comic & Major-Beats
 
 Load with core `SKILL.md`. Core grammar, 4-line evidence header, Step 0 gate, Rules 1–10, and Surgical Fixes always apply.
-Proof-of-load codes (print one after `Loaded: modes/manga-comic.md | Code:`): `L1-DOM-TOP` · `L2-DOM-BOT` · `L3-INSET-FOCUS` · `L4-TALL-SIDE`.
+Proof-of-load codes (print one after `Loaded: modes/manga-comic.md | Code:`): `M1-DOM-TOP` · `M2-DOM-BOT` · `M3-TALL-SIDE` · `M4-DIAGONAL` · `M5-KINETIC` · `M6-SPLASH-INSET`.
 
 ## 1. Output Flow
 1. Core router picks mode M → fetch this file → print proof-of-load.
 2. Short pitch (2–3 sentences) or long story → write the beat outline (Section 2) above the fences; proceed without waiting for approval.
-3. Allocate pages (Section 5) → choose a layout per page (Section 3) → pick shots (Section 4) → assemble fences per core grammar.
+3. Allocate pages (Section 5) → choose an archetype + modifiers per page (Section 3) → pick shots (Section 4) → assemble fences per Section 3 grammar.
 
 ## 2. Short-Pitch Treatment & Major-Beats Distillation
 **Short pitch:** output a 4–6 line outline above the first fence:
@@ -21,26 +21,47 @@ List filled-in details as `[Assumed — confirm]` below the fences. Do not block
 In the outline, list `Kept: <beats>` and `Skipped: <beats>`, then route to **tight comic pages** (sequence matters) or
 **standalone highlight frames** (each beat works alone; use single-image mode S grammar per frame).
 
-## 3. Panel Layout Variety
-**Hard preference:** avoid four equal `48% × 46%/50%` boxes unless explicitly requested. Give each page at least one dominant panel
-(`96% W × 50–55% H`, or a tall vertical) plus 1–3 smaller reaction/detail panels. Vary the layout across consecutive pages.
-Put the dominant panel on the page's focal beat. Panels stay below 100% so narrow white gutters remain.
-On 2+ page sequences, don't repeat the same 3-panel silhouette back-to-back: avoid pairing `L1-DOM-TOP` and `L2-DOM-BOT` alone; mix in `L4-TALL-SIDE` or `L3-INSET-FOCUS`.
+## 3. Manga Page Layouts: 6 Archetypes + Modifiers
+**Panel count:** 3–4 panels per page is only the default when the user gives no count. Always honor a requested count
+(5, 6, 7+ panels, tiny insets); group dense pages into tiers (M5) instead of refusing or squeezing them into a grid.
 
-**Templates (portrait page, left-to-right reading unless stated):**
-- `L1-DOM-TOP` — establishing/arrival opens the page:
-  Top full-width (`96% W × 52% H`) + Bottom-left (`48% W × 44% H`) + Bottom-right (`48% W × 44% H`).
-- `L2-DOM-BOT` — reactions build to a wide payoff (verified example layout):
-  Top-left (`48% W × 46% H`) + Top-right (`48% W × 46% H`) + Bottom full-width (`96% W × 50% H`)
-  + optional Bottom-right inset (`22% W × 20% H`, overlapping the bottom-right corner of the bottom panel).
-- `L3-INSET-FOCUS` — one big action/impact beat with a detail and a reaction:
-  Full-bleed dominant (`96% W × 68% H`) + detail inset (`26% W × 22% H`, overlapping a corner of the dominant panel clear of faces/key hands)
-  + Bottom reaction strip (`96% W × 26% H`).
-- `L4-TALL-SIDE` — full-body stance, fall, or vertical scale (right-to-left reading mirrors left/right, so the tall panel sits on the right):
-  Left tall vertical (`42% W × 96% H`) + Right top (`54% W × 46% H`) + Right bottom (`54% W × 46% H`).
+**Archetypes (portrait page, left-to-right unless stated; plain visual language, no forced `% W × % H`):**
+- `M1-DOM-TOP` — Dominant Top: large full-width hero/establishing panel across the top + smaller supporting beats below.
+- `M2-DOM-BOT` — Dominant Bottom: smaller setup panels on top + large full-width payoff/reaction panel at the bottom.
+- `M3-TALL-SIDE` — Tall Side / Vertical Cascade: full-height vertical strip on one side + stacked panels on the other
+  (falls, looming scale, full-body stance). Right-to-left reading mirrors the side, so the tall strip sits on the right.
+- `M4-DIAGONAL` — Diagonal Action / Clash: 1–2 slanted internal dividers creating dynamic wedges for combat, pursuit, or speed.
+- `M5-KINETIC` — Kinetic Breakdown (5–7 panels): establisher → rapid micro-beats (trigger → flash → impact) → reaction,
+  grouped into tiers, optionally with 1–2 tiny insets.
+- `M6-SPLASH-INSET` — Splash + Insets: near full-bleed anchor illustration with 1–2 crisp overlapping detail boxes.
+- Quiet/dialogue pacing: uneven horizontal tiers with wider white gutters slow the read; keep borders straight.
 
-Suggested rotation for a 3-page mini-comic: `L1-DOM-TOP` → `L4-TALL-SIDE` or `L3-INSET-FOCUS` → `L2-DOM-BOT`.
+**Composable modifiers (1–2 max per page; 1 max on 6–7 panel pages):**
+- `slanted-cut` — angled internal white divider between two beats.
+- `full-bleed` — climactic panel drops its outer borders and runs to the page edge.
+- `border-break` — weapon, limb, hair, or impact burst crosses the black frame line into the white gutter.
+- `overlapping-inset` — tiny sharp-bordered detail box overlapping a corner of a larger panel.
+- `gutter-timing` — hairline white gutters for rapid speed; a wide white band for a beat or pause.
+
+**Size contrast + shot variety:** make the decisive beat the largest panel; change shot scale or angle between adjacent panels;
+cap dramatic rule-breaks (slants, bleeds, border-breaks) at 1–2 per page. Avoid four equal boxes unless requested.
+Vary archetypes across consecutive pages (e.g., 3-page mini-comic: `M1-DOM-TOP` → `M3-TALL-SIDE` or `M4-DIAGONAL` → `M2-DOM-BOT`).
 Use an inset only when it answers a question the main panel raises (what is in the case, what the hand holds).
+
+**Plain visual layout grammar (inside the fence):**
+1. Page header: shared `Style:` → shared `Scene:` → shared `Atmosphere:` (when panels share location/lighting).
+2. Layout line, stated once: total panel count (say whether insets are included), reading direction (`left-to-right` or `right-to-left`),
+   white-gutter firewall (`clean white gutters, thick black borders, no blending between panels`), then tiers in reading order.
+   Example: `Portrait page, 6 panels including 1 tiny overlapping inset | Reading order: left-to-right | clean white gutters, thick black borders, no blending between panels | ...`
+3. Each panel opens with a plain tier/zone cue ending in a colon: `Top tier, wide panel:` · `Middle tier, slanted left:` ·
+   `Tiny overlapping lower-right inset:`. Never write literal `PANEL 1` or `INSERT` headers (Imagine prints them as text).
+4. Inside each panel: `Camera:` → character blocks (`Character:` `Clothes:` `Hands:` `Expression:` → speaker's `Dialogue:` if spoken → `Pose:`)
+   → optional `Scene:` / `Atmosphere:` override only when that panel changes location, lighting, or adds kinetic effects
+   (e.g., `Atmosphere: black-and-white radial speed lines converging on the impact point`).
+   Panels that differ from the shared `Scene:` restate their own visible environment concretely.
+
+**Micro-panel & inset discipline:** restrict tiny insets and narrow action strips to one high-contrast focal object
+(an eye, trigger finger, muzzle flash, clenched fist) with minimal or no background, so small panels stay sharp instead of mushy.
 
 ## 4. Shot-Progression Menu by Story Function (optional menu, not a fixed sequence)
 - **Establish power gap / scale:** worm's-eye or low wide shot.
@@ -52,7 +73,7 @@ Choose by what the beat does. Never repeat the same distance + height + angle on
 at most 1 medium front-facing / straight-on panel (core Rule 3).
 
 ## 5. Beat-Driven Multi-Page Pacing
-- Cap at 3–4 beats per page (one beat may take 1–2 panels: action + reaction/detail).
+- Default 3–4 beats per page (one beat may take 1–2 panels: action + reaction/detail); action breakdowns may use 5–7 panels (M5).
 - Honor a requested page/panel count.
 - Otherwise allocate pages from total beats: typically 2–3 pages of 3–4 panels for an action/tension mini-comic.
   A 3–4 beat gag can be 1 page; a long full manga follows chapter pacing.
@@ -61,9 +82,11 @@ at most 1 medium front-facing / straight-on panel (core Rule 3).
 
 ## 6. Continuity Across Pages
 - Keep Step 0 `Character:` locks verbatim on every page; track clothing state per panel in continuity locks.
-- Lock set geometry once and restate it in each panel's `Scene:` (core Rule 8).
+- Lock set geometry once and state it in the page-level `Scene:` (or restate it in each panel's `Scene:` when panels differ) (core Rule 8).
 - Restraint/contact beats: `Hands:` states both wrists and both visible hands/fingers (core Rule 7).
 
-## 7. Verified Example
-`examples/EXAMPLE-page-01-spec-and-prompt.md` — 4-panel asymmetric `L2-DOM-BOT` page with evidence header:
-`https://raw.githubusercontent.com/sdepo/grok-prompt-helper/v2.3.0/examples/EXAMPLE-page-01-spec-and-prompt.md`
+## 7. Verified Examples
+- `examples/EXAMPLE-page-01-spec-and-prompt.md` — 4-panel asymmetric dominant-bottom page (legacy `% W × % H` layout) with evidence header:
+  `https://raw.githubusercontent.com/sdepo/grok-prompt-helper/v2.3.1/examples/EXAMPLE-page-01-spec-and-prompt.md`
+- `examples/EXAMPLE-action-diagonal-page.md` — 6-panel diagonal + inset action page with page-level `Style:`/`Scene:`/`Atmosphere:`:
+  `https://raw.githubusercontent.com/sdepo/grok-prompt-helper/v2.3.1/examples/EXAMPLE-action-diagonal-page.md`

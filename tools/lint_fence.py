@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""lint_fence.py - mechanical validator for grok-prompt-helper prompt fences (v2.2-candidate).
+"""lint_fence.py - mechanical validator for grok-prompt-helper prompt fences (v2.3.1).
 
 Pure Python 3 standard library. Usage:
     python3 tools/lint_fence.py FILE [FILE ...]
@@ -22,6 +22,11 @@ RULES = [
     "ANCHORED_SCALE",
     "ANGLE_VISIBILITY",
     "CROP_VISIBILITY",
+    "DIALOGUE_BEFORE_POSE",
+    "LITERAL_PANEL_LABEL",
+    "NO_META_INSTRUCTIONS",
+    "NO_SPATIAL_LOCK_LABEL",
+    "NO_VAGUE_SHORTHAND",
 ]
 
 FENCE_RE = re.compile(r"^\s*(```|~~~)")
@@ -135,37 +140,77 @@ def check_header(lines, open_idx, out):
     return {lab: lines[idx] for lab, idx in zip(labels, tail)}, tail
 
 
+FIELD_LABELS = (
+    "Style:", "Camera:", "Scene:", "Character:", "Clothes:", "Hands:", "Expression:", "Dialogue:", "Pose:",
+    "Location:", "Atmosphere:", "Bottom caption:", "Spatial lock:",
+)
+TIER_CUE = re.compile(
+    r"^(?:(?:top|middle|mid|bottom|lower|upper|left|right|center|centre|tall|narrow|wide|tiny|small|"
+    r"overlapping|inset|splash|diagonal|slanted|full[- ]bleed)\b[^:]*|[^:]*\b(?:tier|panel|inset|strip|wedge|splash)\b[^:]*):$",
+    re.I)
+PANEL_LABEL = re.compile(r"^(?:panel|insert|inset)\s*\d*\s*[:.\-]|^(?:panel|insert)\b.*:$", re.I)
+META = re.compile(
+    r"\b(?:make sure|ensure that|do not (?:draw|render|show|include|add|print|write)|don't (?:draw|render|show|include|add|print)|"
+    r"please (?:draw|render|generate|make)|note to (?:the )?(?:model|ai|generator)|as an ai|keep in mind|remember to|"
+    r"regenerate|the model should|image generator should)\b", re.I)
+SPATIAL_LOCK = re.compile(r"^Spatial lock:", re.I)
+VAGUE = re.compile(
+    r"\b(?:ready|upset|standing normally|final display pose|normal pose|normal expression|neutral pose|"
+    r"looking (?:upset|happy|angry|sad)|appropriate(?:ly)? expression)\b", re.I)
+
+
+def is_field(s):
+    return s.startswith(FIELD_LABELS)
+
+
+def is_pct_cue(s):
+    return ("% W" in s or "% H" in s) and not is_field(s)
+
+
+def is_tier_cue(s):
+    return (not is_field(s)) and bool(TIER_CUE.match(s)) and "Reading order" not in s and "|" not in s
+
+
 def panel_blocks(lines, body):
-    """Split fence body into panel blocks. A new block starts at a position-cue line that
-    follows content, or at a Camera: line when the current block already has one."""
-    blocks, cur = [], []
+    """Split a fence body into (preamble_lines, [panel_blocks]).
+
+    The preamble is everything before the first panel (Style:, page-level Scene:/Atmosphere:, layout line).
+    A panel starts at a legacy '% W x % H' position cue, a plain-language tier/zone cue ending in ':'
+    (e.g. 'Top tier, wide panel:'), or, when the fence has no cues at all, at a Camera: line that follows
+    a block that already has one."""
+    body = [k for k in body if lines[k].strip()]
+    has_cues = any(is_pct_cue(lines[k].strip()) and "Reading order" not in lines[k] for k in body) or \
+        any(is_tier_cue(lines[k].strip()) for k in body)
+    pre, blocks, cur = [], [], None
     cur_has_cam = False
-    has_cues = any(("% W" in lines[k] or "% H" in lines[k]) and "Reading order" not in lines[k]
-                   and not lines[k].strip().startswith(("Style:", "Camera:", "Scene:")) for k in body)
     for k in body:
         s = lines[k].strip()
-        if not s:
-            continue
         is_cam = s.startswith("Camera:")
-        cue = ("% W" in s or "% H" in s) and not s.startswith(("Style:", "Camera:", "Scene:")) and "|" in s or (
-            ("% W" in s or "% H" in s) and not s.startswith(("Style:", "Camera:", "Scene:")))
-        if cur and ((cue and not s.startswith("Portrait") and not s.startswith("Landscape")) or (is_cam and cur_has_cam and not has_cues)):
-            # layout header line (has 'Reading order') is not a panel cue
-            if not (cue and "Reading order" in s):
+        pct = is_pct_cue(s) and "Reading order" not in s and not s.startswith(("Portrait", "Landscape"))
+        tier = is_tier_cue(s)
+        starts = False
+        if has_cues:
+            starts = pct or tier
+        else:
+            starts = is_cam and cur is not None and cur_has_cam
+        if starts:
+            if cur is not None:
                 blocks.append(cur)
-                cur, cur_has_cam = [], False
-        if cue and "Reading order" in s:
-            continue  # layout header
-        if cue and not cur:
-            cur.append(k)
+            cur, cur_has_cam = [k], False
+            if pct or tier:
+                continue
+        if cur is None:
+            if not has_cues and is_cam:
+                cur, cur_has_cam = [k], True
+                continue
+            pre.append(k)
             continue
         cur.append(k)
         if is_cam:
             cur_has_cam = True
-    if cur:
+    if cur is not None:
         blocks.append(cur)
-    # keep only blocks that contain Camera:/Scene: (drop a leading Style/layout block)
-    return [b for b in blocks if any(lines[k].strip().startswith(("Camera:", "Scene:")) for k in b)]
+    return pre, blocks
 
 
 def lint_text(text, name="<stdin>"):
@@ -211,7 +256,21 @@ def lint_text(text, name="<stdin>"):
                                    "Mode: must be Single-Panel or Multi-Panel"))
             repeat_ok = bool(REPEAT_OK.search(lines[tail[0]] + " " + h["Shots:"]))
 
-        blocks = panel_blocks(lines, body)
+        pre, blocks = panel_blocks(lines, body)
+        multi = actual >= 2
+        page_scene = [k for k in pre if lines[k].strip().startswith("Scene:")]
+        if not multi and page_scene:
+            # standalone image: Scene: belongs after Camera:
+            out.append(Finding("ERROR", "CAMERA_BEFORE_SCENE", page_scene[0] + 1,
+                               "panel 1: Scene: appears before Camera:"))
+        if multi:
+            style_idx = [k for k in pre if lines[k].strip().startswith("Style:")]
+            if len(page_scene) > 1:
+                out.append(Finding("WARNING", "CAMERA_BEFORE_SCENE", page_scene[1] + 1,
+                                   "more than one page-level Scene: line at the top of the page"))
+            if page_scene and style_idx and page_scene[0] < style_idx[0]:
+                out.append(Finding("WARNING", "CAMERA_BEFORE_SCENE", page_scene[0] + 1,
+                                   "page-level Scene: appears before Style:"))
         cams = []  # (panel_no, line_idx, cue)
         for pno, b in enumerate(blocks, 1):
             cam_idx = [k for k in b if lines[k].strip().startswith("Camera:")]
@@ -228,9 +287,43 @@ def lint_text(text, name="<stdin>"):
             if len(scene_idx) > 1:
                 out.append(Finding("WARNING", "CAMERA_BEFORE_SCENE", scene_idx[1] + 1,
                                    f"panel {pno}: more than one Scene: line"))
+            # per-panel field order + wording checks
+            # Dialogue: after Pose: is an error only inside the same character block
+            # (a later speaker's Dialogue: may legitimately follow the previous character's Pose:).
+            pose_seen = None
+            for j in b:
+                sj = lines[j].strip()
+                if sj.startswith("Character:"):
+                    pose_seen = None
+                if sj.startswith("Pose:") and pose_seen is None:
+                    pose_seen = j
+                if sj.startswith("Dialogue:") and pose_seen is not None:
+                    out.append(Finding("ERROR", "DIALOGUE_BEFORE_POSE", j + 1,
+                                       f"panel {pno}: Dialogue: appears after Pose:; place the speaker's Dialogue: right after their Expression: and before Pose:"))
             if cam_idx:
                 cue = lines[cam_idx[0]].strip()[len("Camera:"):].strip()
                 cams.append((pno, cam_idx[0], cue, b))
+
+        # fence-wide content checks: literal panel labels, meta-instructions, visible Spatial lock, vague shorthand
+        for k in body:
+            s = lines[k].strip()
+            if not s:
+                continue
+            if not is_field(s) and PANEL_LABEL.match(s):
+                out.append(Finding("ERROR", "LITERAL_PANEL_LABEL", k + 1,
+                                   f"literal panel/insert label '{s}' inside the fence; Imagine prints it as text. Use a plain tier/position cue."))
+            if SPATIAL_LOCK.match(s):
+                out.append(Finding("ERROR", "NO_SPATIAL_LOCK_LABEL", k + 1,
+                                   "Spatial lock: is a planning label; keep spatial tracking internal and out of the prompt"))
+            m = META.search(s)
+            if m:
+                out.append(Finding("ERROR", "NO_META_INSTRUCTIONS", k + 1,
+                                   f"meta-instruction '{m.group(0)}' inside the fence; write visible image content only"))
+            if s.startswith(("Expression:", "Pose:")):
+                mv = VAGUE.search(s)
+                if mv:
+                    out.append(Finding("ERROR", "NO_VAGUE_SHORTHAND", k + 1,
+                                       f"vague shorthand '{mv.group(0)}'; describe visible facial or body geometry"))
 
         # SHOT_VARIETY (4-panel pages)
         n_panels = declared if declared is not None else actual
