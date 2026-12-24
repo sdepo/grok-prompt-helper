@@ -1,6 +1,6 @@
 # Opt-in Module — Reference Remake Visual Inventory
 
-**Framework Version:** v2.3.3-rc1
+**Framework Version:** v2.3.3-rc2
 **Status:** opt-in. Load only when the user attaches an existing page, spread, or image **and** asks for a faithful remake or close reproduction.
 Normal character-reference attachments (identity, outfit, or pose references) do not load this module; they stay on mode S Section 4.
 Load with core `SKILL.md` + the active mode file. Core Step 0 gate, grammar, evidence header, Rules 1–10, and Surgical Fixes always apply.
@@ -22,9 +22,18 @@ Use short nested Markdown bullets. Never use JSON (it wastes tokens and its synt
 - **Environment & set pieces:** concrete architectural/room elements (floorboards, cabinets, lamp, window mullions, door frames, wall texture).
 - **Figures:** every distinguishable figure: hair variation/overlap, clothing/coverage state, covering gestures, body orientation, overlap with others.
   Background crowds are reduced to `count + rough silhouette/tone` (e.g., `~12 background figures, dark mid-tone silhouettes`).
+  Tag each figure with a `Screen zone` (`left` / `center` / `right`) and list figures left-to-right.
 - **Facial details & expression geometry:** brows, eyes, mouth, gaze where visible or focal.
 - **Speech bubbles:** exact text, shape, placement, and tail direction.
-- **Unique props / background details:** distinctive objects that identify the panel.
+- **Unique props / background details:** distinctive objects that identify the panel, listed left-to-right with a `Screen zone`
+  (`left` / `center` / `right`) for each key prop.
+- **Backdrop & light source:** one dedicated line per panel naming the major background set pieces (arched or spoked windows, walls,
+  shelves, floor pattern) and the primary light source with its side.
+
+### Cross-Panel Checks (after all panels are logged)
+- **Prop & position changes:** compare consecutive panels for left/right swaps of figures or props and for props that move, change hands,
+  appear, or disappear; record each change on the later panel. When a shape is uncertain or partly occluded, describe its concrete geometry
+  instead of guessing a label.
 
 ## 3. Source of Truth + One-Turn Delivery
 - The inventory is the source of truth for the remake.
@@ -33,6 +42,8 @@ Use short nested Markdown bullets. Never use JSON (it wastes tokens and its synt
 - Do not pause after the inventory unless something genuinely ambiguous blocks an accurate remake.
 - Reference-remake camera geometry wins over the core Storytelling Camera Selector: copy the observed angle and crop.
 - Keep Step 0 `Character:` locks verbatim and use plain color + fabric/cut wardrobe strings for what the image shows.
+- **Inventory-to-Fence Carry Check:** before delivery, confirm every logged figure, key prop, backdrop & light source, and text element made it into the fence.
+- Outside the fence, add one aspect-ratio reminder matching the reference page's orientation (e.g., `2:3` or `3:4` portrait for vertical pages).
 
 ## 4. Dense-Page Soft Advisory (outside the fence)
 If the inventory reveals **more than 5 complex panels** or heavy foreground crowd/detail density, print one line outside the fence, e.g.:
@@ -50,22 +61,27 @@ Panel 1
 - Camera / framing: eye-level medium-wide, slight left three-quarter view, framed heads to knees
 - Environment & set pieces: narrow wooden-floored hallway, vertical plank wall panels, closed sliding door at right,
   wall-mounted brass lantern glowing at upper left
+- Backdrop & light source: vertical plank wall panels and a closed sliding door at right; brass lantern glowing at upper left
 - Figures:
-  - Adult woman: long straight dark hair tied low, pale cardigan over a dark blouse, long skirt; body facing right in profile,
+  - Adult woman (left): long straight dark hair tied low, pale cardigan over a dark blouse, long skirt; body facing right in profile,
     left side partly overlapped by the door frame
-  - Adult man: short tousled hair, dark jacket with rolled sleeves; seen from behind three-quarter, standing right of center,
+  - Adult man (center-right): short tousled hair, dark jacket with rolled sleeves; seen from behind three-quarter, standing right of center,
     shoulder overlapping the woman's right arm
 - Facial details & expression geometry: woman: brows raised, eyes wide, lips parted, gaze on the man's face; man's face not visible
 - Speech bubbles: oval bubble upper right, tail pointing down-left to the woman: "You're late."
-- Unique props / background details: folded umbrella leaning against the wall under the lantern; small puddle on the floorboards
+- Unique props / background details: folded umbrella (left) leaning against the wall under the lantern; small puddle (center) on the floorboards
 
 Panel 2
 - Camera / framing: close-up, eye-level, framed from forehead to collarbone, man's face centered
 - Environment & set pieces: blurred plank wall behind; warm lantern glow from frame left
+- Backdrop & light source: blurred plank wall; warm lantern glow from frame left
 - Figures:
-  - Adult man: short tousled hair falling over the right brow, dark jacket collar turned up
+  - Adult man (center): short tousled hair falling over the right brow, dark jacket collar turned up
 - Facial details & expression geometry: brows drawn together, eyes narrowed and looking down-left, mouth set in a tight line,
   faint sweat drop at the temple
 - Speech bubbles: none
-- Unique props / background details: rain droplets on the jacket collar
+- Unique props / background details: rain droplets (center) on the jacket collar
+
+Cross-panel: Prop & position changes: the man moves from center-right behind the woman (Panel 1) to centered alone (Panel 2);
+the umbrella and puddle are outside Panel 2's crop.
 ```

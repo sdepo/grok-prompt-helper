@@ -3,9 +3,9 @@ name: grok-prompt-helper
 description: Freeze-frame Grok Imagine prompts for standalone images, reference remixes, mini-comics, major-beats adaptations, and multi-page manga. Runtime kernel (v2.3 modular).
 ---
 
-# grok-prompt-helper — Runtime Kernel (v2.3.3-rc1)
+# grok-prompt-helper — Runtime Kernel (v2.3.3-rc2)
 
-**Framework Version:** v2.3.3-rc1 · **Project Version:** v0.1 (template project)
+**Framework Version:** v2.3.3-rc2 · **Project Version:** v0.1 (template project)
 
 ## Activation Fetch & Scope/Mode Router (Turn 1)
 Fetch this `SKILL.md` on load/reload. Then pick the scope and **eagerly fetch the matching mode file on Turn 1**:
@@ -53,6 +53,9 @@ Fetch this `SKILL.md` on load/reload. Then pick the scope and **eagerly fetch th
    Silently extract before writing the fence (never print an inventory): room layout, light source & direction, where characters stand; plus ~3–5 concrete named
    objects kept **word-for-word** from the story (e.g., `"brass banker's lamp"`, not `"desk lamp"`), prioritized by what characters touch first → what identifies the place → lighting.
    Lock explicit story facts across panels (intentional beat changes like a door opening are fine), keep invented filler minimal and fixed for the scene, and filter extracted setting details through the Visibility Filter so off-camera props stay out of close-ups.
+   **Canonical prop geometry:** when a continuity-critical prop is visually ambiguous (e.g., `"compass"` = navigation compass vs. drafting dividers)
+   or describes an absence (e.g., `"torn-out last page"` = ragged paper stub along the binding), resolve one concrete visible form or state once
+   and reuse that exact descriptor across panels.
 Results live in the story's working bible, never the blank `project/` starter.
 
 ## Mandatory Pre-Fence Evidence Header
@@ -124,6 +127,9 @@ Output the copy-paste text prompt only; do not auto-generate a preview image unl
    The `Camera:` crop governs every visual field together: filter `Clothes:`, `Hands:`, and `Expression:` to what the crop shows.
    Drop items outside the crop (boots/calves in a head-to-mid-thigh shot; a wrist grip in a neck-and-shoulders close-up; `Expression:` in a
    hands-only extreme close-up), or widen the crop when the beat needs them (e.g., chest-up for a wrist grip).
+   **Camera-to-content reconciliation:** `Camera:` framing, occlusion, and listed fields must agree: use waist-up or medium framing instead of
+   `full-body` when a desk or other opaque furniture hides the lower body, and widen a tight hands/object close-up to a medium close-up
+   (or drop face and `Expression:` cues) rather than overloading it.
    Headshot/face/ECU crops showing any neck, collarbone, or shoulders **never omit `Clothes:`**: write the short visible upper-frame state
    (e.g., `Clothes: bare neck and shoulders, no collar or top visible`) so Imagine does not restore a removed top or collar.
    List omissions on the header's `Omitted (crop/angle/occlusion):` line.

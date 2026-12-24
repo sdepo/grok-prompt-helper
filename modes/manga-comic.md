@@ -52,6 +52,8 @@ Use an inset only when it answers a question the main panel raises (what is in t
 1. Page header: shared `Style:` → shared `Scene:` → shared `Atmosphere:` (when panels share location/lighting).
 2. Layout line, stated once: total panel count (say whether insets are included), reading direction (`left-to-right` or `right-to-left`),
    white-gutter firewall (`clean white gutters, thick black borders, no blending between panels`), then tiers in reading order.
+   Every tier that holds a single panel states `full-width` (e.g., `middle tier: one full-width medium panel`) so Grok Imagine leaves no
+   horizontal room for an L-shaped gutter merge.
    Example: `Portrait page, 6 panels including 1 tiny overlapping inset | Reading order: left-to-right | clean white gutters, thick black borders, no blending between panels | ...`
 3. Each panel opens with a plain tier/zone cue ending in a colon: `Top tier, wide panel:` · `Middle tier, slanted left:` ·
    `Tiny overlapping lower-right inset:`. Never write literal `PANEL 1` or `INSERT` headers (Imagine prints them as text).
