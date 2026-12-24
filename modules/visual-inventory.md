@@ -13,7 +13,7 @@ Load with core `SKILL.md` + the active mode file. Core Step 0 gate, grammar, evi
     - **Stage 1 — Per-Panel / Inset Raw Crops (mandatory):** take individual padded (~10–20%) roughly square **`400–800 px`** raw crops of every primary panel and every overlapping inset (split/pad wide thin strips; never pack into a contact sheet; keep raw pixels untouched). Check exact panel count, borders, inset placement, bubble shapes/fills, and background props.
     - **Stage 2 — Bounded Tight Focal Crops:** cover at least **1 tight focal crop per active foreground figure** + **every hand-to-prop contact**, plus **lower-body pose/coverage edges** and **dense impact insets or small SFX/lettering**. Apply a **2× Lanczos upscale** to tiny crops under 300 px. Skip background figures unless plot-critical.
     - **Optional Dark-Scene Color Helper (0–1 read):** on dark-on-dark color scenes, inspect 1 read-only mildly **gamma-lifted copy (`gamma ≈ 1.8`)** strictly for hidden structure/seams; raw crops remain sole truth for palette, lighting, and mood.
-  - **Coverage & Soft Budget:** treat **~8–10 `read_file` calls total** (including grid and any gamma helper) as a soft budget. Reconcile inspected regions against the panel inventory before drafting so unresolved narrative-critical details win over easy regions.
+  - **Coverage & Soft Budget:** treat **~8–10 `read_file` calls total** (including grid and any gamma helper) as a soft budget. Prioritize **unresolved, narrative-critical regions first—lower-body garments/props and every visible face**—before revisiting already-clear panels, and reconcile inspected regions against the panel inventory before drafting.
   - Inspect every saved crop before relying on it; re-crop if a box misses its target. Use surrounding context for ambiguous props (e.g., ceramic shards + wet mop + crash SFX).
   - Report only inspection actions actually completed; never claim unused tools.
   - If no zoom/crop tool exists, run an explicit second panel-by-panel close-read pass on the full attachment and mark unreadable regions `[unclear — confirm]`.
@@ -32,7 +32,7 @@ Fill every panel block with these 6 fields in fixed order (write `none` when N/A
 ```text
 - Camera / framing: <angle, height, shot distance, viewing direction, crop boundary as drawn>
 - Environment, backdrop & light: <concrete room/architectural elements, major background set pieces + primary light source and side>
-- Figures: <every distinguishable figure, left-to-right, tagged with Screen zone (left / center / right): hair, clothing/coverage state, covering gestures, body orientation, overlap; background crowds as count + silhouette/tone>
+- Figures: <every distinguishable figure, left-to-right, tagged with Screen zone (left / center / right): hair, clothing/coverage state, covering gestures, body orientation, overlap; always give concrete headcounts or tight ranges (`~10–12 seated adult women`, `2 men in dark suits`) rather than bare `multiple`/`many`/`several`; background crowds as count + silhouette/tone>
 - Facial details & expression geometry: <brows, eyes, mouth, gaze where visible or focal>
 - Speech bubbles / SFX: <exact text, shape, placement, tail direction; SFX/lettering>
 - Unique props / background details: <distinctive panel-identifying objects, left-to-right, tagged with Screen zone>
@@ -48,7 +48,7 @@ Fill every panel block with these 6 fields in fixed order (write `none` when N/A
 - Deliver without pausing once clearly observed; **do pause and ask** (marking `[unclear — confirm]`) when key clothing/coverage state, faces, or props are genuinely unreadable (never pause solely for background extras or distant text).
 - Reference-remake camera geometry wins over the core Storytelling Camera Selector. Keep Step 0 `Character:` locks verbatim and use plain color + fabric/cut strings.
 - **Inventory-to-Fence Carry Check:** confirm every logged figure, key prop, backdrop/light source, speech bubble, and SFX/lettering made it into the fence, shared `Scene:` doesn't erase panel-specific prop moves, and every figure's factual **lower-body pose** and **visible adult garment/undergarment coverage** carried into `Pose:` and `Clothes:` without softening.
-- Outside the fence, add one aspect-ratio reminder matching the reference's orientation (e.g., `2:3 (Poster)` for vertical pages; never leave Grok Imagine on `Auto`).
+- Outside the fence, add one aspect-ratio reminder matching the reference's orientation: `2:3 (Poster)` for vertical pages (never `Auto`); **only when a horizontal two-page spread is requested**, recommend `3:2 (Photo Print)` or `4:3 (Presentation)` (or splitting into two separate `2:3 (Poster)` prompts).
 
 ## 4. Dense-Page Soft Advisory (outside the fence)
 If the inventory shows **>5 complex panels** or heavy foreground crowd density, print one outside-fence line:
@@ -57,7 +57,7 @@ Never silently override the requested format.
 
 ## 5. Strict Fence Hygiene
 Strip all inventory headings, `Inspection:`, `Panel count & layout:`, panel/page labels, spine/gutter notes, advisories, `[not visible]`, and `[unclear — confirm]` out of the fence. Inside the fence, speech-bubble text goes only in `Dialogue:`, and layout uses plain tier/zone cues.
-Inside the fence, NEVER write any placeholder or commentary whose sole job is saying something isn't visible or is uncertain—neither bracketed markers (`[not visible]`, `[unclear — confirm]`) nor plain prose (`Hands: not fully visible`, `Expression: not visible`, `Clothes: none visible`, `hidden`, `obscured`). Omit the entire line per Rule 4.
+Inside the fence, NEVER write: (1) standalone non-visibility placeholders (`[not visible]`, `[unclear — confirm]`, `Hands: not fully visible`, `Expression: not visible`, `Clothes: none visible`, `hidden`, `obscured`)—omit the entire line per Rule 4 (valid spatial cues like `"arm reaching out of frame"` are fine); (2) `"A or B"` visual hedging (`kneeling or leaning`, `uniforms or robes`)—commit to one observed choice and put uncertainty in `[Assumed — confirm]` outside; or (3) bare uncounted crowd words (`multiple`, `many`, `several`) without a concrete count or tight range.
 
 ## 6. Example — 2-Panel Inventory (expected density)
 ```text
