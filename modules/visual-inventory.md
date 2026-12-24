@@ -1,6 +1,6 @@
 # Opt-in Module — Reference Remake Visual Inventory
 
-**Framework Version:** v2.3.4-rc2
+**Framework Version:** v2.3.4-rc3
 **Status:** opt-in. Load only when the user attaches an existing page, spread, or image **and** asks for a faithful remake or close reproduction.
 Normal character-reference attachments (identity, outfit, or pose references) do not load this module; they stay on mode S Section 4.
 Load with core `SKILL.md` + the active mode file. Core Step 0 gate, grammar, evidence header, Rules 1–10, and Surgical Fixes always apply.
@@ -12,8 +12,14 @@ Load with core `SKILL.md` + the active mode file. Core Step 0 gate, grammar, evi
 - Always output a copy-paste prompt fence—never auto-call image generation (`create_image` / image-to-image) unless the user explicitly asks you to render in-chat.
 - **Hard Inspection Gate (before writing any inventory or fence):** the initial inline preview in the conversation does not count as having inspected the image.
   - If the runtime has an image-inspection, zoom, or crop tool (e.g., `view_image` or a Python crop/zoom), call it first: inspect the full image,
-    then zoom/crop into per-panel or zoomed focal crops (face/hands/garment/props) for faces, hands, clothing/coverage state, props, and lettering.
+    then run this bounded **2-Stage Crop Pass**:
+    - **Stage 1 (mandatory):** crop each primary panel and each overlapping inset individually, checking exact panel count, borders, inset placement,
+      bubble shapes/fills, and background props.
+    - **Stage 2 (bounded tight focal crops):** crop tight on (1) each foreground figure's **face**, (2) **hands touching props**,
+      (3) **lower-body pose/coverage edges**, and (4) **any dense shattering/impact inset or small SFX**. Keep it to ~2–3 crops per foreground figure
+      + 1 for the densest inset; skip background figures unless plot-critical.
   - Inspect every saved crop before relying on it; if a crop misses the target region, re-crop before drafting.
+  - Identify ambiguous props/objects using surrounding context (e.g., ceramic shards + wet mop + crash SFX).
   - Report only inspection actions actually completed; never claim tool use that didn't happen.
   - If no zoom/inspection tool exists, run an explicit second panel-by-panel close-read pass on the full attachment and mark tiny or unreadable
     regions `[unclear — confirm]` instead of guessing.
@@ -30,6 +36,9 @@ Use short nested Markdown bullets. Never use JSON (it wastes tokens and its synt
   pass was run (e.g., `Inspection: zoomed/cropped Panels 1–2 via view_image` or `Inspection: no zoom tool available; 2nd close-read pass on full image`).
 - Directly below it, add one mandatory `Panel count & layout:` line locking the exact panel count and border geometry
   (e.g., `Panel count & layout: 2 panels: full-width top panel + full-width bottom close-up`).
+  Distinguish primary panels from small overlapping insets, with each inset's relative size and position
+  (e.g., `Panel count & layout: 3 primary panels + 1 small overlapping inset (~20% wide) over the upper-right corner of the top panel`),
+  so a small overlapping top inset never inflates into a full-width top tier.
 - **Single page or single image:** one block per panel, in reading order (`Panel 1`, `Panel 2`, ...).
 - **Two-page spread:** inventory **Left Page** and **Right Page** separately, each with its own panel blocks, and add one explicit
   **Spine/gutter** note (spine position, which panels or art cross the gutter, reading direction).
@@ -70,6 +79,8 @@ Fill every panel block with these 7 fields in this fixed order. Write `none` whe
 - Reference-remake camera geometry wins over the core Storytelling Camera Selector: copy the observed angle and crop.
 - Keep Step 0 `Character:` locks verbatim and use plain color + fabric/cut wardrobe strings for what the image shows.
 - **Inventory-to-Fence Carry Check:** before delivery, confirm every logged figure, key prop, backdrop & light source, speech bubble, and SFX/lettering (e.g., `"SPLASH"`) made it into the fence, and that shared `Scene:` lines do not override a panel-specific prop move or change.
+  Also carry each figure's factual **lower-body pose** (e.g., squatting vs. seated) and **visible adult garment/undergarment coverage**
+  from the inventory into `Pose:` and `Clothes:` in the fence, without softening or dropping them.
 - Outside the fence, add one aspect-ratio reminder matching the reference page's orientation (e.g., `2:3 (Poster)` for vertical pages; do not leave Grok Imagine on `Auto`, which defaults to `3:2` landscape).
 
 ## 4. Dense-Page Soft Advisory (outside the fence)
@@ -81,6 +92,7 @@ Never silently override the user's requested page format.
 Strip all inventory headings, the `Inspection:` line, the `Panel count & layout:` line, panel labels, Left/Right Page labels, spine/gutter notes, advisories, `[not visible]`, and `[unclear — confirm]` markers
 out of the copy-paste prompt fence so none of them render as text in Grok Imagine. Inside the fence, speech-bubble text goes only in `Dialogue:`
 (with a brief placement cue), and the layout uses the mode's plain tier/zone cues.
+Inside the fence, NEVER write bracketed markers (`[not visible]`, `[not clearly visible]`, `[unclear — confirm]`)—omit occluded or out-of-frame fields per Rule 4 (Visibility Filter) instead.
 
 ## 6. Example — 2-Panel Inventory (expected density)
 ```text

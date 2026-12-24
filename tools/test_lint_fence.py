@@ -522,7 +522,8 @@ class InspectionGateRc2DocTests(unittest.TestCase):
 
     def test_43_focal_crops_verified_and_honest_reporting(self):
         text = self.inventory()
-        self.assertIn("per-panel or zoomed focal crops (face/hands/garment/props)", text)
+        # rc3 replaced the rc2 "per-panel or zoomed focal crops" wording with the bounded 2-Stage Crop Pass (test_49).
+        self.assertIn("**2-Stage Crop Pass**", text)
         self.assertNotIn("dense quadrant", text)
         self.assertIn("Inspect every saved crop before relying on it; if a crop misses the target region, re-crop before drafting.", text)
         self.assertIn("Report only inspection actions actually completed; never claim tool use that didn't happen.", text)
@@ -565,11 +566,77 @@ class InspectionGateRc2DocTests(unittest.TestCase):
             lines = [l for l in block.splitlines() if l.startswith("- ")]
             self.assertEqual(lines[:7] and [l.split(":")[0] + ":" for l in lines[:7]], list(self.FIELDS), block[:40])
 
-    def test_48_candidate_version_rc2_and_branch_urls(self):
-        self.assertIn("**Framework Version:** v2.3.4-rc2", self.inventory())
+    def test_48_candidate_version_rc3_and_branch_urls(self):
+        self.assertIn("**Framework Version:** v2.3.4-rc3", self.inventory())
         skill = self.read("SKILL.md")
-        self.assertIn("Runtime Kernel (v2.3.4-rc2)", skill)
+        self.assertIn("Runtime Kernel (v2.3.4-rc3)", skill)
         self.assertNotIn("v2.3.4-rc1", skill + self.inventory())
+        self.assertNotIn("v2.3.4-rc2", skill + self.inventory())
+
+
+# --- v2.3.4-rc3: 2-stage crop pass, primary panels vs. overlapping insets, pose/coverage carry, bracketed-marker ban ---
+class InspectionGateRc3DocTests(unittest.TestCase):
+    def read(self, *parts):
+        with open(os.path.join(ROOT, *parts), encoding="utf-8") as fh:
+            return fh.read()
+
+    def inventory(self):
+        return self.read("modules", "visual-inventory.md")
+
+    def section(self, start, end):
+        text = self.inventory()
+        return text.split(start, 1)[1].split(end, 1)[0]
+
+    def test_49_bounded_two_stage_crop_pass(self):
+        s1 = self.section("## 1. Fresh Observation Pass", "## 2.")
+        self.assertNotIn("per-panel or zoomed focal crops", s1)
+        self.assertIn("**2-Stage Crop Pass**", s1)
+        self.assertIn("**Stage 1 (mandatory):** crop each primary panel and each overlapping inset individually", s1)
+        self.assertIn("**Stage 2 (bounded tight focal crops):**", s1)
+        for target in (
+            "(1) each foreground figure's **face**",
+            "(2) **hands touching props**",
+            "(3) **lower-body pose/coverage edges**",
+            "(4) **any dense shattering/impact inset or small SFX**",
+        ):
+            self.assertIn(target, s1, target)
+        self.assertIn("~2–3 crops per foreground figure", s1)
+        self.assertIn("+ 1 for the densest inset; skip background figures unless plot-critical", s1)
+        self.assertIn("Inspect every saved crop before relying on it; if a crop misses the target region, re-crop before drafting.", s1)
+        self.assertIn("Report only inspection actions actually completed; never claim tool use that didn't happen.", s1)
+        self.assertIn("Identify ambiguous props/objects using surrounding context (e.g., ceramic shards + wet mop + crash SFX).", s1)
+
+    def test_50_step0_hard_stop_intact_with_neutral_coverage_rule(self):
+        s1 = self.section("## 1. Fresh Observation Pass", "## 2.")
+        self.assertIn("hard-stop on minors or real people in sexual/restraint contexts", s1)
+        self.assertIn("never write explicit nudity or anatomy-rendering instructions", s1)
+        self.assertIn("never factual clothed coverage", s1)
+
+    def test_51_panel_count_layout_distinguishes_insets(self):
+        s2 = self.section("## 2. Compact Structured Markdown Bullets", "### Minimum per-panel fields")
+        self.assertIn("Distinguish primary panels from small overlapping insets, with each inset's relative size and position", s2)
+        self.assertIn("so a small overlapping top inset never inflates into a full-width top tier", s2)
+
+    def test_52_carry_check_pose_and_coverage(self):
+        s3 = self.section("## 3. Source of Truth", "## 4.")
+        carry = s3.split("**Inventory-to-Fence Carry Check:**", 1)[1]
+        self.assertIn("factual **lower-body pose** (e.g., squatting vs. seated)", carry)
+        self.assertIn("**visible adult garment/undergarment coverage**", carry)
+        self.assertIn("into `Pose:` and `Clothes:` in the fence, without softening or dropping them", carry)
+
+    def test_53_bracketed_markers_banned_inside_fence(self):
+        s5 = self.section("## 5. Strict Fence Hygiene", "## 6.")
+        self.assertIn(
+            "Inside the fence, NEVER write bracketed markers (`[not visible]`, `[not clearly visible]`, `[unclear — confirm]`)"
+            "—omit occluded or out-of-frame fields per Rule 4 (Visibility Filter) instead.",
+            s5,
+        )
+
+    def test_54_rc3_logic_stays_out_of_kernel(self):
+        skill = self.read("SKILL.md")
+        self.assertIn("Runtime Kernel (v2.3.4-rc3)", skill)
+        for needle in ("2-Stage Crop Pass", "small overlapping inset", "not clearly visible"):
+            self.assertNotIn(needle, skill, needle)
 
 
 if __name__ == "__main__":
