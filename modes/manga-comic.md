@@ -1,6 +1,6 @@
 # Mode M — Manga, Mini-Comic & Major-Beats
 
-Load with core `SKILL.md`. Core grammar, 4-line evidence header, Step 0 gate, Rules 1–10, prompt-only default, and Surgical Fixes always apply.
+Load with core `SKILL.md`. Core grammar, 4-line evidence header, Step 0 locks, Rules 1–10, prompt-only default, and Surgical Fixes always apply.
 Proof-of-load codes (`Loaded: modes/manga-comic.md | Code:`): `M1-DOM-TOP` · `M2-DOM-BOT` · `M3-TALL-SIDE` · `M4-DIAGONAL` · `M5-KINETIC` · `M6-SPLASH-INSET`.
 
 ## 1. Output Flow

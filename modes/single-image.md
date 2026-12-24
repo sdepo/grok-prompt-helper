@@ -1,6 +1,6 @@
 # Mode S — Standalone Image & Reference Reproduction / Remix
 
-Load with core `SKILL.md`. Core grammar, 4-line evidence header, Step 0 gate (incl. references), Rules 1–10, prompt-only default, and Surgical Fixes always apply.
+Load with core `SKILL.md`. Core grammar, 4-line evidence header, Step 0 locks (incl. references), Rules 1–10, prompt-only default, and Surgical Fixes always apply.
 Proof-of-load codes (`Loaded: modes/single-image.md | Code:`): `S1-HERO` · `S2-TWO-SHOT` · `S3-REMIX-LOCK` · `S4-DETAIL-ECU`.
 
 ## 1. Framing Codes
@@ -57,7 +57,7 @@ Atmosphere: cold blue night light outside, warm amber light spilling from inside
 4. **`PRESERVE` vs. `CHANGE`:** PRESERVE lists kept traits briefly (don't fight reference pixels); CHANGE lists each changed trait hyper-literally.
 5. **Aspect-Ratio Lock:** `match source` (default) or state new ratio and crop/outpaint.
 6. **Style note:** recreate pose, composition, and identity with a descriptive style—not a specific artist's signature rendering.
-7. **Gate:** apply core Step 0 canon/age/real-person checks to every person in reference images.
+7. **Cast locks:** apply core Step 0 canon and 18+ age locks to every person in reference images.
 8. **Fence order:** `Style:` → reference directive + PRESERVE/KEEP · CHANGE (· FINAL STATE) → `Camera:` → `Scene:` → character blocks → `Atmosphere:`.
 
 Remix skeleton (outside-fence notes, then header, then fence):

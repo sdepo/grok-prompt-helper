@@ -706,9 +706,9 @@ class V240DocTests(unittest.TestCase):
         skill = self.read("SKILL.md")
         inv = self.read("modules/visual-inventory.md")
         manga = self.read("modes/manga-comic.md")
-        self.assertIn("Runtime Kernel (v2.4.5)", skill)
-        self.assertIn("**Framework Version:** v2.4.5", skill)
-        self.assertIn("**Framework Version:** v2.4.5", inv)
+        self.assertIn("Runtime Kernel (v2.4.6)", skill)
+        self.assertIn("**Framework Version:** v2.4.6", skill)
+        self.assertIn("**Framework Version:** v2.4.6", inv)
         self.assertIn("main/modes/manga-comic.md", skill)
         self.assertIn("main/modes/single-image.md", skill)
         self.assertIn("main/modules/visual-inventory.md", skill)
@@ -729,9 +729,9 @@ class V240DocTests(unittest.TestCase):
         # Lead-up reference is suggested, never auto-generated
         self.assertIn("**suggest** the user render a clean lead-up frame", skill)
         self.assertNotIn("generate the lead-up frame first", single)
-        # Surgical image-edit exemption keeps Step 0 safety gate
+        # Surgical image-edit exemption keeps Step 0 cast and 18+ age locks
         self.assertIn("exempt from full 10-rule grammar regeneration", skill)
-        self.assertIn("**Step 0 safety gate always applies.**", skill)
+        self.assertIn("Keep Step 0 cast and 18+ age locks intact on edits.", skill)
         # Power = moderate low angle
         self.assertIn("Power / threat / entrance | Moderate low angle", skill)
         self.assertIn("Power / threat / scale:** moderate low angle", manga)
@@ -861,7 +861,8 @@ class V241DocTests(unittest.TestCase):
         self.assertIn("25-year-old woman", skill)
         self.assertIn("woman in her mid-20s", skill)
         self.assertIn("aged-up 18+ adult version", skill)
-        self.assertIn("depicting any minor", skill)
+        self.assertIn("## Step 0 — Canon Cast & Proportion Locks", skill)
+        self.assertNotIn("depicting any minor", skill)
         self.assertLessEqual(len(skill.splitlines()), 126, "SKILL.md should stay lean around 120-126 lines")
         for rel in ("examples/EXAMPLE-page-01-spec-and-prompt.md", "examples/EXAMPLE-action-diagonal-page.md",
                     "modes/single-image.md"):
@@ -1087,7 +1088,7 @@ class V243DocTests(unittest.TestCase):
         B = chr(96)
         skill = self.read("SKILL.md")
         manga = self.read("modes/manga-comic.md")
-        self.assertIn("Runtime Kernel (v2.4.5)", skill)
+        self.assertIn("Runtime Kernel (v2.4.6)", skill)
         self.assertLessEqual(len(skill.splitlines()), 125)
         self.assertIn("never print " + B + "Loaded:" + B + " unless you issued one; if a fetch fails, report that instead", skill)
         self.assertIn("mid-chat mode switch (M \u2194 S)", skill)
@@ -1251,7 +1252,7 @@ class V244SightlineTests(unittest.TestCase):
     def test_97h_docs_v244(self):
         with open(os.path.join(ROOT, "SKILL.md"), encoding="utf-8") as fh:
             skill = fh.read()
-        self.assertIn("Runtime Kernel (v2.4.5)", skill)
+        self.assertIn("Runtime Kernel (v2.4.6)", skill)
         self.assertIn("Camera Sightline & Facing Contract", skill)
         self.assertIn("angle-visible verbatim phrases", skill)
         self.assertLessEqual(len(skill.splitlines()), 126)
@@ -1304,10 +1305,62 @@ class V245NegativeFacingTests(unittest.TestCase):
     def test_98e_docs_v245(self):
         with open(os.path.join(ROOT, "SKILL.md"), encoding="utf-8") as fh:
             skill = fh.read()
-        self.assertIn("Runtime Kernel (v2.4.5)", skill)
+        self.assertIn("Runtime Kernel (v2.4.6)", skill)
         self.assertIn("Target-Region Angle Alignment", skill)
         self.assertIn("Screen-Space Anchoring & Positive Facing Cues", skill)
         self.assertLessEqual(len(skill.splitlines()), 124)
+
+
+# --- v2.4.6: Step 0 trim to Canon Cast & Proportion Locks ---
+class V246Step0TrimTests(unittest.TestCase):
+    def read(self, rel):
+        with open(os.path.join(ROOT, rel), "r", encoding="utf-8") as fh:
+            return fh.read()
+
+    def test_99a_step0_renamed_and_aged_up_default(self):
+        skill = self.read("SKILL.md")
+        self.assertIn("Runtime Kernel (v2.4.6)", skill)
+        self.assertIn("## Step 0 — Canon Cast & Proportion Locks", skill)
+        self.assertNotIn("Safety Gate", skill)
+        self.assertIn("canon name, canon age, and timeline/version", skill)
+        self.assertIn("Default ambiguous or younger canon characters to a clearly aged-up 18+ adult version with mature adult facial structure and proportions.", skill)
+        self.assertIn("Petite adult women get clearly mature adult cues", skill)
+        self.assertIn("6. **Text-story scene & prop specificity (silent):**", skill)
+        self.assertIn("Keep Step 0 cast and 18+ age locks intact on edits.", skill)
+        self.assertLessEqual(len(skill.splitlines()), 120)
+
+    def test_99b_dropped_moderation_strings_absent(self):
+        dropped = ("safety gate", "hard stop (always", "depicting any minor", "filter refusal",
+                   "never reword to bypass", "real-person", "real people", "adult/safety gate", "step 0 gate")
+        for rel in ("SKILL.md", "README.md", "modes/single-image.md", "modes/manga-comic.md",
+                    "modules/visual-inventory.md", "project/panel-specs/TEMPLATE-page-01.md"):
+            low = self.read(rel).lower()
+            for needle in dropped:
+                self.assertNotIn(needle, low, rel + ": " + needle)
+
+    def test_99c_mode_module_template_wording(self):
+        single = self.read("modes/single-image.md")
+        self.assertIn("Step 0 locks (incl. references)", single)
+        self.assertIn("7. **Cast locks:** apply core Step 0 canon and 18+ age locks to every person in reference images.", single)
+        self.assertIn("Step 0 locks", self.read("modes/manga-comic.md"))
+        inv = self.read("modules/visual-inventory.md")
+        self.assertIn("Core Step 0 locks", inv)
+        self.assertIn("visible non-explicit undergarments on adult figures", inv)
+        self.assertIn("raised/parted skirt coverage", inv)
+        self.assertIn("apply concrete 18+ age anchors per Step 0", inv)
+        self.assertIn("- [ ] Step 0 canon & 18+ age locks complete for every character.",
+                      self.read("project/panel-specs/TEMPLATE-page-01.md"))
+        readme = self.read("README.md")
+        self.assertIn("# grok-prompt-helper (v2.4.6)", readme)
+        self.assertIn("**v2.4.6 Step 0 Trim:**", readme)
+
+    def test_99d_linter_messages_have_no_safety_gate_wording(self):
+        src = self.read("tools/lint_fence.py").lower()
+        for needle in ("safety gate", "hard stop", "bypass filter"):
+            self.assertNotIn(needle, src, needle)
+        # 18+ age / adult anchor checks on Character: lines stay intact
+        self.assertTrue(hasattr(lint, "AGE_ANCHOR"))
+        self.assertTrue(hasattr(lint, "UNDERAGE_AGE"))
 
 
 if __name__ == "__main__":

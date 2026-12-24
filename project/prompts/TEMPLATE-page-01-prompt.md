@@ -1,8 +1,8 @@
 # Page 01 Copy-Ready Prompt — <Project Name>
 
-**Framework Version:** v2.4.5 · **Project Version:** v0.1
+**Framework Version:** v2.4.6 · **Project Version:** v0.1
 
-## Multi-Panel Assembly Order (v2.4.5)
+## Multi-Panel Assembly Order (v2.4.6)
 1. 4-line **Pre-Fence Evidence Header** outside the fence (no `✓` checkmarks).
 2. One copy-paste code fence:
    - Shared `Style:` → shared `Scene:` → shared `Atmosphere:` (optional `Cast:` header)

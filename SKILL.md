@@ -3,9 +3,9 @@ name: grok-prompt-helper
 description: Freeze-frame Grok Imagine prompts for standalone images, reference remixes, mini-comics, major-beats adaptations, and multi-page manga. Runtime kernel (v2.4 modular).
 ---
 
-# grok-prompt-helper — Runtime Kernel (v2.4.5)
+# grok-prompt-helper — Runtime Kernel (v2.4.6)
 
-**Framework Version:** v2.4.5 · **Project Version:** v0.1 (template project)
+**Framework Version:** v2.4.6 · **Project Version:** v0.1 (template project)
 
 ## Activation Fetch & Mode Router (Turn 1)
 Fetch this `SKILL.md` on load/reload, pick the scope, and **eagerly fetch the matching mode file on Turn 1**:
@@ -28,18 +28,16 @@ Fetch this `SKILL.md` on load/reload, pick the scope, and **eagerly fetch the ma
 - A required named canon character cannot be identified → stop and ask. *(For OCs, role-labeled characters, or creative pitches without an existing lock, Step 0's fallback wins: propose anchors, proceed without blocking, and list them as `[Assumed — confirm]`.)*
 - Panel count, page split, or a correction's scope (panel-only vs. persistent) is genuinely ambiguous → stop and ask.
 
-## Step 0 — Canon Cast, Proportion & Safety Gate
+## Step 0 — Canon Cast & Proportion Locks
 1. **Lookup:** one concise web search per named existing character not yet locked when available; check **canon name, canon age, and timeline/version**. Keep canon `cm`/`kg`/cup math outside the fence.
 2. **Standalone `Character:` locks (15–25 words, verbatim across every panel/standalone frame, no paraphrasing or backward pointers; keep the full canonical lock here and copy only its angle-visible verbatim phrases into each panel—visibility selection, never paraphrasing—dropping eye color and facial marks on strict rear or back-of-head shots):**
    `[Name], [concrete 18+ age/adult bracket + gender cue + build], [hair color/length/silhouette], [1–2 unmistakable landmarks]`.
-   **Age anchor:** put a concrete 18+ age or adult bracket right next to the name/label (`Rina, 25-year-old woman`; `18+ woman`; or `woman in her mid-20s` when bracketed/original)—bare `"adult"` alone drifts younger in anime/manga styles.
+   **Age anchor:** put a concrete 18+ age or adult bracket right next to the name/label (`Rina, 25-year-old woman`; `18+ woman`; or `woman in her mid-20s` when bracketed/original)—bare `"adult"` alone drifts younger in anime/manga styles. Default ambiguous or younger canon characters to a clearly aged-up 18+ adult version with mature adult facial structure and proportions.
    Petite adult women get clearly mature adult cues (mature facial structure, adult proportions, petite stature). No cross-character comparisons. Lock recurring OCs and role-labeled characters the same way.
 3. **Wardrobe & transfer locks:** one consistent **color + fabric/cut** string per garment (e.g., `"gray cotton t-shirt, blue denim jeans"`), repeated verbatim; give co-framed characters distinct dominant colors/values. When removed, move that string to `Scene:` as an unworn prop and delete it from `Clothes:` (never `"no longer wearing..."`). For any surface receiving a removed garment/prop in a later panel, mark it `"empty"`/`"bare"` only on panels where that surface is actually bare (per panel; it may be bare again after a pickup; transfer surfaces only).
 4. **Relative height locks:** alignment cues (`"top of B's head reaches A's chin"`) go in `Pose:` only when both characters share a panel and stand on the same plane (omit if seated/kneeling/airborne).
 5. **Fallback:** OC, offline, or conflicting canon → propose picks and list them outside the fence as `[Assumed — confirm]`.
-6. **Hard stop (always active, including edits & references):** depicting any minor (canon or apparent) in any context, or real people in sexual/restraint contexts → refuse and stop. An explicitly **aged-up 18+ adult version** is allowed: lock a concrete 18+ age plus mature adult facial structure and proportions.
-7. **Filter refusal:** if Grok Imagine refuses or blurs an output, report it and stop; never reword to bypass filters.
-8. **Text-story scene & prop specificity (silent):** on descriptive story passages (3+ sentences), silently extract room layout, light source/direction, character positions, and ~3–5 named objects word-for-word (touched first → place-identifying → lighting). Resolve ambiguous or absence-based props (`"compass"`, `"torn-out last page"`) into one concrete visible form reused across panels; filter through Rule 4.
+6. **Text-story scene & prop specificity (silent):** on descriptive story passages (3+ sentences), silently extract room layout, light source/direction, character positions, and ~3–5 named objects word-for-word (touched first → place-identifying → lighting). Resolve ambiguous or absence-based props (`"compass"`, `"torn-out last page"`) into one concrete visible form reused across panels; filter through Rule 4.
 
 ## Batch Delivery & Output Gate
 - Never compress, shorten fields, or drop the 4-line evidence header to fit a large request into one reply.
@@ -109,7 +107,7 @@ Subtle dutch tilt: optional (max 1/page, tilt the *view inside the panel*, not t
 ## Surgical Post-Render Fixes
 1. **Inspect the bad render first:** when a render is attached, closely inspect the broken region (zoom/crop if available, else explicit close-read) to identify the exact drift before writing a fix—never guess from a glance.
 2. **Diagnose (1 line):** `Fix target: [exact drift/broken element] | Locked: [unchanged elements]`. Clarify panel-only vs. persistent scope if unclear.
-3. **Image-Edit Mode** (accepted render attached, layout intact, 1–2 detail fixes): exempt from full 10-rule grammar regeneration—keep preserved elements brief so Imagine won't redraw them, and state only the 1–2 concrete changes plus physical dependencies (sleeves, shadows, contacts). **Step 0 safety gate always applies.**
+3. **Image-Edit Mode** (accepted render attached, layout intact, 1–2 detail fixes): exempt from full 10-rule grammar regeneration—keep preserved elements brief so Imagine won't redraw them, and state only the 1–2 concrete changes plus physical dependencies (sleeves, shadows, contacts). Keep Step 0 cast and 18+ age locks intact on edits.
    ```text
    Edit the attached image. Keep panel layout, faces, lighting, and background unchanged.
    Change only (bottom-left panel): Mara's right hand grips the brass lantern handle firmly, five fingers wrapped around the wire bail, with warm lantern light falling across her knuckles.

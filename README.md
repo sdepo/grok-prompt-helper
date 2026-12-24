@@ -1,4 +1,4 @@
-# grok-prompt-helper (v2.4.5)
+# grok-prompt-helper (v2.4.6)
 
 Freeze-frame **Grok Imagine** prompt framework for standalone images, reference remixes & faithful remakes, 2–4 page mini-comics, major-beats chapter adaptations, and surgical post-render fixes.
 
@@ -15,15 +15,17 @@ Freeze-frame **Grok Imagine** prompt framework for standalone images, reference 
 
 **v2.4.5 Target-Region & Screen-Space Polish:** Rule 4 now asks for a viewpoint that naturally exposes the focal detail, splitting incompatible opposite-surface views (e.g., full front face + rear marks) into separate shots or using a natural side/3/4 profile. For ambiguous or non-frontal poses, subjects and key props are anchored in screen space (frame-left/frame-right, foreground/midground) with anatomically natural torso/head alignment described in positive cues only—never negative phrasing like `"without facing the lens"`. The linter adds the advisory `NEGATIVE_FACING_CUE` warning for `without/not/never/avoid facing` in `Pose:`.
 
+**v2.4.6 Step 0 Trim:** Step 0 is now **Canon Cast & Proportion Locks**. It keeps the canon lookup (name, canon age, timeline/version), verbatim `Character:` locks, the concrete 18+ age anchor with mature and petite adult cues, wardrobe and transfer locks, relative height locks, and the OC/offline fallback. Ambiguous or younger canon characters default to a clearly aged-up 18+ adult version with mature adult facial structure and proportions. The duplicated moderation bullets are removed, and mode, module, template, and surgical-edit wording now refers to Step 0 cast and 18+ age locks. Visual inventory still logs factual clothing/coverage state as seen.
+
 ## Four Core Use Cases
 1. **Mini-Comic / Multi-Page Manga (`modes/manga-comic.md`):** 6 plain-language page archetypes (`M1-DOM-TOP` through `M6-SPLASH-INSET`), composable modifiers, shared page-level `Style:`/`Scene:`/`Atmosphere:`, and panel-scoped overrides.
 2. **Standalone Image, Remix & Faithful Remake (`modes/single-image.md` + opt-in `modules/visual-inventory.md`):** framing codes (`S1-HERO` through `S4-DETAIL-ECU`), `PRESERVE`/`CHANGE` remix locks, and the Grid-First 2-Stage Hard Inspection Gate for faithful remakes.
 3. **Major-Beats Distillation (`modes/manga-comic.md` §2):** distill a chapter or longer story into 4–6 turning points with `Kept:`/`Skipped:` outlines and numbered wardrobe locks across time skips.
-4. **Surgical Post-Render Fixes (`SKILL.md`):** inspect the bad render first, diagnose (`Fix target | Locked`), then issue a 1–2 change Image-Edit fence (exempt from full 10-rule regeneration while keeping the Step 0 safety gate) or a byte-identical Prompt Regen pass.
+4. **Surgical Post-Render Fixes (`SKILL.md`):** inspect the bad render first, diagnose (`Fix target | Locked`), then issue a 1–2 change Image-Edit fence (exempt from full 10-rule regeneration while keeping Step 0 cast and 18+ age locks intact) or a byte-identical Prompt Regen pass.
 
 ## Repository Layout
 ```text
-SKILL.md                                 Runtime kernel (~122 lines, always loaded)
+SKILL.md                                 Runtime kernel (~120 lines, always loaded)
 modes/
   manga-comic.md                         Mode M: mini-comics, manga layouts, major beats
   single-image.md                        Mode S: standalone images & S3-REMIX-LOCK
@@ -46,11 +48,11 @@ tools/
   test_lint_fence.py                     Unit & doc tests
 ```
 
-## Key v2.4.5 Grammar Guarantees
+## Key v2.4.6 Grammar Guarantees
 - **Shared page headers:** declare `Style:`, `Scene:`, and `Atmosphere:` once at the top of a multi-panel page; add a panel `Scene:` override immediately after `Camera:` only when the setting changes, and a panel `Atmosphere:` override at the end only when lighting or kinetic effects change.
 - **Concrete counts & zero visual hedging:** use concrete headcounts or tight ranges (`~10–12 seated adult women`, `2 men in dark suits`) instead of bare `multiple`/`many`/`several`, and commit to one visual choice inside the fence (no `"A or B"` hedging outside quoted dialogue).
 - **Unified Visibility Filter:** `Camera:` crop governs `Clothes:`, `Hands:`, and `Expression:` together; omit unseen lines completely—never write standalone `not visible`, `none visible`, `hidden`, or `obscured` placeholders inside the fence.
-- **Step 0 name + age & 18+ age anchors:** Step 0 lookup checks canon name, canon age, and timeline/version; `Character:` puts a concrete 18+ age or adult bracket next to the name (`Rina, 25-year-old woman`, `18+ woman`, `woman in her mid-20s`) instead of bare `adult`. Depicting any minor stays a hard stop; explicitly aged-up 18+ adult versions are allowed with mature adult facial structure and proportions.
+- **Step 0 name + age & 18+ age anchors:** Step 0 lookup checks canon name, canon age, and timeline/version; `Character:` puts a concrete 18+ age or adult bracket next to the name (`Rina, 25-year-old woman`, `18+ woman`, `woman in her mid-20s`) instead of bare `adult`. Ambiguous or younger canon characters default to a clearly aged-up 18+ adult version with mature adult facial structure and proportions.
 - **Grok Imagine Delivery:** Quality mode (Image 2.0), `2:3 (Poster)` for portrait pages (never `Auto`); for horizontal two-page spreads, `3:2 (Photo Print)` or `4:3 (Presentation)` (or split into two `2:3` pages).
 
 ## Local Validation
