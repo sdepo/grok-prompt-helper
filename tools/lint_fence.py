@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""lint_fence.py - mechanical validator for grok-prompt-helper prompt fences (v2.3.1).
+"""lint_fence.py - mechanical validator for grok-prompt-helper prompt fences (v2.3.2).
 
 Pure Python 3 standard library. Usage:
     python3 tools/lint_fence.py FILE [FILE ...]
@@ -27,6 +27,10 @@ RULES = [
     "NO_META_INSTRUCTIONS",
     "NO_SPATIAL_LOCK_LABEL",
     "NO_VAGUE_SHORTHAND",
+    "CLOTHES_PRESENT_STATE (advisory warning)",
+    "CHARACTER_GENDER_CUE (advisory warning)",
+    "CHARACTER_DRIFT_MUTATION (advisory warning)",
+    "CROP_VISIBILITY_MISMATCH (advisory warning)",
 ]
 
 FENCE_RE = re.compile(r"^\s*(```|~~~)")
@@ -55,6 +59,16 @@ UPPER_CROP = re.compile(
     r"((?:head|heads)\s+to\s+(?:the\s+)?(?:waist|waists|chest|chests)|waist[- ]up|chest[- ]up|bust[- ]up|"
     r"tight crop on (?:the )?(?:collar|hands|wrists|shoulder|throat|face))", re.I)
 FOOTWEAR = re.compile(r"\b(boots|ankle boots|shoes|heels|sandals|sneakers)\b", re.I)
+# CROP_VISIBILITY_MISMATCH (advisory WARNING only): lower-body footwear/garments in Clothes: when the same
+# panel's Camera: frames above them. Full-body / heads-to-boots / feet crops never trigger it.
+CROP_ABOVE_LOWER = re.compile(
+    r"(\b(?:close[- ]up\s+)?headshots?\b|\bneck\s+(?:and|&)\s+shoulders\b|\bshoulders[- ]up\b|"
+    r"\b(?:chest|waist|bust)[- ]up\b|"
+    r"\b(?:head|heads)\s+to\s+(?:the\s+)?(?:shoulders?|chest|chests|waist|waists|hips?|mid[- ]thighs?|thighs?|knees?)\b)",
+    re.I)
+LOWER_BODY_ITEM = re.compile(
+    r"\b(boots?|shoes?|heels|socks?|ankles?|calf|calves|cuffed hem|cuffed hems|cuffs? bunched|bunched cuffs?)\b", re.I)
+
 FRONT_CUE = re.compile(r"(straight[- ]on|front[- ]facing|front view|frontal|facing the (camera|viewer)|face[- ]on|head[- ]on)", re.I)
 NOT_FRONT = re.compile(r"(rear|from behind|back view|\bback\b|over[- ]the[- ]shoulder|over[- ]shoulder|three[- ]quarter|3/4|profile|side view|from the side)", re.I)
 MEDIUM_SHOT = re.compile(r"\bmedium\b(?![- ](wide|long|close))", re.I)
@@ -142,7 +156,7 @@ def check_header(lines, open_idx, out):
 
 FIELD_LABELS = (
     "Style:", "Camera:", "Scene:", "Character:", "Clothes:", "Hands:", "Expression:", "Dialogue:", "Pose:",
-    "Location:", "Atmosphere:", "Bottom caption:", "Spatial lock:",
+    "Location:", "Atmosphere:", "Bottom caption:", "Spatial lock:", "Cast:",
 )
 TIER_CUE = re.compile(
     r"^(?:(?:top|middle|mid|bottom|lower|upper|left|right|center|centre|tall|narrow|wide|tiny|small|"
@@ -154,6 +168,21 @@ META = re.compile(
     r"please (?:draw|render|generate|make)|note to (?:the )?(?:model|ai|generator)|as an ai|keep in mind|remember to|"
     r"regenerate|the model should|image generator should)\b", re.I)
 SPATIAL_LOCK = re.compile(r"^Spatial lock:", re.I)
+# CLOTHES_PRESENT_STATE (advisory WARNING only, scoped to Clothes: lines): transition/process wording
+# gives Imagine conflicting state priors and can duplicate garments. Static geometry participles
+# ("cuffed", "tucked", "folded", "fastened", "bunched", "gathered", "resting", "hanging") are fine.
+CLOTHES_PROCESS = re.compile(
+    r"\b(?:pulled\s+down|being\s+pulled|yanked|sliding\s+down|sliding\s+off|slipped\s+off|pushed\s+aside|"
+    r"being\s+unzipped|removing|lowering)\b", re.I)
+# CHARACTER_GENDER_CUE (advisory WARNING only, scoped to Character: lines): a Character: line needs an
+# explicit adult/age marker AND a gender cue, or a combined phrase such as "adult woman" / "young man".
+ADULT_CUE = re.compile(
+    r"(\badults?\b|\b(?:late|mid|early)[- ](?:twenties|thirties|forties|fifties|sixties)\b|"
+    r"\b(?:1[89]|[2-9]\d)s\b|\b18\s*\+|\b(?:1[89]|[2-9]\d)\s*(?:years?[- ]old|yo|y/o)\b|\bmature\b|"
+    r"\b(?:young|middle[- ]aged|older|elderly)\s+(?:adult|woman|man)\b)", re.I)
+GENDER_CUE = re.compile(
+    r"\b(?:woman|women|man|men|female|male|girl|boy|lady|gentleman|feminine|masculine)\b", re.I)
+ADULT_GENDER_PHRASE = re.compile(r"\b(?:adult|young|middle[- ]aged|older|elderly)\s+(?:woman|man|female|male)\b", re.I)
 VAGUE = re.compile(
     r"\b(?:ready|upset|standing normally|final display pose|normal pose|normal expression|neutral pose|"
     r"looking (?:upset|happy|angry|sad)|appropriate(?:ly)? expression)\b", re.I)
@@ -324,6 +353,33 @@ def lint_text(text, name="<stdin>"):
                 if mv:
                     out.append(Finding("ERROR", "NO_VAGUE_SHORTHAND", k + 1,
                                        f"vague shorthand '{mv.group(0)}'; describe visible facial or body geometry"))
+            if s.startswith("Clothes:"):
+                for mc in CLOTHES_PROCESS.finditer(s):
+                    out.append(Finding("WARNING", "CLOTHES_PRESENT_STATE", k + 1,
+                                       f"Clothes: contains transition/process wording '{mc.group(0)}'; describe the static visible geometry "
+                                       f"(where the fabric sits, bunches, or hangs in the frozen instant)"))
+
+        # CHARACTER_GENDER_CUE / CHARACTER_DRIFT_MUTATION (advisory warnings)
+        seen_chars = {}  # normalized name -> (first Character: text, first line idx)
+        char_lines = [(k, lines[k].strip()) for k in body if lines[k].strip().startswith("Character:")]
+        for k, s in char_lines:
+            text_c = s[len("Character:"):].strip()
+            if not (ADULT_GENDER_PHRASE.search(text_c) or (ADULT_CUE.search(text_c) and GENDER_CUE.search(text_c))):
+                out.append(Finding("WARNING", "CHARACTER_GENDER_CUE", k + 1,
+                                   "Character: lacks an explicit adult + gender cue (e.g., 'adult woman', 'adult man'); "
+                                   "restate it so gender/age never drifts, and never use a bare role label"))
+        if multi:
+            for k, s in char_lines:
+                text_c = re.sub(r"\s+", " ", s[len("Character:"):].strip())
+                name = re.split(r"[,:]", text_c, maxsplit=1)[0].strip().lower()
+                if not name:
+                    continue
+                if name not in seen_chars:
+                    seen_chars[name] = (text_c, k)
+                elif seen_chars[name][0] != text_c:
+                    out.append(Finding("WARNING", "CHARACTER_DRIFT_MUTATION", k + 1,
+                                       f"Character: for '{name}' differs from its first appearance on line {seen_chars[name][1] + 1}; "
+                                       f"copy the Step 0 anchor verbatim into every panel"))
 
         # SHOT_VARIETY (4-panel pages)
         n_panels = declared if declared is not None else actual
@@ -381,6 +437,19 @@ def lint_text(text, name="<stdin>"):
                     if mf:
                         out.append(Finding("ERROR", "CROP_VISIBILITY", j + 1,
                                            f"panel {pno} Camera: crops at '{mc.group(0)}' but Clothes: mentions cropped-out footwear '{mf.group(0)}'"))
+
+        # CROP_VISIBILITY_MISMATCH (advisory warning)
+        for pno, k, cue, b in cams:
+            mc = CROP_ABOVE_LOWER.search(cue)
+            if not mc:
+                continue
+            for j in b:
+                sj = lines[j].strip()
+                if sj.startswith("Clothes:"):
+                    for mf in LOWER_BODY_ITEM.finditer(sj):
+                        out.append(Finding("WARNING", "CROP_VISIBILITY_MISMATCH", j + 1,
+                                           f"panel {pno} Camera: frames '{mc.group(0)}' but Clothes: mentions lower-body item '{mf.group(0)}' "
+                                           f"below that crop; drop it from Clothes: or widen the crop if the beat needs it"))
     return out, len(fences)
 
 

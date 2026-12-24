@@ -272,5 +272,192 @@ class MangaFlowLintTests(unittest.TestCase):
         self.assert_passes_clean(doc(HEADER, GOOD_FENCE))
 
 
+# --- v2.3.2: advisory Clothes: present-state geometry warning ---
+class PresentStateLintTests(unittest.TestCase):
+    BASE = "Clothes: mustard-yellow rain jacket zipped to the chin, black cargo pants, brown lace-up boots"
+
+    def lint(self, fence):
+        code, out = run(doc(H2, fence))
+        return code, out
+
+    def test_23_process_wording_in_clothes_warns_without_error(self):
+        for phrase in ("pulled down", "being pulled", "yanked", "sliding down", "sliding off",
+                       "slipped off", "pushed aside", "being unzipped", "removing", "lowering"):
+            fence = PAGE_LEVEL_FENCE.replace(self.BASE, self.BASE + ", jacket " + phrase)
+            code, out = self.lint(fence)
+            self.assertEqual(code, 0, phrase + "\n" + out)
+            self.assertIn("0 error(s)", out, phrase)
+            self.assertIn("WARNING", out, phrase)
+            self.assertIn("[CLOTHES_PRESENT_STATE]", out, phrase)
+            self.assertNotIn("0 warning(s)", out, phrase)
+
+    def test_24_static_geometry_wording_in_clothes_clean(self):
+        for phrase in ("sleeves cuffed above the elbows", "shirt tucked into the waistband", "collar folded flat",
+                       "coat fastened with two buttons", "fabric bunched around the mid-thighs",
+                       "sleeves gathered at the wrists", "hood resting flat on the shoulders",
+                       "scarf hanging loosely from the neck", "jacket open down the front"):
+            fence = PAGE_LEVEL_FENCE.replace(self.BASE, self.BASE + ", " + phrase)
+            code, out = self.lint(fence)
+            self.assertEqual(code, 0, phrase + "\n" + out)
+            self.assertIn("0 error(s), 0 warning(s)", out, phrase)
+
+    def test_25_process_words_outside_clothes_do_not_warn(self):
+        fence = PAGE_LEVEL_FENCE.replace(
+            "Clothes: navy mechanic coveralls, gray t-shirt",
+            "Clothes: navy mechanic coveralls, gray t-shirt\n"
+            "Hands: right hand pulling a sleeve down, left hand removing a glove\n"
+            "Pose: standing at the bench, torso leaning forward, lowering the case lid")
+        fence = fence.replace("Scene: open garage doorway, rain streaks falling outside",
+                              "Scene: open garage doorway, a lowered shutter, a crate pushed aside, rain streaks falling outside")
+        code, out = self.lint(fence)
+        self.assertEqual(code, 0, out)
+        self.assertNotIn("[CLOTHES_PRESENT_STATE]", out)
+        self.assertIn("0 error(s), 0 warning(s)", out)
+
+    def test_26_shipped_files_have_no_present_state_warning(self):
+        for path in (EXAMPLE, ACTION_EXAMPLE, SINGLE):
+            code, out = run_file(path)
+            self.assertEqual(code, 0, out)
+            self.assertNotIn("[CLOTHES_PRESENT_STATE]", out)
+
+
+
+# --- v2.3.2 pass 2: advisory character gender-cue + drift-mutation warnings, optional Cast: header ---
+class CharacterDriftLintTests(unittest.TestCase):
+    MARA = "Character: Mara, adult woman, late 20s, short black hair, gray eyes, petite adult build"
+    MARA_CLOTHES = "Clothes: mustard-yellow rain jacket zipped to the chin, black cargo pants, brown lace-up boots"
+
+    def with_mara_twice(self, second_char, second_clothes=None):
+        fence = PAGE_LEVEL_FENCE.replace(
+            "Clothes: navy mechanic coveralls, gray t-shirt\n",
+            "Clothes: navy mechanic coveralls, gray t-shirt\n" + second_char + "\n"
+            + (second_clothes or "Clothes: mustard-yellow rain jacket zipped to the chin") + "\n", 1)
+        self.assertEqual(fence.count("Character: Mara"), 2)
+        return doc(H2, fence)
+
+    def test_27_character_missing_adult_gender_cue_warns(self):
+        for bad in ("Character: The player, short dark hair", "Character: Mara, short black hair, gray eyes",
+                    "Character: The guard, tall broad build"):
+            fence = PAGE_LEVEL_FENCE.replace(self.MARA, bad)
+            code, out = run(doc(H2, fence))
+            self.assertEqual(code, 0, bad + "\n" + out)
+            self.assertIn("0 error(s)", out, bad)
+            self.assertIn("[CHARACTER_GENDER_CUE]", out, bad)
+
+    def test_27b_explicit_adult_gender_cues_clean(self):
+        for good in (self.MARA, "Character: Ren, young woman, short auburn hair, amber eyes",
+                     "Character: Mara, female, late 20s, short black hair", "Character: Mara, adult woman, shaved-side black hair"):
+            fence = PAGE_LEVEL_FENCE.replace(self.MARA, good)
+            code, out = run(doc(H2, fence))
+            self.assertEqual(code, 0, good + "\n" + out)
+            self.assertIn("0 error(s), 0 warning(s)", out, good)
+
+    def test_28_character_string_mutation_between_panels_warns(self):
+        text = self.with_mara_twice("Character: Mara, adult woman, late 20s, short black hair, gray eyes")
+        code, out = run(text)
+        self.assertEqual(code, 0, out)
+        self.assertIn("0 error(s)", out)
+        self.assertIn("[CHARACTER_DRIFT_MUTATION]", out)
+
+    def test_29_identical_character_across_panels_clean_even_if_clothes_change(self):
+        text = self.with_mara_twice(self.MARA, "Clothes: mustard-yellow rain jacket zipped to the chin")
+        code, out = run(text)
+        self.assertEqual(code, 0, out)
+        self.assertIn("0 error(s), 0 warning(s)", out)
+
+    def test_30_optional_cast_header_passes_clean(self):
+        fence = PAGE_LEVEL_FENCE.replace(
+            "Atmosphere: cold blue night light outside, warm amber light inside\n",
+            "Atmosphere: cold blue night light outside, warm amber light inside\n"
+            "Cast: Mara, adult woman, late 20s, short black hair, gray eyes, petite adult build; "
+            "Juno, adult man, early 30s, shaved head, short dark beard, tall broad-shouldered adult build\n", 1)
+        self.assertIn("\nCast: Mara", fence)
+        code, out = run(doc(H2, fence))
+        self.assertEqual(code, 0, out)
+        self.assertIn("0 error(s), 0 warning(s)", out)
+
+    def test_31_standalone_frame_not_compared_for_drift(self):
+        h = "Mode: Single-Panel | Panels: 1/1 (1 distinct Camera: block)\nBeats: P1 \"a\" -> a\nShots: P1 low-angle wide shot\nOmitted (crop/angle/occlusion): none | Scales: none"
+        fence = ("Style: clean manga linework\nCamera: low-angle wide shot, 24mm\nScene: open garage doorway\n"
+                 + self.MARA + "\n" + self.MARA_CLOTHES + "\n")
+        code, out = run(doc(h, fence))
+        self.assertEqual(code, 0, out)
+        self.assertIn("0 error(s), 0 warning(s)", out)
+
+
+# --- v2.3.2: advisory CROP_VISIBILITY_MISMATCH warning (crop governs Clothes:) ---
+class CropVisibilityMismatchTests(unittest.TestCase):
+    TOP_CAM = "Camera: low-angle three-quarter wide shot, 24mm, framed from head to boots"
+    BASE = "Clothes: mustard-yellow rain jacket zipped to the chin, black cargo pants, brown lace-up boots"
+
+    def lint(self, cam=None, clothes=None):
+        fence = PAGE_LEVEL_FENCE
+        if cam:
+            fence = fence.replace(self.TOP_CAM, cam)
+            assert cam in fence
+        if clothes:
+            fence = fence.replace(self.BASE, clothes)
+            assert clothes in fence
+        return run(doc(H2, fence))
+
+    def assert_warns(self, cam, clothes):
+        code, out = self.lint(cam, clothes)
+        self.assertEqual(code, 0, cam + " | " + clothes + "\n" + out)
+        self.assertIn("0 error(s)", out, out)
+        self.assertIn("[CROP_VISIBILITY_MISMATCH]", out, cam + " | " + clothes + "\n" + out)
+
+    def assert_clean(self, cam=None, clothes=None):
+        code, out = self.lint(cam, clothes)
+        self.assertEqual(code, 0, out)
+        self.assertNotIn("[CROP_VISIBILITY_MISMATCH]", out, out)
+        self.assertIn("0 error(s), 0 warning(s)", out, out)
+
+    def test_32_stress_test_mid_thigh_crop_with_boots_and_calf_cuff_warns(self):
+        self.assert_warns("Camera: tight over-the-shoulder three-quarter back view, 50mm, framed from heads to mid-thigh",
+                          "Clothes: white cotton tank top, blue denim jeans with the right cuff bunched up around her calf, scuffed black leather boots")
+
+    def test_33_listed_upper_crops_with_lower_body_items_warn(self):
+        for cam in ("Camera: close-up headshot, 85mm, framed neck and shoulders",
+                    "Camera: eye-level headshot, 85mm",
+                    "Camera: eye-level medium close-up, chest-up",
+                    "Camera: eye-level medium shot, waist-up",
+                    "Camera: eye-level medium shot, framed from head to waist",
+                    "Camera: medium diagonal side-tracking action shot, 28mm, framed from head to knees"):
+            for item in ("brown lace-up boots", "black loafers shoes", "red heels", "white socks", "bare ankles", "cuffed hem"):
+                clothes = "Clothes: mustard-yellow rain jacket zipped to the chin, " + item
+                code, out = self.lint(cam, clothes)
+                # the older hard CROP_VISIBILITY error may also fire for waist/chest crops; the advisory warning must appear regardless
+                self.assertIn("[CROP_VISIBILITY_MISMATCH]", out, cam + " | " + item + "\n" + out)
+
+    def test_34_full_body_and_boots_crops_do_not_warn(self):
+        for cam in (self.TOP_CAM,
+                    "Camera: eye-level wide shot, 24mm, framed from heads to boots",
+                    "Camera: worm's-eye medium shot, 24mm, framed full body against the sky",
+                    "Camera: low-angle wide shot, 24mm, framed head to toe",
+                    "Camera: dynamic low-angle close shot from the side, 35mm, framed from shoulders to knees"):
+            self.assert_clean(cam, self.BASE)
+
+    def test_35_upper_crop_without_lower_body_items_clean(self):
+        self.assert_clean("Camera: close-up headshot, 85mm, framed neck and shoulders",
+                          "Clothes: bare neck and shoulders with white cotton tank top straps visible, left strap slipped down onto the upper arm")
+        self.assert_clean("Camera: medium diagonal side-tracking action shot, 28mm, framed from head to knees",
+                          "Clothes: white cotton tank top, blue denim jeans, sleeves cuffed above the elbows")
+
+    def test_36_lower_body_item_in_scene_not_clothes_does_not_warn(self):
+        fence = PAGE_LEVEL_FENCE.replace(self.TOP_CAM, "Camera: eye-level medium shot, waist-up").replace(
+            self.BASE, "Clothes: mustard-yellow rain jacket zipped to the chin")
+        fence = fence.replace("Scene: open garage doorway, rain streaks falling outside",
+                              "Scene: open garage doorway, rain streaks falling outside, brown lace-up boots on the floor", 1)
+        code, out = run(doc(H2, fence))
+        self.assertEqual(code, 0, out)
+        self.assertNotIn("[CROP_VISIBILITY_MISMATCH]", out, out)
+
+    def test_37_shipped_files_have_no_crop_mismatch_warning(self):
+        for path in (EXAMPLE, ACTION_EXAMPLE, SINGLE):
+            code, out = run_file(path)
+            self.assertEqual(code, 0, out)
+            self.assertNotIn("[CROP_VISIBILITY_MISMATCH]", out, out)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
