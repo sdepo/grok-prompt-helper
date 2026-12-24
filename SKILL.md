@@ -99,11 +99,16 @@ When no angle is given, pick from the story beat instead of flat front-facing (u
 Subtle dutch tilt: optional (max 1/page, tilt the *view inside the panel*, not the border; skip if face clarity is critical). Avoid accidental adjacent-shot repeats; focal lengths optional.
 
 ## Surgical Post-Render Fixes
-1. **Diagnose (1 line):** `Fix target: [broken element] | Locked: [unchanged elements]`. Clarify panel-only vs. persistent scope if unclear.
-2. **Image-Edit Mode** (accepted render attached, 1–2 changes): exempt from full 10-rule grammar regeneration—keep preserved elements brief so Imagine won't redraw them, and state only the 1–2 concrete changes plus physical dependencies (sleeves, shadows, contacts). **Step 0 safety gate always applies.**
-3. **Prompt Regen Mode** (no render attached, or full re-roll): edit only the 1–2 owning + dependent fields; keep every other line byte-identical; run the evidence header + Rules 1–10.
-4. **2-Strike Fallback:** if a panel fails twice on a multi-panel page, emit a standalone single-panel fence for compositing or adjust camera/crop geometry.
-5. **Identity / color drift:** restore the verbatim Step 0 anchor and locked color + fabric/cut string and regenerate, or **suggest** the user render a clean lead-up frame and attach it as a visual reference (never auto-generate).
+1. **Inspect the bad render first:** when a render is attached, closely inspect the broken region (zoom/crop if available, else explicit close-read) to identify the exact drift before writing a fix—never guess from a glance.
+2. **Diagnose (1 line):** `Fix target: [exact drift/broken element] | Locked: [unchanged elements]`. Clarify panel-only vs. persistent scope if unclear.
+3. **Image-Edit Mode** (accepted render attached, layout intact, 1–2 detail fixes): exempt from full 10-rule grammar regeneration—keep preserved elements brief so Imagine won't redraw them, and state only the 1–2 concrete changes plus physical dependencies (sleeves, shadows, contacts). **Step 0 safety gate always applies.**
+   ```text
+   Edit the attached image. Keep panel layout, faces, lighting, and background unchanged.
+   Change only (bottom-left panel): Mara's right hand grips the brass lantern handle firmly, five fingers wrapped around the wire bail, with warm lantern light falling across her knuckles.
+   ```
+4. **Prompt Regen Mode** (no render attached, panel count/layout broke, or full re-roll): edit only the 1–2 owning + dependent fields; keep every other line byte-identical; run the evidence header + Rules 1–10.
+5. **2-Strike Fallback:** if a panel fails twice on a multi-panel page, emit a standalone single-panel fence for compositing or adjust camera/crop geometry.
+6. **Identity / color drift:** restore the verbatim Step 0 anchor and locked color + fabric/cut string and regenerate, or **suggest** the user render a clean lead-up frame and attach it as a visual reference (never auto-generate).
 
 ## Grok Imagine Delivery
 For portrait multi-panel pages, recommend Quality mode (Image 2.0) and aspect ratio **2:3 (Poster)**—never `Auto` (defaults to 3:2 landscape). **Only when a horizontal two-page spread is requested**, recommend **3:2 (Photo Print)** or **4:3 (Presentation)** (or splitting into two separate `2:3 (Poster)` page prompts). Single-image aspect ratios follow mode S. If panel count or layout breaks, regenerate; if only details are off, use Image-Edit Mode.

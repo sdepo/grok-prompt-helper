@@ -17,9 +17,16 @@ Pages: <N> pages, <panels per page> | Layouts: P1 <code> → P2 <code> → ...
 ```
 List filled-in details as `[Assumed — confirm]` below the fences. Do not block for approval unless a Stop-and-Ask trigger fires.
 
-**Major beats (longer story/chapter):** deliberately keep only key visual turning points (setup, escalation, turn, climax, aftermath).
-In the outline, list `Kept: <beats>` and `Skipped: <beats>`, then route to **tight comic pages** (sequence matters) or
-**standalone highlight frames** (each beat works alone; use mode S grammar per frame).
+**Major beats (longer story / chapter distillation):**
+- **Beat budget:** distill a chapter or multi-scene story to **4–6 visual turning points** (setup, escalation, turn, climax, aftermath). Route to **2–3 tight comic pages** when beat-to-beat sequence matters, or **4–6 standalone highlight frames** (mode S grammar per frame) when each beat stands alone.
+- **Continuity across time skips & outfit changes:** lock each recurring character's verbatim Step 0 `Character:` anchor once outside the fence, and tag wardrobe states (`Outfit A`, `Outfit B`). Repeat the full verbatim `Character:` + active `Clothes:` string in every page or highlight frame (never `"same outfit as Beat 1"`). Show time skips through visible static cues (lighting, setting, clothing, prop state), never prose like `"later that night"` in `Scene:`.
+- **Outline above the first fence:**
+```text
+Kept: 1 <setup> · 2 <escalation> · 3 <turn> · 4 <climax> · 5 <aftermath>
+Skipped: <travel / exposition / minor dialogue cut>
+Locks: Mara [Outfit A: yellow rain jacket, black cargo pants (B1–B2) | Outfit B: gray wool sweater, black cargo pants (B3–B5)]
+Format: 2 tight pages (P1 M1-DOM-TOP, P2 M2-DOM-BOT)  # or: 5 standalone highlight frames (mode S)
+```
 
 ## 3. Manga Page Layouts: 6 Archetypes + Modifiers
 **Panel count (canonical):** 3–4 panels per page is only the default when no count is given. Always honor a requested count
