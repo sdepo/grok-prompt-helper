@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""lint_fence.py - mechanical validator for grok-prompt-helper prompt fences (v2.4.4).
+"""lint_fence.py - mechanical validator for grok-prompt-helper prompt fences (v2.4.5).
 
 Pure Python 3 standard library. Usage:
     python3 tools/lint_fence.py FILE [FILE ...]
@@ -41,6 +41,7 @@ RULES = [
     "SINGLE_LINE_COMPRESSED_FENCE",
     "CAMERA_SIGHTLINE_MISMATCH (advisory warning)",
     "NON_FRONTAL_MISSING_FACING_ANCHOR (advisory warning)",
+    "NEGATIVE_FACING_CUE (advisory warning)",
 ]
 
 FENCE_RE = re.compile(r"^\s*(```|~~~)")
@@ -338,6 +339,10 @@ HIDDEN_FACE_TRAIT = re.compile(
     r"\b(?:(?:small|thin|faint|pale|dark)\s+)?(?:scar|scars|mole|freckles|birthmark|beauty mark|face tattoo|facial mark)\b"
     r"(?:\s+(?:across|on|over|under|above|below|beside)\s+(?:the\s+|her\s+|his\s+|their\s+)?(?:left\s+|right\s+)?"
     r"(?:eyebrow|brow|cheek|nose|lip|lips|face|forehead|chin|jaw|eye))?", re.I)
+
+
+# v2.4.5 NEGATIVE_FACING_CUE (advisory WARNING): negative facing phrasing in Pose: pulls the head toward the lens.
+NEGATIVE_FACING_CUE = re.compile(r"\b(?:without|not|never|avoid)\s+facing\b", re.I)
 
 
 def panel_fields(lines, block):
@@ -654,6 +659,16 @@ def lint_text(text, name="<stdin>"):
                         out.append(Finding("WARNING", "NON_FRONTAL_MISSING_FACING_ANCHOR", pj + 1,
                                            f"panel {pno} Camera: is non-frontal ('{cue_eff}') but Pose: has no camera-relative facing/depth anchor; "
                                            f"state torso facing vs the lens and depth (e.g., 'back and hips angled toward the camera in the foreground')"))
+
+        # v2.4.5 NEGATIVE_FACING_CUE (advisory warning) on every Pose: field
+        for k in body:
+            for fj, lab, fv in panel_fields(lines, [k]):
+                if lab == "Pose:":
+                    m = NEGATIVE_FACING_CUE.search(QUOTED_TEXT.sub("", fv))
+                    if m:
+                        out.append(Finding("WARNING", "NEGATIVE_FACING_CUE", fj + 1,
+                                           f"negative facing phrasing '{m.group(0)}' in Pose:; describe the facing positively "
+                                           f"(e.g., 'head aligned naturally with spine in left-facing side profile')"))
 
         # CHARACTER_GENDER_CUE / CHARACTER_DRIFT_MUTATION (advisory warnings)
         seen_chars = {}  # normalized name -> (first Character: text, first line idx)

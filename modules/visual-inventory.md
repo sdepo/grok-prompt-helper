@@ -1,6 +1,6 @@
 # Opt-in Module — Reference Remake Visual Inventory
 
-**Framework Version:** v2.4.4
+**Framework Version:** v2.4.5
 **Status:** opt-in. Load only when the user attaches an existing page, spread, or image **and** asks for a faithful remake or close reproduction (normal character-reference attachments stay on mode S Section 4).
 Load with core `SKILL.md` + the active mode file. Core Step 0 gate, grammar, evidence header, Rules 1–10, prompt-only default, and Surgical Fixes always apply.
 

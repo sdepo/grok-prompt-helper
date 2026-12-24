@@ -706,9 +706,9 @@ class V240DocTests(unittest.TestCase):
         skill = self.read("SKILL.md")
         inv = self.read("modules/visual-inventory.md")
         manga = self.read("modes/manga-comic.md")
-        self.assertIn("Runtime Kernel (v2.4.4)", skill)
-        self.assertIn("**Framework Version:** v2.4.4", skill)
-        self.assertIn("**Framework Version:** v2.4.4", inv)
+        self.assertIn("Runtime Kernel (v2.4.5)", skill)
+        self.assertIn("**Framework Version:** v2.4.5", skill)
+        self.assertIn("**Framework Version:** v2.4.5", inv)
         self.assertIn("main/modes/manga-comic.md", skill)
         self.assertIn("main/modes/single-image.md", skill)
         self.assertIn("main/modules/visual-inventory.md", skill)
@@ -962,7 +962,7 @@ class V242DocTests(unittest.TestCase):
         manga = self.read("modes/manga-comic.md")
         self.assertIn("Batch Delivery & Output Gate", manga)
         self.assertIn("1 full manga page per turn", manga)
-        self.assertIn("v2.4.4", self.read("README.md"))
+        self.assertIn("v2.4.5", self.read("README.md"))
         self.assertNotIn("v2.4.1", self.read("README.md"))
 
 
@@ -1087,7 +1087,7 @@ class V243DocTests(unittest.TestCase):
         B = chr(96)
         skill = self.read("SKILL.md")
         manga = self.read("modes/manga-comic.md")
-        self.assertIn("Runtime Kernel (v2.4.4)", skill)
+        self.assertIn("Runtime Kernel (v2.4.5)", skill)
         self.assertLessEqual(len(skill.splitlines()), 125)
         self.assertIn("never print " + B + "Loaded:" + B + " unless you issued one; if a fetch fails, report that instead", skill)
         self.assertIn("mid-chat mode switch (M \u2194 S)", skill)
@@ -1251,10 +1251,63 @@ class V244SightlineTests(unittest.TestCase):
     def test_97h_docs_v244(self):
         with open(os.path.join(ROOT, "SKILL.md"), encoding="utf-8") as fh:
             skill = fh.read()
-        self.assertIn("Runtime Kernel (v2.4.4)", skill)
+        self.assertIn("Runtime Kernel (v2.4.5)", skill)
         self.assertIn("Camera Sightline & Facing Contract", skill)
         self.assertIn("angle-visible verbatim phrases", skill)
         self.assertLessEqual(len(skill.splitlines()), 126)
+
+
+# --- v2.4.5: NEGATIVE_FACING_CUE advisory warning ---
+class V245NegativeFacingTests(unittest.TestCase):
+    H1 = V244SightlineTests.H1
+
+    def rules(self, text):
+        findings, _ = lint.lint_text(text)
+        return [f.rule for f in findings]
+
+    def body(self, pose):
+        return ("Style: clean anime linework\n"
+                "Camera: slightly low three-quarter rear-side shot, 35mm, framed from head to mid-thigh\n"
+                "Scene: quiet kitchen, cleared table\n"
+                "Character: Hana, 25-year-old woman, shoulder-length brown hair, tall slender adult build\n"
+                "Clothes: white blouse, gray pleated skirt\n"
+                "Pose: " + pose + "\n")
+
+    def single(self, b):
+        return doc(self.H1, b)
+
+    # (a)
+    def test_98a_without_facing_lens_warns(self):
+        b = self.body("bent forward at the waist over the table on frame-left, back and hips angled toward the camera in the foreground, head turned over her near shoulder in side profile without facing the lens")
+        self.assertIn("NEGATIVE_FACING_CUE", self.rules(self.single(b)))
+
+    # (b)
+    def test_98b_not_facing_camera_warns(self):
+        b = self.body("standing at frame-right, torso angled toward the camera, head in left-facing side profile not facing the camera")
+        self.assertIn("NEGATIVE_FACING_CUE", self.rules(self.single(b)))
+
+    def test_98b2_never_and_avoid_facing_warn(self):
+        for phrase in ("never facing the viewer", "avoid facing the camera", "Without Facing the lens"):
+            b = self.body("standing at frame-right, torso angled toward the camera, head in left-facing side profile " + phrase)
+            self.assertIn("NEGATIVE_FACING_CUE", self.rules(self.single(b)), phrase)
+
+    # (c)
+    def test_98c_positive_facing_clean(self):
+        b = self.body("bent forward at the waist over the table on frame-left, hips on frame-right angled toward the camera in the foreground, head aligned naturally with spine in left-facing side profile")
+        self.assertNotIn("NEGATIVE_FACING_CUE", self.rules(self.single(b)))
+
+    def test_98d_negative_facing_outside_pose_ignored(self):
+        b = self.body("standing at frame-right, torso angled toward the camera, head in left-facing side profile").replace(
+            "Scene: quiet kitchen, cleared table", "Scene: quiet kitchen, cleared table, a chair turned not facing the window")
+        self.assertNotIn("NEGATIVE_FACING_CUE", self.rules(self.single(b)))
+
+    def test_98e_docs_v245(self):
+        with open(os.path.join(ROOT, "SKILL.md"), encoding="utf-8") as fh:
+            skill = fh.read()
+        self.assertIn("Runtime Kernel (v2.4.5)", skill)
+        self.assertIn("Target-Region Angle Alignment", skill)
+        self.assertIn("Screen-Space Anchoring & Positive Facing Cues", skill)
+        self.assertLessEqual(len(skill.splitlines()), 124)
 
 
 if __name__ == "__main__":

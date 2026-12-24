@@ -1,6 +1,6 @@
 # Visual Bible — <Project Name>
 
-**Framework Version:** v2.4.4 · **Project Version:** v0.1
+**Framework Version:** v2.4.5 · **Project Version:** v0.1
 
 > Blank starter template. Copy `project/` to `projects/<name>/` per story; never fill this blank starter in place.
 

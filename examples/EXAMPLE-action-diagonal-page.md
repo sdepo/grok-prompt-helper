@@ -1,6 +1,6 @@
-# Example — 6-Panel Diagonal + Inset Action Page (v2.4.4)
+# Example — 6-Panel Diagonal + Inset Action Page (v2.4.5)
 
-**Framework Version:** v2.4.4 · **Project Version:** v0.1 (example)
+**Framework Version:** v2.4.5 · **Project Version:** v0.1 (example)
 **Purpose:** demonstrate the plain-language `M4-DIAGONAL` / `M5-KINETIC` layout with `slanted-cut`, `border-break`, and `overlapping-inset`,
 page-level shared `Style:` / `Scene:` / `Atmosphere:`, a panel-scoped speed-line `Atmosphere:` override, and an intentional mid-air leap
 with no support under it. Text example only; not yet generated in Grok Imagine.
