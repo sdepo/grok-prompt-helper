@@ -51,6 +51,8 @@ Atmosphere: cold blue night light outside, warm amber light spilling from inside
    (e.g., `identity > outfit > pose > composition > style`, adjusted to the user's request).
 3. **Observed vs. hidden:** list **Observed details** (visible in the reference) separately from **Hidden/occluded details**
    (cropped, turned away, covered). Mark unclear regions `[unclear — confirm]`; never invent unseen clothing, anatomy, or props.
+   Before locking outfit, pose, or props, closely inspect each reference: zoom/crop it if an inspection tool is available, otherwise run an explicit
+   second close-read pass. The initial inline preview alone does not count as inspected.
 4. **`PRESERVE` vs. `CHANGE`:** PRESERVE lists kept traits briefly (do not fight the reference pixels by re-describing everything);
    CHANGE lists each changed trait hyper-literally (exact color, garment, position, contact).
 5. **Aspect-Ratio Lock:** `match source` (default) or state the new ratio and whether to crop or outpaint.

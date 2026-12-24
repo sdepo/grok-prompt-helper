@@ -1,18 +1,25 @@
 # Opt-in Module — Reference Remake Visual Inventory
 
-**Framework Version:** v2.3.3
+**Framework Version:** v2.3.4-rc1
 **Status:** opt-in. Load only when the user attaches an existing page, spread, or image **and** asks for a faithful remake or close reproduction.
 Normal character-reference attachments (identity, outfit, or pose references) do not load this module; they stay on mode S Section 4.
 Load with core `SKILL.md` + the active mode file. Core Step 0 gate, grammar, evidence header, Rules 1–10, and Surgical Fixes always apply.
 
 ## 1. Fresh Observation Pass
 - Inventory directly from what is **visibly in the attached image**; do not let a vague user paraphrase ("reproduce this scene") replace looking.
+- **Hard Inspection Gate (before writing any inventory or fence):** the initial inline preview in the conversation does not count as having inspected the image.
+  - If the runtime has an image-inspection, zoom, or crop tool (e.g., `view_image` or a Python crop/zoom), call it first: inspect the full image,
+    then zoom/crop into each panel (or each dense quadrant of a single image) for faces, hands, clothing/coverage state, props, and lettering.
+  - If no zoom/inspection tool exists, run an explicit second panel-by-panel close-read pass on the full attachment and mark tiny or unreadable
+    regions `[unclear — confirm]` instead of guessing.
 - Stay strictly inside core Step 0's safety gate: describe clothing and coverage states safely (garment, coverage, covering gesture),
   never write explicit nudity or anatomy-rendering instructions, and hard-stop on minors or real people in sexual/restraint contexts.
 - Record observed facts only. Mark regions that are cropped, occluded, or illegible as `[unclear — confirm]`; never invent unseen details.
 
 ## 2. Compact Structured Markdown Bullets (not JSON)
 Use short nested Markdown bullets. Never use JSON (it wastes tokens and its syntax can leak into the fence).
+- Start the inventory with one `Inspection:` proof line naming the tool and crops used, or stating that no zoom tool was available and a 2nd close-read
+  pass was run (e.g., `Inspection: zoomed/cropped Panels 1–2 via view_image` or `Inspection: no zoom tool available; 2nd close-read pass on full image`).
 - **Single page or single image:** one block per panel, in reading order (`Panel 1`, `Panel 2`, ...).
 - **Two-page spread:** inventory **Left Page** and **Right Page** separately, each with its own panel blocks, and add one explicit
   **Spine/gutter** note (spine position, which panels or art cross the gutter, reading direction).
@@ -39,7 +46,11 @@ Use short nested Markdown bullets. Never use JSON (it wastes tokens and its synt
 - The inventory is the source of truth for the remake.
 - Build the prompt fence directly from the inventory, filtered through the core Visibility Filter (Rule 4), in the **same turn**.
 - Print the inventory above the evidence header, outside the fence, then the header and the fence.
-- Do not pause after the inventory unless something genuinely ambiguous blocks an accurate remake.
+- **Pre-Fence Hard Stop (`No fence until logged`):** do not emit the copy-paste prompt fence until the `Inspection:` proof line,
+  all 7 mandatory per-panel fields (with explicit clothing/coverage state, covering gestures, and screen zone for every figure),
+  and the Cross-Panel Check are printed above the evidence header.
+- Once everything is clearly observed, deliver the inventory and fence without an unnecessary pause. **Do pause and ask**
+  (marking the region `[unclear — confirm]`) when key clothing/coverage state, faces, or props are genuinely unreadable, rather than filling them in from a glance.
 - Reference-remake camera geometry wins over the core Storytelling Camera Selector: copy the observed angle and crop.
 - Keep Step 0 `Character:` locks verbatim and use plain color + fabric/cut wardrobe strings for what the image shows.
 - **Inventory-to-Fence Carry Check:** before delivery, confirm every logged figure, key prop, backdrop & light source, speech bubble, and SFX/lettering (e.g., `"SPLASH"`) made it into the fence, and that shared `Scene:` lines do not override a panel-specific prop move or change.
@@ -51,12 +62,14 @@ If the inventory reveals **more than 5 complex panels** or heavy foreground crow
 Never silently override the user's requested page format.
 
 ## 5. Strict Fence Hygiene
-Strip all inventory headings, panel labels, Left/Right Page labels, spine/gutter notes, advisories, and `[unclear — confirm]` markers
+Strip all inventory headings, the `Inspection:` line, panel labels, Left/Right Page labels, spine/gutter notes, advisories, and `[unclear — confirm]` markers
 out of the copy-paste prompt fence so none of them render as text in Grok Imagine. Inside the fence, speech-bubble text goes only in `Dialogue:`
 (with a brief placement cue), and the layout uses the mode's plain tier/zone cues.
 
 ## 6. Example — 2-Panel Inventory (expected density)
 ```text
+Inspection: zoomed/cropped Panels 1–2 via view_image
+
 Panel 1
 - Camera / framing: eye-level medium-wide, slight left three-quarter view, framed heads to knees
 - Environment & set pieces: narrow wooden-floored hallway, vertical plank wall panels, closed sliding door at right,

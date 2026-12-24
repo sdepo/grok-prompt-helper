@@ -459,5 +459,35 @@ class CropVisibilityMismatchTests(unittest.TestCase):
             self.assertNotIn("[CROP_VISIBILITY_MISMATCH]", out, out)
 
 
+# --- v2.3.4-rc1: Inspection Gate + pre-fence hard stop present in the reference-remake docs ---
+class InspectionGateDocTests(unittest.TestCase):
+    def read(self, *parts):
+        with open(os.path.join(ROOT, *parts), encoding="utf-8") as fh:
+            return fh.read()
+
+    def test_38_visual_inventory_has_inspection_gate_and_hard_stop(self):
+        text = self.read("modules", "visual-inventory.md")
+        for needle in (
+            "Hard Inspection Gate",
+            "does not count as having inspected",
+            "second panel-by-panel close-read pass",
+            "`Inspection:` proof line",
+            "No fence until logged",
+            "**Do pause and ask**",
+        ):
+            self.assertIn(needle, text, needle)
+        self.assertNotIn("Do not pause after the inventory unless", text)
+        example = text.split("## 6. Example", 1)[1]
+        self.assertIn("Inspection: zoomed/cropped Panels 1", example)
+
+    def test_39_single_image_reference_section_requires_close_inspection(self):
+        text = self.read("modes", "single-image.md")
+        self.assertIn("The initial inline preview alone does not count as inspected.", text)
+
+    def test_40_skill_router_reinforces_inspection_gate(self):
+        text = self.read("SKILL.md")
+        self.assertIn("Its Section 1 Hard Inspection Gate runs before any inventory or fence is drafted.", text)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
