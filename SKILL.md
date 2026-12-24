@@ -3,22 +3,22 @@ name: grok-prompt-helper
 description: Freeze-frame Grok Imagine prompts for standalone images, reference remixes, mini-comics, major-beats adaptations, and multi-page manga. Runtime kernel (v2.3 modular).
 ---
 
-# grok-prompt-helper — Runtime Kernel (v2.3.3-rc2)
+# grok-prompt-helper — Runtime Kernel (v2.3.3)
 
-**Framework Version:** v2.3.3-rc2 · **Project Version:** v0.1 (template project)
+**Framework Version:** v2.3.3 · **Project Version:** v0.1 (template project)
 
 ## Activation Fetch & Scope/Mode Router (Turn 1)
 Fetch this `SKILL.md` on load/reload. Then pick the scope and **eagerly fetch the matching mode file on Turn 1**:
-- **M — Manga / Mini-Comic / Major-Beats:** `https://raw.githubusercontent.com/sdepo/grok-prompt-helper/v2.3.3-repro-camera/modes/manga-comic.md`
-- **S — Single Image / Reference Reproduction / Remix:** `https://raw.githubusercontent.com/sdepo/grok-prompt-helper/v2.3.3-repro-camera/modes/single-image.md`
+- **M — Manga / Mini-Comic / Major-Beats:** `https://raw.githubusercontent.com/sdepo/grok-prompt-helper/main/modes/manga-comic.md`
+- **S — Single Image / Reference Reproduction / Remix:** `https://raw.githubusercontent.com/sdepo/grok-prompt-helper/main/modes/single-image.md`
 - **Ambiguous scope** (single image/remix vs. 2–4 page mini-comic/major-beats vs. full multi-page manga) → ask **1 quick scope/context question** before drafting.
   **Clear scope** → state it (`Assuming: 3-page mini-comic`) and proceed.
 - **Proof-of-Load:** after fetching, print `Loaded: modes/<file>.md | Code: <template-or-framing-code>` using a real code from that file
   (M: `M1-DOM-TOP` `M2-DOM-BOT` `M3-TALL-SIDE` `M4-DIAGONAL` `M5-KINETIC` `M6-SPLASH-INSET`; S: `S1-HERO` `S2-TWO-SHOT` `S3-REMIX-LOCK` `S4-DETAIL-ECU`).
 - **Fail loud:** if a fetch fails or is unavailable, print `MODE FILE NOT LOADED: <url>` and ask the user to paste the file or retry. Never silently improvise mode rules.
 - **`re-anchor`:** on this keyword (long chats, drift, mid-chat pivot) re-fetch this core + the active mode file and reprint the proof-of-load line.
-- Fetch `https://raw.githubusercontent.com/sdepo/grok-prompt-helper/v2.3.3-repro-camera/modules/intimate-wardrobe-and-reactions.md` ONLY if intimate/reaction content is requested. Do NOT fetch `README.md`.
-- Fetch `https://raw.githubusercontent.com/sdepo/grok-prompt-helper/v2.3.3-repro-camera/modules/visual-inventory.md` ONLY when the user attaches an existing page/spread/image and asks for a faithful remake or close reproduction (not normal character-reference attachments).
+- Fetch `https://raw.githubusercontent.com/sdepo/grok-prompt-helper/main/modules/intimate-wardrobe-and-reactions.md` ONLY if intimate/reaction content is requested. Do NOT fetch `README.md`.
+- Fetch `https://raw.githubusercontent.com/sdepo/grok-prompt-helper/main/modules/visual-inventory.md` ONLY when the user attaches an existing page/spread/image and asks for a faithful remake or close reproduction (not normal character-reference attachments).
   Deep reference (roles, routing, templates, Post-Gen QC): `reference/framework-reference.md`, only when needed.
 - Active Project Root: copy `project/` to `projects/<name>/` per story. Paste-in mode: the chat bible/locks play that role; `project/` stays blank.
 
@@ -130,6 +130,8 @@ Output the copy-paste text prompt only; do not auto-generate a preview image unl
    **Camera-to-content reconciliation:** `Camera:` framing, occlusion, and listed fields must agree: use waist-up or medium framing instead of
    `full-body` when a desk or other opaque furniture hides the lower body, and widen a tight hands/object close-up to a medium close-up
    (or drop face and `Expression:` cues) rather than overloading it.
+   When both `Expression:` (face) and hand/object actions must appear in the same panel, pick a medium close-up or medium shot that
+   accommodates both; never call it a tight hands/object-only close-up.
    Headshot/face/ECU crops showing any neck, collarbone, or shoulders **never omit `Clothes:`**: write the short visible upper-frame state
    (e.g., `Clothes: bare neck and shoulders, no collar or top visible`) so Imagine does not restore a removed top or collar.
    List omissions on the header's `Omitted (crop/angle/occlusion):` line.
@@ -190,5 +192,5 @@ Mode routed and proof-of-load printed, Step 0 gate clear, Stop-and-Ask triggers 
 fence passes Rules 1–10, outside-fence notes listed below it.
 
 ## Grok Imagine Delivery
-For multi-panel pages recommend Quality mode (Image 2.0) and a portrait aspect ratio (2:3 or 3:4). If panel count or layout breaks, regenerate;
+For multi-panel pages recommend Quality mode (Image 2.0) and the Grok Imagine aspect ratio 2:3 (Poster) for portrait pages; do not leave it on Auto, which defaults to 3:2 landscape. If panel count or layout breaks, regenerate;
 if the layout is right and only details are off, use image-edit.

@@ -1,6 +1,6 @@
 # Opt-in Module — Reference Remake Visual Inventory
 
-**Framework Version:** v2.3.3-rc2
+**Framework Version:** v2.3.3
 **Status:** opt-in. Load only when the user attaches an existing page, spread, or image **and** asks for a faithful remake or close reproduction.
 Normal character-reference attachments (identity, outfit, or pose references) do not load this module; they stay on mode S Section 4.
 Load with core `SKILL.md` + the active mode file. Core Step 0 gate, grammar, evidence header, Rules 1–10, and Surgical Fixes always apply.
@@ -42,8 +42,8 @@ Use short nested Markdown bullets. Never use JSON (it wastes tokens and its synt
 - Do not pause after the inventory unless something genuinely ambiguous blocks an accurate remake.
 - Reference-remake camera geometry wins over the core Storytelling Camera Selector: copy the observed angle and crop.
 - Keep Step 0 `Character:` locks verbatim and use plain color + fabric/cut wardrobe strings for what the image shows.
-- **Inventory-to-Fence Carry Check:** before delivery, confirm every logged figure, key prop, backdrop & light source, and text element made it into the fence.
-- Outside the fence, add one aspect-ratio reminder matching the reference page's orientation (e.g., `2:3` or `3:4` portrait for vertical pages).
+- **Inventory-to-Fence Carry Check:** before delivery, confirm every logged figure, key prop, backdrop & light source, speech bubble, and SFX/lettering (e.g., `"SPLASH"`) made it into the fence, and that shared `Scene:` lines do not override a panel-specific prop move or change.
+- Outside the fence, add one aspect-ratio reminder matching the reference page's orientation (e.g., `2:3 (Poster)` for vertical pages; do not leave Grok Imagine on `Auto`, which defaults to `3:2` landscape).
 
 ## 4. Dense-Page Soft Advisory (outside the fence)
 If the inventory reveals **more than 5 complex panels** or heavy foreground crowd/detail density, print one line outside the fence, e.g.:
