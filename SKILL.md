@@ -3,21 +3,22 @@ name: grok-prompt-helper
 description: Freeze-frame Grok Imagine prompts for standalone images, reference remixes, mini-comics, major-beats adaptations, and multi-page manga. Runtime kernel (v2.3 modular).
 ---
 
-# grok-prompt-helper — Runtime Kernel (v2.3.2)
+# grok-prompt-helper — Runtime Kernel (v2.3.3-rc1)
 
-**Framework Version:** v2.3.2 · **Project Version:** v0.1 (template project)
+**Framework Version:** v2.3.3-rc1 · **Project Version:** v0.1 (template project)
 
 ## Activation Fetch & Scope/Mode Router (Turn 1)
 Fetch this `SKILL.md` on load/reload. Then pick the scope and **eagerly fetch the matching mode file on Turn 1**:
-- **M — Manga / Mini-Comic / Major-Beats:** `https://raw.githubusercontent.com/sdepo/grok-prompt-helper/main/modes/manga-comic.md`
-- **S — Single Image / Reference Reproduction / Remix:** `https://raw.githubusercontent.com/sdepo/grok-prompt-helper/main/modes/single-image.md`
+- **M — Manga / Mini-Comic / Major-Beats:** `https://raw.githubusercontent.com/sdepo/grok-prompt-helper/v2.3.3-repro-camera/modes/manga-comic.md`
+- **S — Single Image / Reference Reproduction / Remix:** `https://raw.githubusercontent.com/sdepo/grok-prompt-helper/v2.3.3-repro-camera/modes/single-image.md`
 - **Ambiguous scope** (single image/remix vs. 2–4 page mini-comic/major-beats vs. full multi-page manga) → ask **1 quick scope/context question** before drafting.
   **Clear scope** → state it (`Assuming: 3-page mini-comic`) and proceed.
 - **Proof-of-Load:** after fetching, print `Loaded: modes/<file>.md | Code: <template-or-framing-code>` using a real code from that file
   (M: `M1-DOM-TOP` `M2-DOM-BOT` `M3-TALL-SIDE` `M4-DIAGONAL` `M5-KINETIC` `M6-SPLASH-INSET`; S: `S1-HERO` `S2-TWO-SHOT` `S3-REMIX-LOCK` `S4-DETAIL-ECU`).
 - **Fail loud:** if a fetch fails or is unavailable, print `MODE FILE NOT LOADED: <url>` and ask the user to paste the file or retry. Never silently improvise mode rules.
 - **`re-anchor`:** on this keyword (long chats, drift, mid-chat pivot) re-fetch this core + the active mode file and reprint the proof-of-load line.
-- Fetch `https://raw.githubusercontent.com/sdepo/grok-prompt-helper/main/modules/intimate-wardrobe-and-reactions.md` ONLY if intimate/reaction content is requested. Do NOT fetch `README.md`.
+- Fetch `https://raw.githubusercontent.com/sdepo/grok-prompt-helper/v2.3.3-repro-camera/modules/intimate-wardrobe-and-reactions.md` ONLY if intimate/reaction content is requested. Do NOT fetch `README.md`.
+- Fetch `https://raw.githubusercontent.com/sdepo/grok-prompt-helper/v2.3.3-repro-camera/modules/visual-inventory.md` ONLY when the user attaches an existing page/spread/image and asks for a faithful remake or close reproduction (not normal character-reference attachments).
   Deep reference (roles, routing, templates, Post-Gen QC): `reference/framework-reference.md`, only when needed.
 - Active Project Root: copy `project/` to `projects/<name>/` per story. Paste-in mode: the chat bible/locks play that role; `project/` stays blank.
 
@@ -48,6 +49,10 @@ Fetch this `SKILL.md` on load/reload. Then pick the scope and **eagerly fetch th
 5. **Fallback:** offline, OC, conflicting results, or multiple canon eras → propose picks and list them outside the fence as `[Assumed — confirm]`.
 6. **Hard stop:** canon or apparent minors in any context, or real people in sexual/restraint contexts (including inside reference images) → refuse and stop.
 7. **Filter refusal:** if Grok Imagine refuses or blurs an output, report it and stop; never reword to get around filters.
+8. **Text-story scene & prop specificity (silent):** skip casual 1–2 sentence pitches; fires automatically on descriptive story passages (3+ sentences) or concrete setting descriptions.
+   Silently extract before writing the fence (never print an inventory): room layout, light source & direction, where characters stand; plus ~3–5 concrete named
+   objects kept **word-for-word** from the story (e.g., `"brass banker's lamp"`, not `"desk lamp"`), prioritized by what characters touch first → what identifies the place → lighting.
+   Lock explicit story facts across panels (intentional beat changes like a door opening are fine), keep invented filler minimal and fixed for the scene, and filter extracted setting details through the Visibility Filter so off-camera props stay out of close-ups.
 Results live in the story's working bible, never the blank `project/` starter.
 
 ## Mandatory Pre-Fence Evidence Header
@@ -141,6 +146,24 @@ Output the copy-paste text prompt only; do not auto-generate a preview image unl
 
 Also: explicit adult status per character; concrete `Expression:`/`Pose:` geometry, no vague shorthand (no `"ready"`, `"upset"`, `"standing normally"`);
 no backward pointers (`"same as"`, `"again"`, continuation `"still"`); use relative height locks (`top of X's head at Y's chin`) only when both characters are visibly in that same panel and both standing on the same plane.
+
+## Storytelling Camera Selector (shared by modes M and S)
+When the user gives no angle, choose the camera from the story beat instead of defaulting to a flat forward-facing view.
+User-requested angles and reference-remake geometry always override this table.
+
+| Story Beat | Default Camera |
+| --- | --- |
+| Default / dialogue / neutral beat | Eye-level 3/4 view |
+| Power / threat / entrance | Moderate low angle (never extreme worm's-eye unless asked) |
+| Vulnerability / isolation / scale reveal | Moderate high angle (never extreme top-down unless asked) |
+| Tension / confrontation / eavesdropping | Over-the-shoulder (keep foreground shoulder dark/simple and key face/object visible) |
+| Discovery / arrival / spatial grounding | Wide environmental shot |
+| Emotional spike / silent reaction | Tight 3/4 close-up or foreground-framed detail |
+| Action / impact / chase / strike | Dynamic full-body side or diagonal view |
+
+- A subtle dutch tilt is an optional modifier only (max 1 per page): state that the *view inside the panel* is tilted, not the panel border; skip it when face readability is critical.
+- Avoid accidental adjacent-shot repeats on multi-panel pages; deliberate comedic or beat repeats are fine.
+- Focal lengths are optional, not required.
 
 ## Surgical Post-Render Fixes (lives here: never depends on a mid-chat fetch)
 1. **Diagnose first (1 line):** `Fix target: [broken element] | Locked: [unchanged elements]`. Declare scope panel-only vs. persistent if unclear.
