@@ -1,4 +1,4 @@
-# grok-prompt-helper (v2.4.2)
+# grok-prompt-helper (v2.4.3)
 
 Freeze-frame **Grok Imagine** prompt framework for standalone images, reference remixes & faithful remakes, 2–4 page mini-comics, major-beats chapter adaptations, and surgical post-render fixes.
 
@@ -9,7 +9,7 @@ Freeze-frame **Grok Imagine** prompt framework for standalone images, reference 
 3. On Turn 1, `SKILL.md` eagerly loads the matching mode file (`modes/manga-comic.md` or `modes/single-image.md`), prints a proof-of-load line, and delivers a **copy-paste prompt fence** (prompt-only by default—never auto-renders unless asked).
 4. Use `re-anchor` in long chats to reload the kernel + active mode.
 
-**v2.4.2 hardening:** matching modules load alongside the mode file on Turn 1; re-anchoring is failure-triggered and preserves locks; large requests are delivered in batches (max 2 standalone prompts or 1 full manga page per turn, outline first) without dropping the header or fields; `Intent:` / `Aspect ratio:` stay outside the copy-paste fence.
+**v2.4.3 hardening:** Mode M delivers only the current turn's single page fence (never more than 1 full manga page per turn, even if all pages are requested); every field label starts on its own line (no single-line collapsed panels); re-anchors and mid-chat mode switches require a fresh URL fetch before printing `Loaded:`; `Clothes:` names every garment visible in the crop; `"empty"` transfer surfaces are judged per panel; object-only, inset, exterior, and hand-only panels omit non-visible character fields instead of writing `none`/`not visible`. The linter adds `SINGLE_LINE_COMPRESSED_FENCE` and flags bare `none`/`n/a` placeholders on character fields.
 
 ## Four Core Use Cases
 1. **Mini-Comic / Multi-Page Manga (`modes/manga-comic.md`):** 6 plain-language page archetypes (`M1-DOM-TOP` through `M6-SPLASH-INSET`), composable modifiers, shared page-level `Style:`/`Scene:`/`Atmosphere:`, and panel-scoped overrides.
@@ -42,7 +42,7 @@ tools/
   test_lint_fence.py                     Unit & doc tests
 ```
 
-## Key v2.4.2 Grammar Guarantees
+## Key v2.4.3 Grammar Guarantees
 - **Shared page headers:** declare `Style:`, `Scene:`, and `Atmosphere:` once at the top of a multi-panel page; add a panel `Scene:` override immediately after `Camera:` only when the setting changes, and a panel `Atmosphere:` override at the end only when lighting or kinetic effects change.
 - **Concrete counts & zero visual hedging:** use concrete headcounts or tight ranges (`~10–12 seated adult women`, `2 men in dark suits`) instead of bare `multiple`/`many`/`several`, and commit to one visual choice inside the fence (no `"A or B"` hedging outside quoted dialogue).
 - **Unified Visibility Filter:** `Camera:` crop governs `Clothes:`, `Hands:`, and `Expression:` together; omit unseen lines completely—never write standalone `not visible`, `none visible`, `hidden`, or `obscured` placeholders inside the fence.

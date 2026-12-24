@@ -5,9 +5,9 @@ Proof-of-load codes (`Loaded: modes/manga-comic.md | Code:`): `M1-DOM-TOP` · `M
 
 ## 1. Output Flow
 1. Core router picks mode M → fetch this file → print proof-of-load.
-2. Short pitch (2–3 sentences) or long story → write the beat outline (Section 2) above the fences; proceed without waiting for approval.
-3. Allocate pages (Section 5) → choose an archetype + modifiers per page (Section 3) → pick shots (Section 4) → assemble fences.
-4. Delivery per turn follows the core `SKILL.md` **Batch Delivery & Output Gate**: keep the outline above the fences, then deliver **1 full manga page per turn** when more than 1 page is requested (or more than 2 standalone highlight frames in mode S grammar), ending with `Delivered: Page 1 of N | Next: Page 2`.
+2. Short pitch (2–3 sentences) or long story → write the beat outline (Section 2) above the fence; proceed without waiting for approval.
+3. Allocate pages (Section 5) → choose an archetype + modifiers per page (Section 3) → pick shots (Section 4) → assemble only the current turn's single page fence.
+4. Delivery per turn follows the core `SKILL.md` **Batch Delivery & Output Gate**: keep the outline above the fence, then deliver **1 full manga page per turn** when more than 1 page is requested (or more than 2 standalone highlight frames in mode S grammar), ending with `Delivered: Page 1 of N | Next: Page 2`. Later `next` turns deliver the next single page the same way.
 
 ## 2. Short-Pitch Treatment & Major-Beats Distillation
 **Short pitch:** output a 4–6 line outline above the first fence:
@@ -16,7 +16,7 @@ Intent anchor: focal moment = <one image the story turns on> | mood = <tone> | n
 Beats: 1 <beat> · 2 <beat> · 3 <beat> · ... (each = one frozen instant)
 Pages: <N> pages, <panels per page> | Layouts: P1 <code> → P2 <code> → ...
 ```
-List filled-in details as `[Assumed — confirm]` below the fences. Do not block for approval unless a Stop-and-Ask trigger fires.
+List filled-in details as `[Assumed — confirm]` below the fence. Do not block for approval unless a Stop-and-Ask trigger fires.
 
 **Major beats (longer story / chapter distillation):**
 - **Beat budget:** distill a chapter or multi-scene story to **4–6 visual turning points** (setup, escalation, turn, climax, aftermath). Route to **2–3 tight comic pages** when beat-to-beat sequence matters, or **4–6 standalone highlight frames** (mode S grammar per frame) when each beat stands alone.
@@ -63,6 +63,8 @@ cap dramatic rule-breaks at 1–2 per page; avoid four equal boxes unless reques
    Example: `Portrait page, 6 panels including 1 tiny overlapping inset | Reading order: left-to-right | clean white gutters, thick black borders, no blending between panels | ...`
 3. Each panel opens with a plain tier/zone cue ending in a colon (`Top tier, wide panel:`, `Middle tier, slanted left:`, `Tiny overlapping lower-right inset:`). Never write `PANEL 1` or `INSERT`.
 4. Inside each panel (aligns with core `SKILL.md`): `Camera:` → optional `Scene:` override (only when location/visible set changes) → character blocks (`Character:` `Clothes:` `Hands:` `Expression:` → speaker's `Dialogue:` if spoken → `Pose:`) → optional `Atmosphere:` override (only when lighting changes or adding panel-scoped kinetic effects like `Atmosphere: black-and-white radial speed lines converging on the impact point`).
+   Every field label (`Camera:`, `Scene:`, `Character:`, `Clothes:`, `Hands:`, `Expression:`, `Dialogue:`, `Pose:`, `Atmosphere:`) inside a panel starts on its own new line—never collapse a panel's fields onto one paragraph line.
+5. **Visibility-driven fields:** include `Character:`/`Clothes:`/`Hands:`/`Expression:`/`Pose:` only for what is actually visible in that panel. Object-only, exterior, inset, or hand-only panels omit every non-visible field completely—never write `none`, `n/a`, or `not visible` (a hand-only ECU omits `Expression:`).
 
 **Micro-panel & inset discipline:** restrict tiny insets and narrow strips to one high-contrast focal object (eye, trigger finger, muzzle flash, clenched fist) with minimal or no background.
 
@@ -76,14 +78,15 @@ Choose by story function (eye-level 3/4 default over flat front-facing); avoid a
 
 ## 5. Beat-Driven Multi-Page Pacing
 - Default 3–4 beats per page (one beat may take 1–2 panels: action + reaction/detail); action breakdowns may use 5–7 panels (`M5-KINETIC`).
-- Honor a requested page/panel count; otherwise allocate from total beats (typically 2–3 pages of 3–4 panels for a mini-comic; 1 page for a 3–4 beat gag).
+- Honor a requested page/panel count in the plan/outline across turns; otherwise allocate from total beats (typically 2–3 pages of 3–4 panels for a mini-comic; 1 page for a 3–4 beat gag).
+- **Never deliver more than 1 full manga page per turn**, even if the user asks for all pages at once; outline the rest and end with `Delivered: Page X of N | Next: Page X+1`.
 - Give the climax the dominant panel (often bottom or full-bleed on the final page) and end pages on a forward-pulling beat.
 
 ## 6. Continuity Across Pages
 - Keep Step 0 `Character:` and wardrobe locks verbatim on every page (never paraphrase); track clothing state per panel in continuity locks.
 - Lock set geometry once in the page-level `Scene:` (override in a panel only when its setting changes; Rule 8).
 - Optional shared `Cast:` header pairs with verbatim panel `Character:`/`Clothes:` locks.
-- Restraint/contact beats, pre-transfer `"empty"` surfaces, and crop-governed `Clothes:`/`Hands:`/`Expression:` follow core Step 0 and Rules 4 & 7.
+- Restraint/contact beats, `"empty"` transfer surfaces (per panel, only where the surface is actually bare in that panel), and crop-governed `Clothes:`/`Hands:`/`Expression:` follow core Step 0 and Rules 4 & 7.
 
 ## 7. Examples
 - `examples/EXAMPLE-page-01-spec-and-prompt.md` — 4-panel asymmetric dominant-bottom page with evidence header:

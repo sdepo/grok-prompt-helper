@@ -706,9 +706,9 @@ class V240DocTests(unittest.TestCase):
         skill = self.read("SKILL.md")
         inv = self.read("modules/visual-inventory.md")
         manga = self.read("modes/manga-comic.md")
-        self.assertIn("Runtime Kernel (v2.4.2)", skill)
-        self.assertIn("**Framework Version:** v2.4.2", skill)
-        self.assertIn("**Framework Version:** v2.4.2", inv)
+        self.assertIn("Runtime Kernel (v2.4.3)", skill)
+        self.assertIn("**Framework Version:** v2.4.3", skill)
+        self.assertIn("**Framework Version:** v2.4.3", inv)
         self.assertIn("main/modes/manga-comic.md", skill)
         self.assertIn("main/modes/single-image.md", skill)
         self.assertIn("main/modules/visual-inventory.md", skill)
@@ -877,7 +877,7 @@ class V241DocTests(unittest.TestCase):
                     self.assertIn("grok-prompt-helper/main/", line, rel + ": " + line)
 
 
-# --- v2.4.2: metadata outside the fence, Character metric math, anti-compression batch gate docs ---
+# --- v2.4.3: metadata outside the fence, Character metric math, anti-compression batch gate docs ---
 class V242LintTests(unittest.TestCase):
     H = ("Mode: Single-Panel | Panels: 1/1 (1 distinct Camera: block)\n"
          "Beats: P1 \"a\" -> a\nShots: P1 eye-level three-quarter medium shot\n"
@@ -962,8 +962,145 @@ class V242DocTests(unittest.TestCase):
         manga = self.read("modes/manga-comic.md")
         self.assertIn("Batch Delivery & Output Gate", manga)
         self.assertIn("1 full manga page per turn", manga)
-        self.assertIn("v2.4.2", self.read("README.md"))
+        self.assertIn("v2.4.3", self.read("README.md"))
         self.assertNotIn("v2.4.1", self.read("README.md"))
+
+
+
+# --- v2.4.3: single-line compression, bare none placeholders, Mode M cap & real re-fetch docs ---
+AB_DIR = os.path.join(os.path.dirname(ROOT), "ab-test")
+
+
+class V243LintTests(unittest.TestCase):
+    H = ("Mode: Multi-Panel | Panels: 2/2 (2 distinct Camera: blocks)\n"
+         "Beats: P1 \"a\" -> a · P2 \"b\" -> b\nShots: P1 eye-level wide shot · P2 eye-level close-up\n"
+         "Omitted (crop/angle/occlusion): none | Scales: none")
+    HEAD = ("Style: clean manga linework\n\nScene: quiet station waiting room\n\n"
+            "Atmosphere: dim lamp light\n\n"
+            "Portrait page, 2 panels | Reading order: left-to-right | clean white gutters, thick black borders, no blending between panels\n\n")
+    P1 = ("Top tier, wide panel:\nCamera: eye-level wide shot\n"
+          "Character: Rina, 25-year-old woman, short black hair, gray eyes, petite adult build\n"
+          "Clothes: white cotton blouse, navy skirt\n"
+          "Hands: both hands resting on her knees\n"
+          "Expression: brows level, eyes calm, mouth closed, gaze toward the door\n"
+          "Pose: seated on the bench, shoulders level\n")
+    P2 = ("Bottom tier, full-width close panel:\nCamera: eye-level close-up\n"
+          "Scene: wooden bench with a folded navy coat on the seat\n"
+          "Atmosphere: warm lamp glow\n")
+
+    def page(self, p1=None, p2=None):
+        return doc(self.H, self.HEAD + (self.P1 if p1 is None else p1) + "\n" + (self.P2 if p2 is None else p2))
+
+    def rules(self, text, level="ERROR"):
+        findings, _ = lint.lint_text(text)
+        return [x.rule for x in findings if x.level == level]
+
+    def test_89_control_page_passes_clean(self):
+        self.assertEqual(lint.lint_text(self.page())[0], [])
+
+    def test_90_single_line_compressed_panel_is_error(self):
+        collapsed = ("Top tier, wide panel: Camera: eye-level wide shot Character: Rina, 25-year-old woman, short black hair, gray eyes, petite adult build "
+                     "Clothes: white cotton blouse, navy skirt Hands: both hands resting on her knees "
+                     "Expression: brows level, eyes calm, mouth closed, gaze toward the door Pose: seated on the bench, shoulders level\n")
+        text = self.page(p1=collapsed)
+        self.assertIn("SINGLE_LINE_COMPRESSED_FENCE", self.rules(text))
+        code, out = run(text)
+        self.assertEqual(code, 1, out)
+        self.assertIn("SINGLE_LINE_COMPRESSED_FENCE", out)
+        # two labels on one line is already a collapse
+        two = self.P1.replace("Camera: eye-level wide shot\n", "Camera: eye-level wide shot ")
+        self.assertIn("SINGLE_LINE_COMPRESSED_FENCE", self.rules(self.page(p1=two)))
+
+    def test_91_colons_and_quoted_text_no_false_positive(self):
+        p1 = self.P1.replace("Expression: brows level, eyes calm, mouth closed, gaze toward the door\n",
+                             "Expression: brows level, eyes calm, mouth closed, gaze toward the door\n"
+                             "Dialogue: \"Time: 03:00. Camera: ready, Pose: still.\" — bubble above Rina\n")
+        p2 = self.P2.replace("Scene: wooden bench with a folded navy coat on the seat",
+                             "Scene: wooden bench, note: wet floor, sign: Platform 2, clock showing 03:00")
+        text = self.page(p1=p1, p2=p2)
+        self.assertNotIn("SINGLE_LINE_COMPRESSED_FENCE", self.rules(text))
+        # a tier cue followed by ONE label on the same line is not 2+ labels
+        one = self.P1.replace("Top tier, wide panel:\nCamera:", "Top tier, wide panel: Camera:")
+        self.assertNotIn("SINGLE_LINE_COMPRESSED_FENCE", self.rules(self.page(p1=one)))
+        # labels inside curly quotes are ignored too
+        curly = self.P1.replace("Pose: seated on the bench, shoulders level",
+                                "Pose: seated on the bench, shoulders level, holding a card reading \u201cHands: up. Expression: calm\u201d")
+        self.assertNotIn("SINGLE_LINE_COMPRESSED_FENCE", self.rules(self.page(p1=curly)))
+
+    def test_92_bare_none_on_character_fields_is_error(self):
+        for field in ("Character", "Clothes", "Hands", "Expression", "Pose"):
+            for val in ("none", "None", "none.", "n/a", "N/A"):
+                p2 = self.P2 + f"{field}: {val}\n"
+                errs = [x for x in lint.lint_text(self.page(p2=p2))[0]
+                        if x.level == "ERROR" and x.rule == "NO_NON_VISIBILITY_PLACEHOLDER"]
+                self.assertTrue(errs, f"{field}: {val}")
+        code, out = run(self.page(p2=self.P2 + "Character: none\n"))
+        self.assertEqual(code, 1, out)
+
+    def test_93_none_in_prose_no_false_positive(self):
+        repl = {
+            "Clothes:": ("Clothes: white cotton blouse, navy skirt", "Clothes: white blouse, none of the buttons fastened"),
+            "Hands:": ("Hands: both hands resting on her knees", "Hands: empty hands, fingers relaxed"),
+            "Pose:": ("Pose: seated on the bench, shoulders level", "Pose: seated, none of her weight on the left leg"),
+            "Expression:": ("Expression: brows level, eyes calm, mouth closed, gaze toward the door",
+                            "Expression: brows level, eyes calm, mouth closed, gaze on none of the passengers in particular"),
+        }
+        for field, (a, b) in repl.items():
+            p1 = self.P1.replace(a, b)
+            self.assertNotEqual(p1, self.P1)
+            errs = [r for r in self.rules(self.page(p1=p1)) if r == "NO_NON_VISIBILITY_PLACEHOLDER"]
+            self.assertEqual(errs, [], b)
+        # object-only panel with no character fields passes clean
+        self.assertEqual(lint.lint_text(self.page())[0], [])
+
+    def test_94_collapsed_line_bare_none_segments_flagged(self):
+        p2 = ("Bottom tier, full-width close panel: Camera: low wide shot Scene: wet floor "
+              "Character: none Hands: none Expression: none Pose: none\n")
+        findings, _ = lint.lint_text(self.page(p2=p2))
+        rules = [x.rule for x in findings if x.level == "ERROR"]
+        self.assertIn("SINGLE_LINE_COMPRESSED_FENCE", rules)
+        n = len([x for x in findings if x.rule == "NO_NON_VISIBILITY_PLACEHOLDER" and x.level == "ERROR"])
+        self.assertEqual(n, 4, [(x.rule, x.msg) for x in findings])
+
+    def test_95_live_regression_files(self):
+        p2 = os.path.join(AB_DIR, "v242-pass2-manga-continuation.md")
+        six = os.path.join(AB_DIR, "v242-test-6panel-manga.md")
+        if not (os.path.exists(p2) and os.path.exists(six)):
+            self.skipTest("live regression captures not present beside the repo")
+        with open(p2, encoding="utf-8") as fh:
+            f2, n2 = lint.lint_text(fh.read())
+        self.assertEqual(n2, 3)
+        self.assertEqual(len([x for x in f2 if x.rule == "SINGLE_LINE_COMPRESSED_FENCE"]), 3)
+        with open(six, encoding="utf-8") as fh:
+            f6, _ = lint.lint_text(fh.read())
+        msgs = [x.msg for x in f6 if x.rule == "NO_NON_VISIBILITY_PLACEHOLDER"]
+        for want in ("'Character:' ('none')", "'Hands:' ('none')", "'Expression:' ('none')", "'Pose:' ('none')"):
+            self.assertTrue(any(want in m for m in msgs), want)
+
+
+class V243DocTests(unittest.TestCase):
+    def read(self, rel):
+        with open(os.path.join(ROOT, rel), "r", encoding="utf-8") as fh:
+            return fh.read()
+
+    def test_96_docs_v243(self):
+        B = chr(96)
+        skill = self.read("SKILL.md")
+        manga = self.read("modes/manga-comic.md")
+        self.assertIn("Runtime Kernel (v2.4.3)", skill)
+        self.assertLessEqual(len(skill.splitlines()), 125)
+        self.assertIn("never print " + B + "Loaded:" + B + " unless you issued one; if a fetch fails, report that instead", skill)
+        self.assertIn("mid-chat mode switch (M \u2194 S)", skill)
+        self.assertIn("starts on its own new line\u2014never collapse fields onto one line", skill)
+        self.assertIn("names every garment visible in the crop", skill)
+        self.assertIn("only on panels where that surface is actually bare", skill)
+        self.assertNotIn("above the fences", manga)
+        self.assertNotIn("below the fences", manga)
+        self.assertNotIn("assemble fences", manga)
+        self.assertIn("assemble only the current turn's single page fence", manga)
+        self.assertIn("**Never deliver more than 1 full manga page per turn**, even if the user asks for all pages at once", manga)
+        self.assertIn("Visibility-driven fields:", manga)
+        self.assertIn("SINGLE_LINE_COMPRESSED_FENCE", self.read("tools/lint_fence.py"))
 
 
 if __name__ == "__main__":

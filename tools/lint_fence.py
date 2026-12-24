@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""lint_fence.py - mechanical validator for grok-prompt-helper prompt fences (v2.4.2).
+"""lint_fence.py - mechanical validator for grok-prompt-helper prompt fences (v2.4.3).
 
 Pure Python 3 standard library. Usage:
     python3 tools/lint_fence.py FILE [FILE ...]
@@ -38,6 +38,7 @@ RULES = [
     "CHARACTER_BARE_ADULT_NO_AGE (advisory warning)",
     "METADATA_INSIDE_FENCE",
     "CHARACTER_METRIC_MATH (advisory warning)",
+    "SINGLE_LINE_COMPRESSED_FENCE",
 ]
 
 FENCE_RE = re.compile(r"^\s*(```|~~~)")
@@ -90,6 +91,13 @@ NON_VIS_STANDALONE = re.compile(
     r"(?:\s+(?:in\s+(?:this\s+)?(?:crop|frame|shot|panel)|from\s+view|by\s+(?:crop|angle|frame)|here))?\.?$", re.I)
 NON_VIS_INLINE = re.compile(
     r"\b(?:not(?:\s+(?:clearly|fully|completely))?\s+visible|none\s+visible)\b", re.I)
+# v2.4.3: exact bare placeholder values on character fields (Character:/Clothes:/Hands:/Expression:/Pose:).
+# Whole-value match only, so prose like "none of the buttons fastened" never false-positives.
+CHARACTER_FIELDS = ("Character:", "Clothes:", "Hands:", "Expression:", "Pose:")
+BARE_PLACEHOLDER = re.compile(
+    r"^(?:none|n\s*/\s*a|na|nil|null|nothing|no\s+one|nobody|absent|not\s+applicable|not\s+shown|"
+    r"not\s+(?:clearly\s+|fully\s+|completely\s+)?visible|none\s+visible|not\s+in\s+(?:frame|view|shot)|"
+    r"off[- ]screen|offscreen|out\s+of\s+(?:frame|view|shot)|hidden|obscured|[-\u2014\u2013])\.?$", re.I)
 VISUAL_HEDGE = re.compile(r"\b([A-Za-z][A-Za-z0-9'-]*)\s+or\s+([A-Za-z][A-Za-z0-9'-]*)\b", re.I)
 CROWD_NOUNS = (
     r"people|persons|figures|women|men|females|males|adults|bystanders|onlookers|"
@@ -125,9 +133,62 @@ def split_fences(lines):
     return fences
 
 
+# v2.4.3 SINGLE_LINE_COMPRESSED_FENCE (hard ERROR): 2+ known field labels on one physical line inside a
+# fence means the panel was collapsed into a wall of text. Labels inside double quotes are ignored, so
+# quoted dialogue ("Time: 03:00.") or prose colons never trigger it.
+COMPRESS_LABELS = ("Camera:", "Scene:", "Character:", "Clothes:", "Hands:", "Expression:", "Dialogue:",
+                   "Pose:", "Atmosphere:")
+COMPRESS_LABEL_RE = re.compile(
+    r"(?<![A-Za-z])(?:" + "|".join(re.escape(l[:-1]) for l in COMPRESS_LABELS) + r"):")
+# Any known label (incl. Style:/Location:/Cast:) used to split a collapsed line into field segments.
+SEGMENT_LABEL_RE = re.compile(
+    r"(?<![A-Za-z])(?:Style|Camera|Scene|Character|Clothes|Hands|Expression|Dialogue|Pose|Location|Atmosphere|"
+    r"Bottom caption|Cast):")
+
+
+def unquoted_mask(s):
+    """Return s with every character inside straight or curly double quotes replaced by a space."""
+    out, inq, curly = [], False, False
+    for ch in s:
+        if ch == '"' and not curly:
+            inq = not inq
+            out.append(" ")
+        elif ch == "“":
+            curly = True
+            out.append(" ")
+        elif ch == "”":
+            curly = False
+            out.append(" ")
+        else:
+            out.append(" " if (inq or curly) else ch)
+    return "".join(out)
+
+
+def compressed_labels(s):
+    return [m.group(0) for m in COMPRESS_LABEL_RE.finditer(unquoted_mask(s))]
+
+
+def field_segments(s):
+    """Split a line into (label, value) segments at known field labels outside quotes.
+
+    A normal one-field line yields one segment; a collapsed line yields several."""
+    mask = unquoted_mask(s)
+    hits = list(SEGMENT_LABEL_RE.finditer(mask))
+    segs = []
+    for i, m in enumerate(hits):
+        end = hits[i + 1].start() if i + 1 < len(hits) else len(s)
+        segs.append((m.group(0), s[m.end():end].strip()))
+    return segs
+
+
 def is_prompt_fence(lines, body):
     has_style = any(lines[k].lstrip().startswith("Style:") for k in body)
     has_cam = any(lines[k].lstrip().startswith("Camera:") for k in body)
+    if has_style and not has_cam:
+        # v2.4.3: a collapsed fence keeps Camera: mid-line; still treat it as a prompt fence so
+        # SINGLE_LINE_COMPRESSED_FENCE (and the other checks) run on it.
+        has_cam = any(len(compressed_labels(lines[k])) >= 2 and "Camera:" in compressed_labels(lines[k])
+                      for k in body)
     return has_style and has_cam
 
 
@@ -312,6 +373,12 @@ def lint_text(text, name="<stdin>"):
         out.append(Finding("ERROR", "HEADER_PRESENT", 1, "no prompt fence (Style: + Camera:) found"))
         return out, 0
     for open_idx, close_idx, body in fences:
+        for k in body:
+            labs = compressed_labels(lines[k])
+            if len(labs) >= 2:
+                out.append(Finding("ERROR", "SINGLE_LINE_COMPRESSED_FENCE", k + 1,
+                                   f"{len(labs)} field labels ({', '.join(labs)}) collapsed onto one line; "
+                                   f"every field label must start on its own new line"))
         hdr = check_header(lines, open_idx, out)
         cam_lines = [k for k in body if lines[k].strip().startswith("Camera:")]
         actual = len(cam_lines)
@@ -448,12 +515,25 @@ def lint_text(text, name="<stdin>"):
             if mb:
                 out.append(Finding("ERROR", "NO_NON_VISIBILITY_PLACEHOLDER", k + 1,
                                    f"non-visibility marker '{mb.group(0)}' inside the fence; omit unseen lines per Rule 4"))
-            elif s.startswith(VISUAL_FIELDS):
-                val = s.split(":", 1)[1].strip()
-                val_no_quotes = QUOTED_TEXT.sub("", val).strip()
-                if NON_VIS_STANDALONE.match(val_no_quotes) or NON_VIS_INLINE.search(val_no_quotes):
-                    out.append(Finding("ERROR", "NO_NON_VISIBILITY_PLACEHOLDER", k + 1,
-                                       f"non-visibility placeholder in '{s.split(":", 1)[0]}:' ('{val}'); omit the entire line per Rule 4"))
+            elif s.startswith(VISUAL_FIELDS) or len(compressed_labels(s)) >= 2:
+                if len(compressed_labels(s)) >= 2:
+                    segs = field_segments(s)
+                else:
+                    segs = [(s.split(":", 1)[0] + ":", s.split(":", 1)[1].strip())]
+                for lab_key, val in segs:
+                    if lab_key not in VISUAL_FIELDS and lab_key != "Dialogue:":
+                        continue
+                    val_no_quotes = QUOTED_TEXT.sub("", val).strip()
+                    flagged = False
+                    if lab_key in VISUAL_FIELDS and (NON_VIS_STANDALONE.match(val_no_quotes) or NON_VIS_INLINE.search(val_no_quotes)):
+                        flagged = True
+                    elif lab_key in CHARACTER_FIELDS and BARE_PLACEHOLDER.match(val_no_quotes):
+                        flagged = True
+                    if flagged:
+                        out.append(Finding("ERROR", "NO_NON_VISIBILITY_PLACEHOLDER", k + 1,
+                                           f"non-visibility placeholder in '{lab_key}' ('{val}'); omit the entire line per Rule 4"))
+                    if lab_key not in VISUAL_FIELDS:
+                        continue
                 for mh in VISUAL_HEDGE.finditer(val_no_quotes):
                     out.append(Finding("WARNING", "NO_VISUAL_HEDGING", k + 1,
                                        f"visual hedging '{mh.group(0)}' in '{s.split(":", 1)[0]}:'; commit to one concrete visual choice inside the fence"))
