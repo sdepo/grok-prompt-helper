@@ -63,13 +63,13 @@ Use an inset only when it answers a question the main panel raises (what is in t
 **Micro-panel & inset discipline:** restrict tiny insets and narrow action strips to one high-contrast focal object
 (an eye, trigger finger, muzzle flash, clenched fist) with minimal or no background, so small panels stay sharp instead of mushy.
 
-## 4. Shot-Progression Menu by Story Function (optional menu, not a fixed sequence)
-- **Establish power gap / scale:** worm's-eye or low wide shot.
-- **Reaction / intimidation:** over-the-shoulder or tight two-shot.
+## 4. Shot-Progression Menu by Story Function (aligns with core SKILL.md Storytelling Camera Selector)
+- **Establish power gap / scale:** moderate low angle or low wide shot (reserve extreme worm's-eye only when explicitly requested).
+- **Reaction / intimidation:** over-the-shoulder (dark, simple foreground shoulder; key face visible) or tight two-shot.
 - **Key object / restraint / contact:** extreme close-up (ECU) or side-profile detail.
-- **Dominance / vulnerability:** high-angle looking down.
-- **Release / aftermath / transition:** wide or exterior pull-back.
-Choose by what the beat does. Never repeat the same distance + height + angle on adjacent panels; on 4-panel pages,
+- **Dominance / vulnerability:** moderate high angle looking down (reserve extreme top-down only when explicitly requested).
+- **Release / aftermath / transition:** wide environmental or exterior pull-back.
+Choose by what the beat does (defaulting to eye-level 3/4 view over flat front-facing). Avoid accidental adjacent repeats of distance + height + angle; on 4-panel pages,
 at most 1 medium front-facing / straight-on panel (core Rule 3).
 
 ## 5. Beat-Driven Multi-Page Pacing
