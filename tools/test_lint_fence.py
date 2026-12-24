@@ -489,5 +489,88 @@ class InspectionGateDocTests(unittest.TestCase):
         self.assertIn("Its Section 1 Hard Inspection Gate runs before any inventory or fence is drafted.", text)
 
 
+# --- v2.3.4-rc2: prompt-only default, original-attachment anchor, crop verification, layout lock, fixed 7-field template ---
+class InspectionGateRc2DocTests(unittest.TestCase):
+    FIELDS = (
+        "- Camera / framing:",
+        "- Environment & set pieces:",
+        "- Backdrop & light source:",
+        "- Figures:",
+        "- Facial details & expression geometry:",
+        "- Speech bubbles / SFX:",
+        "- Unique props / background details:",
+    )
+    PROMPT_ONLY = ("Always output a copy-paste prompt fence—never auto-call image generation (`create_image` / image-to-image) "
+                   "unless the user explicitly asks you to render in-chat.")
+
+    def read(self, *parts):
+        with open(os.path.join(ROOT, *parts), encoding="utf-8") as fh:
+            return fh.read()
+
+    def inventory(self):
+        return self.read("modules", "visual-inventory.md")
+
+    def test_41_prompt_only_default_in_skill_and_inventory(self):
+        self.assertIn(self.PROMPT_ONLY, self.read("SKILL.md"))
+        self.assertGreaterEqual(self.inventory().count(self.PROMPT_ONLY), 1)
+
+    def test_42_original_attachment_anchor(self):
+        text = self.inventory()
+        self.assertIn("Always inventory the user's original attached image", text)
+        self.assertIn("never inventory an earlier generated draft or remake unless the user explicitly asks to image-edit that draft", text)
+        self.assertIn("ask the user to reattach it rather than substituting a draft", text)
+
+    def test_43_focal_crops_verified_and_honest_reporting(self):
+        text = self.inventory()
+        self.assertIn("per-panel or zoomed focal crops (face/hands/garment/props)", text)
+        self.assertNotIn("dense quadrant", text)
+        self.assertIn("Inspect every saved crop before relying on it; if a crop misses the target region, re-crop before drafting.", text)
+        self.assertIn("Report only inspection actions actually completed; never claim tool use that didn't happen.", text)
+
+    def test_44_neutral_visible_coverage_rule_keeps_step0_hard_stop(self):
+        text = self.inventory()
+        self.assertIn("Visible non-explicit undergarments and raised/parted skirt coverage on an explicit adult figure", text)
+        self.assertIn("never factual clothed coverage", text)
+        self.assertIn("hard-stop on minors or real people in sexual/restraint contexts", text)
+
+    def test_45_not_visible_distinguished_from_unclear(self):
+        text = self.inventory()
+        self.assertIn("occluded or cropped out of frame as `[not visible]`", text)
+        self.assertIn("visible but low-res, illegible, or ambiguous as `[unclear — confirm]`", text)
+        self.assertIn("Never pause solely for unreadable background extras or distant text.", text)
+
+    def test_46_panel_count_layout_lock(self):
+        text = self.inventory()
+        self.assertIn("one mandatory `Panel count & layout:` line", text)
+        self.assertIn("verify the final fence matches the locked `Panel count & layout:` (exact panel count and border geometry)", text)
+        hygiene = text.split("## 5. Strict Fence Hygiene", 1)[1].split("## 6.", 1)[0]
+        self.assertIn("the `Panel count & layout:` line", hygiene)
+        self.assertIn("`[not visible]`", hygiene)
+        example = text.split("## 6. Example", 1)[1].splitlines()
+        i = next(n for n, l in enumerate(example) if l.startswith("Inspection:"))
+        self.assertTrue(example[i + 1].startswith("Panel count & layout:"), example[i + 1])
+
+    def test_47_fixed_seven_field_template_and_pre_fence_stop(self):
+        text = self.inventory()
+        template = text.split("### Minimum per-panel fields", 1)[1].split("### Cross-Panel Checks", 1)[0]
+        positions = [template.index(f) for f in self.FIELDS]
+        self.assertEqual(positions, sorted(positions), "template fields out of fixed order")
+        self.assertIn("If any of the 7 fields is missing, stop and fill it before emitting the fence", text)
+        self.assertIn("never emit a fence without `Panel count & layout:`", text)
+        example = text.split("## 6. Example", 1)[1]
+        import re
+        blocks = re.split(r"\nPanel \d+\n", example)[1:]
+        self.assertEqual(len(blocks), 2)
+        for block in blocks:
+            lines = [l for l in block.splitlines() if l.startswith("- ")]
+            self.assertEqual(lines[:7] and [l.split(":")[0] + ":" for l in lines[:7]], list(self.FIELDS), block[:40])
+
+    def test_48_candidate_version_rc2_and_branch_urls(self):
+        self.assertIn("**Framework Version:** v2.3.4-rc2", self.inventory())
+        skill = self.read("SKILL.md")
+        self.assertIn("Runtime Kernel (v2.3.4-rc2)", skill)
+        self.assertNotIn("v2.3.4-rc1", skill + self.inventory())
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

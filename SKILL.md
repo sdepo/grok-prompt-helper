@@ -3,9 +3,9 @@ name: grok-prompt-helper
 description: Freeze-frame Grok Imagine prompts for standalone images, reference remixes, mini-comics, major-beats adaptations, and multi-page manga. Runtime kernel (v2.3 modular).
 ---
 
-# grok-prompt-helper — Runtime Kernel (v2.3.4-rc1)
+# grok-prompt-helper — Runtime Kernel (v2.3.4-rc2)
 
-**Framework Version:** v2.3.4-rc1 · **Project Version:** v0.1 (template project)
+**Framework Version:** v2.3.4-rc2 · **Project Version:** v0.1 (template project)
 
 ## Activation Fetch & Scope/Mode Router (Turn 1)
 Fetch this `SKILL.md` on load/reload. Then pick the scope and **eagerly fetch the matching mode file on Turn 1**:
@@ -21,6 +21,7 @@ Fetch this `SKILL.md` on load/reload. Then pick the scope and **eagerly fetch th
 - Fetch `https://raw.githubusercontent.com/sdepo/grok-prompt-helper/v2.3.4-inspection-gate/modules/visual-inventory.md` ONLY when the user attaches an existing page/spread/image and asks for a faithful remake or close reproduction (not normal character-reference attachments).
   Its Section 1 Hard Inspection Gate runs before any inventory or fence is drafted.
   Deep reference (roles, routing, templates, Post-Gen QC): `reference/framework-reference.md`, only when needed.
+- **Prompt-only default:** Always output a copy-paste prompt fence—never auto-call image generation (`create_image` / image-to-image) unless the user explicitly asks you to render in-chat.
 - Active Project Root: copy `project/` to `projects/<name>/` per story. Paste-in mode: the chat bible/locks play that role; `project/` stays blank.
 
 ## Stop-and-Ask Triggers (before drafting any fence)
