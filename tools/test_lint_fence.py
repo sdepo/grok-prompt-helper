@@ -478,7 +478,7 @@ class InspectionGateDocTests(unittest.TestCase):
             self.assertIn(needle, text, needle)
         self.assertNotIn("Do not pause after the inventory unless", text)
         example = text.split("## 6. Example", 1)[1]
-        self.assertIn("Inspection: zoomed/cropped Panels 1", example)
+        self.assertIn("Inspection: 5 reads: grid", example)
 
     def test_39_single_image_reference_section_requires_close_inspection(self):
         text = self.read("modes", "single-image.md")
@@ -523,7 +523,8 @@ class InspectionGateRc2DocTests(unittest.TestCase):
     def test_43_focal_crops_verified_and_honest_reporting(self):
         text = self.inventory()
         # rc3 replaced the rc2 "per-panel or zoomed focal crops" wording with the bounded 2-Stage Crop Pass (test_49).
-        self.assertIn("**2-Stage Crop Pass**", text)
+        # rc4 renamed it the Grid-First 2-Stage Crop Pass (test_55).
+        self.assertIn("**Grid-First 2-Stage Crop Pass**", text)
         self.assertNotIn("dense quadrant", text)
         self.assertIn("Inspect every saved crop before relying on it; if a crop misses the target region, re-crop before drafting.", text)
         self.assertIn("Report only inspection actions actually completed; never claim tool use that didn't happen.", text)
@@ -566,12 +567,13 @@ class InspectionGateRc2DocTests(unittest.TestCase):
             lines = [l for l in block.splitlines() if l.startswith("- ")]
             self.assertEqual(lines[:7] and [l.split(":")[0] + ":" for l in lines[:7]], list(self.FIELDS), block[:40])
 
-    def test_48_candidate_version_rc3_and_branch_urls(self):
-        self.assertIn("**Framework Version:** v2.3.4-rc3", self.inventory())
+    def test_48_candidate_version_rc4_and_branch_urls(self):
+        self.assertIn("**Framework Version:** v2.3.4-rc4", self.inventory())
         skill = self.read("SKILL.md")
-        self.assertIn("Runtime Kernel (v2.3.4-rc3)", skill)
+        self.assertIn("Runtime Kernel (v2.3.4-rc4)", skill)
         self.assertNotIn("v2.3.4-rc1", skill + self.inventory())
         self.assertNotIn("v2.3.4-rc2", skill + self.inventory())
+        self.assertNotIn("v2.3.4-rc3", skill + self.inventory())
 
 
 # --- v2.3.4-rc3: 2-stage crop pass, primary panels vs. overlapping insets, pose/coverage carry, bracketed-marker ban ---
@@ -590,18 +592,11 @@ class InspectionGateRc3DocTests(unittest.TestCase):
     def test_49_bounded_two_stage_crop_pass(self):
         s1 = self.section("## 1. Fresh Observation Pass", "## 2.")
         self.assertNotIn("per-panel or zoomed focal crops", s1)
-        self.assertIn("**2-Stage Crop Pass**", s1)
-        self.assertIn("**Stage 1 (mandatory):** crop each primary panel and each overlapping inset individually", s1)
-        self.assertIn("**Stage 2 (bounded tight focal crops):**", s1)
-        for target in (
-            "(1) each foreground figure's **face**",
-            "(2) **hands touching props**",
-            "(3) **lower-body pose/coverage edges**",
-            "(4) **any dense shattering/impact inset or small SFX**",
-        ):
-            self.assertIn(target, s1, target)
-        self.assertIn("~2–3 crops per foreground figure", s1)
-        self.assertIn("+ 1 for the densest inset; skip background figures unless plot-critical", s1)
+        self.assertIn("**Grid-First 2-Stage Crop Pass**", s1)
+        # rc4 replaced the rc3 Stage 1/Stage 2 wording with the Grid-First pass (tests 55-57).
+        self.assertIn("**Stage 1 — Per-Panel / Inset Raw Crops (mandatory):**", s1)
+        self.assertIn("**Stage 2 — Bounded Tight Focal Crops:**", s1)
+        self.assertIn("Skip background figures unless plot-critical", s1)
         self.assertIn("Inspect every saved crop before relying on it; if a crop misses the target region, re-crop before drafting.", s1)
         self.assertIn("Report only inspection actions actually completed; never claim tool use that didn't happen.", s1)
         self.assertIn("Identify ambiguous props/objects using surrounding context (e.g., ceramic shards + wet mop + crash SFX).", s1)
@@ -626,16 +621,86 @@ class InspectionGateRc3DocTests(unittest.TestCase):
 
     def test_53_bracketed_markers_banned_inside_fence(self):
         s5 = self.section("## 5. Strict Fence Hygiene", "## 6.")
-        self.assertIn(
-            "Inside the fence, NEVER write bracketed markers (`[not visible]`, `[not clearly visible]`, `[unclear — confirm]`)"
-            "—omit occluded or out-of-frame fields per Rule 4 (Visibility Filter) instead.",
-            s5,
-        )
+        # rc4 broadened the rc3 bracket-only ban into a semantic ban (test_60).
+        for marker in ("[not visible]", "[not clearly visible]", "[unclear — confirm]"):
+            self.assertIn(chr(96) + marker + chr(96), s5, marker)
 
     def test_54_rc3_logic_stays_out_of_kernel(self):
         skill = self.read("SKILL.md")
-        self.assertIn("Runtime Kernel (v2.3.4-rc3)", skill)
+        self.assertIn("Runtime Kernel (v2.3.4-rc4)", skill)
         for needle in ("2-Stage Crop Pass", "small overlapping inset", "not clearly visible"):
+            self.assertNotIn(needle, skill, needle)
+
+
+# --- v2.3.4-rc4: grid-first crop pass, crop sizing/upscale, soft budget, Inspection audit trail, semantic non-visibility ban ---
+class InspectionGateRc4DocTests(unittest.TestCase):
+    def read(self, *parts):
+        with open(os.path.join(ROOT, *parts), encoding="utf-8") as fh:
+            return fh.read()
+
+    def inventory(self):
+        return self.read("modules", "visual-inventory.md")
+
+    def section(self, start, end):
+        text = self.inventory()
+        return text.split(start, 1)[1].split(end, 1)[0]
+
+    def test_55_grid_first_pass(self):
+        s1 = self.section("## 1. Fresh Observation Pass", "## 2.")
+        self.assertIn("**Grid-First 2-Stage Crop Pass**", s1)
+        self.assertIn("**Grid Pass (mandatory first read):** save and open 1 preview copy with a **100 px numbered coordinate grid**", s1)
+        self.assertIn("so every crop box is measured", s1)
+
+    def test_56_stage1_raw_crops_and_stage2_upscale(self):
+        s1 = self.section("## 1. Fresh Observation Pass", "## 2.")
+        self.assertIn("**Stage 1 — Per-Panel / Inset Raw Crops (mandatory):**", s1)
+        self.assertIn("padded (~10–20%) roughly square **`400–800 px`** raw crops of every primary panel", s1)
+        self.assertIn("and every overlapping inset", s1)
+        self.assertIn("Split or pad wide thin strips; never pack crops into a contact sheet; keep raw pixels untouched as the source of truth.", s1)
+        self.assertIn("**Stage 2 — Bounded Tight Focal Crops:**", s1)
+        self.assertIn("**2× Lanczos upscale** to tiny crops under 300 px", s1)
+
+    def test_57_coverage_floor_soft_budget_and_reconcile(self):
+        s1 = self.section("## 1. Fresh Observation Pass", "## 2.")
+        self.assertIn("minimum coverage floor of **at least 1 tight focal crop per active foreground figure**", s1)
+        self.assertIn("+ **every hand-to-prop contact**", s1)
+        self.assertIn("**lower-body pose/coverage edges**", s1)
+        self.assertIn("**any dense shattering/impact inset or small SFX/lettering**", s1)
+        self.assertIn("**Coverage & Soft Budget:** treat **~8–10 `read_file` calls total** (including the grid and any gamma-lifted copy) as a soft budget.", s1)
+        self.assertIn("Before drafting, reconcile the inspected regions against the panel inventory", s1)
+        self.assertIn("unresolved narrative-critical details are prioritized over easy regions", s1)
+
+    def test_58_optional_gamma_helper_without_median_rgb(self):
+        text = self.inventory()
+        self.assertIn("**Optional Dark-Scene Color Helper (0–1 read):**", text)
+        self.assertIn("**gamma-lifted copy (`gamma ≈ 1.8`)**", text)
+        self.assertIn("raw crops remain the sole source of truth for palette, lighting, and mood", text)
+        self.assertNotIn("median rgb", text.lower())
+
+    def test_59_inspection_concrete_audit_trail(self):
+        s2 = self.section("## 2. Compact Structured Markdown Bullets", "### Minimum per-panel fields")
+        self.assertIn("**exact count and concrete names of only the crops actually opened** via `read_file`", s2)
+        self.assertIn("Inspection: 9 reads: grid, P1_inset, P2_main, P3_bottom, P1_impact_2x, P2_center_face, P2_center_lower, P2_man_face, P2_hands_2x", s2)
+        self.assertIn('Never use vague summaries (e.g., "key regions", "main figures"), and never list a crop that was not actually opened.', s2)
+        s5 = self.section("## 5. Strict Fence Hygiene", "## 6.")
+        self.assertIn("must follow the Section 2 audit-trail rule", s5)
+        example = self.inventory().split("## 6. Example", 1)[1]
+        line = next(l for l in example.splitlines() if l.startswith("Inspection:"))
+        self.assertRegex(line, r"^Inspection: \d+ reads: grid(, \S+)+$")
+        self.assertNotIn("zoomed/cropped Panels", self.inventory())
+
+    def test_60_semantic_non_visibility_ban_inside_fence(self):
+        s5 = self.section("## 5. Strict Fence Hygiene", "## 6.")
+        self.assertIn("NEVER write any placeholder or commentary whose sole job is saying something isn't visible or is uncertain", s5)
+        for needle in ("`[not visible]`", "`[not clearly visible]`", "`[unclear — confirm]`",
+                       "`Hands: not fully visible`", '"hidden"', '"obscured"', '"out of frame"'):
+            self.assertIn(needle, s5, needle)
+        self.assertIn("Omit the entire line completely per Rule 4 (Visibility Filter).", s5)
+
+    def test_61_rc4_rules_stay_out_of_kernel(self):
+        skill = self.read("SKILL.md")
+        self.assertIn("Runtime Kernel (v2.3.4-rc4)", skill)
+        for needle in ("Grid Pass", "coordinate grid", "Lanczos", "gamma", "read_file", "audit-trail", "gamma-lifted"):
             self.assertNotIn(needle, skill, needle)
 
 

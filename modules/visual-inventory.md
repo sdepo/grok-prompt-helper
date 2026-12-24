@@ -1,6 +1,6 @@
 # Opt-in Module — Reference Remake Visual Inventory
 
-**Framework Version:** v2.3.4-rc3
+**Framework Version:** v2.3.4-rc4
 **Status:** opt-in. Load only when the user attaches an existing page, spread, or image **and** asks for a faithful remake or close reproduction.
 Normal character-reference attachments (identity, outfit, or pose references) do not load this module; they stay on mode S Section 4.
 Load with core `SKILL.md` + the active mode file. Core Step 0 gate, grammar, evidence header, Rules 1–10, and Surgical Fixes always apply.
@@ -12,12 +12,19 @@ Load with core `SKILL.md` + the active mode file. Core Step 0 gate, grammar, evi
 - Always output a copy-paste prompt fence—never auto-call image generation (`create_image` / image-to-image) unless the user explicitly asks you to render in-chat.
 - **Hard Inspection Gate (before writing any inventory or fence):** the initial inline preview in the conversation does not count as having inspected the image.
   - If the runtime has an image-inspection, zoom, or crop tool (e.g., `view_image` or a Python crop/zoom), call it first: inspect the full image,
-    then run this bounded **2-Stage Crop Pass**:
-    - **Stage 1 (mandatory):** crop each primary panel and each overlapping inset individually, checking exact panel count, borders, inset placement,
-      bubble shapes/fills, and background props.
-    - **Stage 2 (bounded tight focal crops):** crop tight on (1) each foreground figure's **face**, (2) **hands touching props**,
-      (3) **lower-body pose/coverage edges**, and (4) **any dense shattering/impact inset or small SFX**. Keep it to ~2–3 crops per foreground figure
-      + 1 for the densest inset; skip background figures unless plot-critical.
+    then run this bounded **Grid-First 2-Stage Crop Pass**:
+    - **Grid Pass (mandatory first read):** save and open 1 preview copy with a **100 px numbered coordinate grid**, so every crop box is measured
+      rather than guessed blindly.
+    - **Stage 1 — Per-Panel / Inset Raw Crops (mandatory):** take individual padded (~10–20%) roughly square **`400–800 px`** raw crops of every primary panel
+      and every overlapping inset, checking exact panel count, borders, inset placement, bubble shapes/fills, and background props.
+      Split or pad wide thin strips; never pack crops into a contact sheet; keep raw pixels untouched as the source of truth.
+    - **Stage 2 — Bounded Tight Focal Crops:** meet a minimum coverage floor of **at least 1 tight focal crop per active foreground figure**
+      + **every hand-to-prop contact**, plus **lower-body pose/coverage edges** and **any dense shattering/impact inset or small SFX/lettering**.
+      Apply a **2× Lanczos upscale** to tiny crops under 300 px. Skip background figures unless plot-critical.
+    - **Optional Dark-Scene Color Helper (0–1 read):** on dark-on-dark color scenes, inspect 1 separate read-only, mildly **gamma-lifted copy (`gamma ≈ 1.8`)**
+      strictly for hidden structure/seams; raw crops remain the sole source of truth for palette, lighting, and mood.
+  - **Coverage & Soft Budget:** treat **~8–10 `read_file` calls total** (including the grid and any gamma-lifted copy) as a soft budget.
+    Before drafting, reconcile the inspected regions against the panel inventory, so unresolved narrative-critical details are prioritized over easy regions.
   - Inspect every saved crop before relying on it; if a crop misses the target region, re-crop before drafting.
   - Identify ambiguous props/objects using surrounding context (e.g., ceramic shards + wet mop + crash SFX).
   - Report only inspection actions actually completed; never claim tool use that didn't happen.
@@ -33,7 +40,11 @@ Load with core `SKILL.md` + the active mode file. Core Step 0 gate, grammar, evi
 ## 2. Compact Structured Markdown Bullets (not JSON)
 Use short nested Markdown bullets. Never use JSON (it wastes tokens and its syntax can leak into the fence).
 - Start the inventory with one `Inspection:` proof line naming the tool and crops used, or stating that no zoom tool was available and a 2nd close-read
-  pass was run (e.g., `Inspection: zoomed/cropped Panels 1–2 via view_image` or `Inspection: no zoom tool available; 2nd close-read pass on full image`).
+  pass was run.
+  When a zoom/crop tool was used, `Inspection:` reports the **exact count and concrete names of only the crops actually opened** via `read_file`
+  (e.g., `Inspection: 9 reads: grid, P1_inset, P2_main, P3_bottom, P1_impact_2x, P2_center_face, P2_center_lower, P2_man_face, P2_hands_2x`);
+  without a tool, write e.g. `Inspection: no zoom tool available; 2nd close-read pass on full image`.
+  Never use vague summaries (e.g., "key regions", "main figures"), and never list a crop that was not actually opened.
 - Directly below it, add one mandatory `Panel count & layout:` line locking the exact panel count and border geometry
   (e.g., `Panel count & layout: 2 panels: full-width top panel + full-width bottom close-up`).
   Distinguish primary panels from small overlapping insets, with each inset's relative size and position
@@ -92,11 +103,12 @@ Never silently override the user's requested page format.
 Strip all inventory headings, the `Inspection:` line, the `Panel count & layout:` line, panel labels, Left/Right Page labels, spine/gutter notes, advisories, `[not visible]`, and `[unclear — confirm]` markers
 out of the copy-paste prompt fence so none of them render as text in Grok Imagine. Inside the fence, speech-bubble text goes only in `Dialogue:`
 (with a brief placement cue), and the layout uses the mode's plain tier/zone cues.
-Inside the fence, NEVER write bracketed markers (`[not visible]`, `[not clearly visible]`, `[unclear — confirm]`)—omit occluded or out-of-frame fields per Rule 4 (Visibility Filter) instead.
+Inside the fence, NEVER write any placeholder or commentary whose sole job is saying something isn't visible or is uncertain—neither bracketed markers (`[not visible]`, `[not clearly visible]`, `[unclear — confirm]`) nor plain prose (e.g., `Hands: not fully visible`, "hidden", "obscured", "out of frame"). Omit the entire line completely per Rule 4 (Visibility Filter).
+The `Inspection:` line stays outside the fence and must follow the Section 2 audit-trail rule: exact count and concrete names of only the crops actually opened.
 
 ## 6. Example — 2-Panel Inventory (expected density)
 ```text
-Inspection: zoomed/cropped Panels 1–2 via view_image
+Inspection: 5 reads: grid, P1_main, P2_main, P1_woman_face, P2_man_face
 Panel count & layout: 2 panels: full-width top panel + full-width bottom close-up
 
 Panel 1
