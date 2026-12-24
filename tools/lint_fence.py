@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""lint_fence.py - mechanical validator for grok-prompt-helper prompt fences (v2.3.2).
+"""lint_fence.py - mechanical validator for grok-prompt-helper prompt fences (v2.4.0).
 
 Pure Python 3 standard library. Usage:
     python3 tools/lint_fence.py FILE [FILE ...]
@@ -31,6 +31,9 @@ RULES = [
     "CHARACTER_GENDER_CUE (advisory warning)",
     "CHARACTER_DRIFT_MUTATION (advisory warning)",
     "CROP_VISIBILITY_MISMATCH (advisory warning)",
+    "NO_NON_VISIBILITY_PLACEHOLDER",
+    "NO_VISUAL_HEDGING (advisory warning)",
+    "NO_VAGUE_CROWD_COUNT (advisory warning)",
 ]
 
 FENCE_RE = re.compile(r"^\s*(```|~~~)")
@@ -72,7 +75,26 @@ LOWER_BODY_ITEM = re.compile(
 FRONT_CUE = re.compile(r"(straight[- ]on|front[- ]facing|front view|frontal|facing the (camera|viewer)|face[- ]on|head[- ]on)", re.I)
 NOT_FRONT = re.compile(r"(rear|from behind|back view|\bback\b|over[- ]the[- ]shoulder|over[- ]shoulder|three[- ]quarter|3/4|profile|side view|from the side)", re.I)
 MEDIUM_SHOT = re.compile(r"\bmedium\b(?![- ](wide|long|close))", re.I)
-REPEAT_OK = re.compile(r"\[Repeat justified:[^\]]+\]", re.I)
+REPEAT_OK = re.compile(r"\[Repeat justified(?::[^\]]*)?\]", re.I)
+LAYOUT_PANELS_RE = re.compile(r"\b(\d+)\s+panels?\b", re.I)
+QUOTED_TEXT = re.compile(r'"[^"]*"|\u201c[^\u201d]*\u201d')
+VISUAL_FIELDS = ("Camera:", "Scene:", "Character:", "Clothes:", "Hands:", "Expression:", "Pose:", "Location:", "Atmosphere:")
+NON_VIS_BRACKET = re.compile(
+    r"\[(?:not(?:\s+(?:clearly|fully|completely))?\s+visible|none\s+visible|unclear(?:\s*[\u2014\u2013-]\s*confirm)?)\]", re.I)
+NON_VIS_STANDALONE = re.compile(
+    r"^(?:none\s+visible|not(?:\s+(?:clearly|fully|completely))?\s+visible|hidden|obscured|out\s+of\s+frame)"
+    r"(?:\s+(?:in\s+(?:this\s+)?(?:crop|frame|shot|panel)|from\s+view|by\s+(?:crop|angle|frame)|here))?\.?$", re.I)
+NON_VIS_INLINE = re.compile(
+    r"\b(?:not(?:\s+(?:clearly|fully|completely))?\s+visible|none\s+visible)\b", re.I)
+VISUAL_HEDGE = re.compile(r"\b([A-Za-z][A-Za-z0-9'-]*)\s+or\s+([A-Za-z][A-Za-z0-9'-]*)\b", re.I)
+CROWD_NOUNS = (
+    r"people|persons|figures|women|men|females|males|adults|bystanders|onlookers|"
+    r"students|soldiers|guards|officers|customers|patrons|passengers|villagers|"
+    r"guests|workers|crowd|spectators|diners|commuters|shoppers|pedestrians|"
+    r"travelers|members|bodies"
+)
+VAGUE_CROWD = re.compile(
+    rf"\b(multiple|many|several)\b(?:\s+[A-Za-z-]+){{0,3}}\s+\b({CROWD_NOUNS})\b", re.I)
 PANELS_RE = re.compile(r"Panels:\s*(\d+)\s*/\s*(\d+)")
 MODE_RE = re.compile(r"Mode:\s*(Single-Panel|Multi-Panel)", re.I)
 
@@ -283,10 +305,24 @@ def lint_text(text, name="<stdin>"):
             if mode is None:
                 out.append(Finding("ERROR", "PANEL_COUNT_MATCH", tail[0] + 1,
                                    "Mode: must be Single-Panel or Multi-Panel"))
-            repeat_ok = bool(REPEAT_OK.search(lines[tail[0]] + " " + h["Shots:"]))
+            hdr_blob = " ".join(h.values())
+            after_notes = []
+            for nk in range(close_idx + 1, min(len(lines), close_idx + 7)):
+                ns = lines[nk].strip()
+                if FENCE_RE.match(ns) or ns.startswith("#"):
+                    break
+                after_notes.append(ns)
+            repeat_ok = bool(REPEAT_OK.search(hdr_blob + " " + " ".join(after_notes)))
 
         pre, blocks = panel_blocks(lines, body)
         multi = actual >= 2
+        for pk in pre:
+            ps = lines[pk].strip()
+            if ps and not is_field(ps):
+                ml = LAYOUT_PANELS_RE.search(ps)
+                if ml and int(ml.group(1)) != actual:
+                    out.append(Finding("ERROR", "PANEL_COUNT_MATCH", pk + 1,
+                                       f"layout line declares {ml.group(1)} panel(s) but fence contains {actual} Camera: blocks"))
         page_scene = [k for k in pre if lines[k].strip().startswith("Scene:")]
         if not multi and page_scene:
             # standalone image: Scene: belongs after Camera:
@@ -358,6 +394,24 @@ def lint_text(text, name="<stdin>"):
                     out.append(Finding("WARNING", "CLOTHES_PRESENT_STATE", k + 1,
                                        f"Clothes: contains transition/process wording '{mc.group(0)}'; describe the static visible geometry "
                                        f"(where the fabric sits, bunches, or hangs in the frozen instant)"))
+            mb = NON_VIS_BRACKET.search(s)
+            if mb:
+                out.append(Finding("ERROR", "NO_NON_VISIBILITY_PLACEHOLDER", k + 1,
+                                   f"non-visibility marker '{mb.group(0)}' inside the fence; omit unseen lines per Rule 4"))
+            elif s.startswith(VISUAL_FIELDS):
+                val = s.split(":", 1)[1].strip()
+                val_no_quotes = QUOTED_TEXT.sub("", val).strip()
+                if NON_VIS_STANDALONE.match(val_no_quotes) or NON_VIS_INLINE.search(val_no_quotes):
+                    out.append(Finding("ERROR", "NO_NON_VISIBILITY_PLACEHOLDER", k + 1,
+                                       f"non-visibility placeholder in '{s.split(":", 1)[0]}:' ('{val}'); omit the entire line per Rule 4"))
+                for mh in VISUAL_HEDGE.finditer(val_no_quotes):
+                    out.append(Finding("WARNING", "NO_VISUAL_HEDGING", k + 1,
+                                       f"visual hedging '{mh.group(0)}' in '{s.split(":", 1)[0]}:'; commit to one concrete visual choice inside the fence"))
+                for mvc in VAGUE_CROWD.finditer(val_no_quotes):
+                    before = val_no_quotes[max(0, mvc.start() - 12):mvc.start()]
+                    if not re.search(r"\d", before):
+                        out.append(Finding("WARNING", "NO_VAGUE_CROWD_COUNT", k + 1,
+                                           f"vague uncounted crowd phrase '{mvc.group(0)}'; specify a concrete headcount or tight range (e.g., '~10–12 seated adult women')"))
 
         # CHARACTER_GENDER_CUE / CHARACTER_DRIFT_MUTATION (advisory warnings)
         seen_chars = {}  # normalized name -> (first Character: text, first line idx)
@@ -387,7 +441,7 @@ def lint_text(text, name="<stdin>"):
             seen = {}
             for pno, k, cue, b in cams:
                 key = re.sub(r"\s+", " ", cue.lower())
-                if key in seen:
+                if key in seen and not repeat_ok:
                     out.append(Finding("ERROR", "SHOT_VARIETY", k + 1,
                                        f"panel {pno}: Camera: cue duplicates panel {seen[key]}"))
                 else:

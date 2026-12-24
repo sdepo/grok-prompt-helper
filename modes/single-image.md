@@ -1,10 +1,10 @@
 # Mode S — Standalone Image & Reference Reproduction / Remix
 
-Load with core `SKILL.md`. Core grammar, 4-line evidence header, Step 0 gate (incl. reference images), Rules 1–10, and Surgical Fixes always apply.
-Proof-of-load codes (print one after `Loaded: modes/single-image.md | Code:`): `S1-HERO` · `S2-TWO-SHOT` · `S3-REMIX-LOCK` · `S4-DETAIL-ECU`.
+Load with core `SKILL.md`. Core grammar, 4-line evidence header, Step 0 gate (incl. references), Rules 1–10, prompt-only default, and Surgical Fixes always apply.
+Proof-of-load codes (`Loaded: modes/single-image.md | Code:`): `S1-HERO` · `S2-TWO-SHOT` · `S3-REMIX-LOCK` · `S4-DETAIL-ECU`.
 
 ## 1. Framing Codes
-- `S1-HERO` — one character as the clear focal point; low, eye-level, or high angle chosen for mood; crop stated explicitly.
+- `S1-HERO` — one character as the clear focal point; angle chosen via core Camera Selector (low angle for power, eye-level 3/4 default, high angle for vulnerability); crop stated explicitly.
 - `S2-TWO-SHOT` — two characters in one frame; spatial anchor order (supporting figure first), pairwise height lock in `Pose:`.
 - `S3-REMIX-LOCK` — reference-driven reproduction/remix with PRESERVE/CHANGE lists and aspect-ratio lock (Section 4).
 - `S4-DETAIL-ECU` — extreme close-up on an object, hands, restraint, or contact; describe only what is in the tight crop.
@@ -16,13 +16,8 @@ Aspect ratio: <e.g., 2:3 portrait | 16:9 landscape | 1:1> (remix: match source /
 ```
 
 ## 3. Standalone Prompt Grammar
-Order: `Style:` → `Camera:` → `Scene:` → per character `Character:` `Clothes:` `Hands:` `Expression:` `Dialogue:` `Pose:` → `Location:` → `Atmosphere:`.
-One photographable freeze-frame; state the crop in `Camera:` and apply the Visibility Filter to `Clothes:`, `Hands:`, and `Expression:` together
-(no footwear/lower body in waist/chest-up crops; no wrist grip in a neck-and-shoulders crop unless the crop is widened; no `Expression:` in a hands-only ECU).
-Sequential standalone frames without a reference image rely on the full verbatim `Character:` + `Clothes:` locks in every frame (no backward pointers).
-When a later frame places a removed garment or moved prop onto a surface, mark that surface `"empty"`/`"bare"` in the earlier frames (transfer surfaces only).
-Output the copy-paste text prompt only; do not auto-generate a preview image unless the user asks for one.
-When image-to-image or a reference attachment is used, generate the lead-up frame first and attach it as a visual reference to lock faces, hair, and clothing colors.
+Order: `Style:` → `Camera:` → `Scene:` → per character `Character:` `Clothes:` `Hands:` `Expression:` `Dialogue:` `Pose:` → `Location:` → `Atmosphere:` (→ `Bottom caption:`).
+One photographable freeze-frame; `Camera:` crop governs all visual fields per core Rule 4, and sequential standalone frames follow core Step 0 verbatim locks and pre-transfer surface rules.
 
 Example (`S1-HERO`):
 
@@ -47,18 +42,15 @@ Atmosphere: cold blue night light outside, warm amber light spilling from inside
 
 ## 4. Reference Image Reproduction / Remix (`S3-REMIX-LOCK`)
 1. **Sub-mode (state one):** `Same composition, change X` (keep framing/pose, change named traits) or `Same character, new scene` (keep identity/outfit, new setting/pose/camera).
-2. **Reference roles:** label each supplied image `identity`, `pose`, `outfit`, `composition`, or `style`. If references conflict, state precedence
-   (e.g., `identity > outfit > pose > composition > style`, adjusted to the user's request).
-3. **Observed vs. hidden:** list **Observed details** (visible in the reference) separately from **Hidden/occluded details**
-   (cropped, turned away, covered). Mark unclear regions `[unclear — confirm]`; never invent unseen clothing, anatomy, or props.
-4. **`PRESERVE` vs. `CHANGE`:** PRESERVE lists kept traits briefly (do not fight the reference pixels by re-describing everything);
-   CHANGE lists each changed trait hyper-literally (exact color, garment, position, contact).
-5. **Aspect-Ratio Lock:** `match source` (default) or state the new ratio and whether to crop or outpaint.
-6. **Style note:** recreate pose, composition, and identity — not a specific artist's signature rendering; use a descriptive style instead.
-7. **Gate:** apply core Step 0 canon/age/real-person checks to every person in the reference images.
-8. Fence order (core T20/T21 retakes): `Style:` → reference directive + PRESERVE/KEEP · CHANGE (· FINAL STATE) → `Camera:` → `Scene:` → character blocks → `Atmosphere:`.
+2. **Reference roles:** label each supplied image `identity`, `pose`, `outfit`, `composition`, or `style`, and state precedence if references conflict (e.g., `identity > outfit > pose > composition > style`).
+3. **Observed vs. hidden:** list **Observed details** separately from **Hidden/occluded details**. Mark unclear regions `[unclear — confirm]`; never invent unseen clothing, anatomy, or props. Closely inspect each reference (zoom/crop if a tool is available, else run an explicit second close-read pass); the initial inline preview alone does not count as inspected.
+4. **`PRESERVE` vs. `CHANGE`:** PRESERVE lists kept traits briefly (don't fight reference pixels); CHANGE lists each changed trait hyper-literally.
+5. **Aspect-Ratio Lock:** `match source` (default) or state new ratio and crop/outpaint.
+6. **Style note:** recreate pose, composition, and identity with a descriptive style—not a specific artist's signature rendering.
+7. **Gate:** apply core Step 0 canon/age/real-person checks to every person in reference images.
+8. **Fence order:** `Style:` → reference directive + PRESERVE/KEEP · CHANGE (· FINAL STATE) → `Camera:` → `Scene:` → character blocks → `Atmosphere:`.
 
-Remix skeleton (outside-fence notes first, then header, then fence):
+Remix skeleton (outside-fence notes, then header, then fence):
 ```text
 Sub-mode: Same composition, change X | Refs: #1 identity+composition | Aspect: match source
 Observed: <visible traits> | Hidden/occluded: <regions> [unclear — confirm]
@@ -66,9 +58,7 @@ PRESERVE: <brief kept traits> | CHANGE: <hyper-literal changes>
 ```
 
 ## 5. Single-Image Story Panel (optional)
-When the user wants a standalone comic/story panel rather than a plain illustration, allow 1–2 short speech bubbles
-(`Dialogue:` right after the speaker's `Expression:`, before `Pose:`) plus an optional `Bottom caption:` line for narrative punch.
+For a standalone comic/story panel, allow 1–2 short speech bubbles (`Dialogue:` right after speaker's `Expression:`, before `Pose:`) plus an optional `Bottom caption:`.
 
 ## 6. Fixes After a Render
-Use core **Surgical Post-Render Fixes**: diagnose (`Fix target | Locked`), choose Image-Edit Mode (render attached) or Prompt Regen Mode,
-1–2 changes per pass, 2-strike fallback.
+Use core **Surgical Post-Render Fixes** (diagnose `Fix target | Locked`, Image-Edit Mode vs. Prompt Regen Mode, 1–2 changes, 2-strike fallback).
