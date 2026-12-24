@@ -9,7 +9,8 @@ Proof-of-load codes (`Loaded: modes/single-image.md | Code:`): `S1-HERO` · `S2-
 - `S3-REMIX-LOCK` — reference-driven reproduction/remix with PRESERVE/CHANGE lists and aspect-ratio lock (Section 4).
 - `S4-DETAIL-ECU` — extreme close-up on an object, hands, restraint, or contact; describe only what is in the tight crop.
 
-## 2. Creative Intent Anchor (2–3 lines above the header)
+## 2. Creative Intent Anchor (**OUTSIDE THE COPY-PASTE FENCE**, 2–3 lines above the 4-line header)
+Never put `Intent:` or `Aspect ratio:` inside the prompt fence; Grok Imagine reads them as image text.
 ```text
 Intent: focal point = <subject/detail> | mood = <tone> | lighting contrast = <e.g., warm rim light vs. cold blue fill>
 Aspect ratio: <e.g., 2:3 portrait | 16:9 landscape | 1:1> (remix: match source / crop / outpaint)
@@ -19,7 +20,16 @@ Aspect ratio: <e.g., 2:3 portrait | 16:9 landscape | 1:1> (remix: match source /
 Order: `Style:` → `Camera:` → `Scene:` → per character `Character:` `Clothes:` `Hands:` `Expression:` `Dialogue:` `Pose:` → `Location:` → `Atmosphere:` (→ `Bottom caption:`).
 One photographable freeze-frame; `Camera:` crop governs all visual fields per core Rule 4, and sequential standalone frames follow core Step 0 verbatim locks and pre-transfer surface rules.
 
-Example (`S1-HERO`):
+Example (`S1-HERO`), full 3-part layout: (1) Intent + aspect ratio, (2) 4-line header, (3) the single copy-paste prompt fence (`Style:` → ... → `Atmosphere:`), which follows the header directly:
+
+1. Intent + aspect ratio (**OUTSIDE THE COPY-PASTE FENCE**):
+
+```text
+Intent: focal point = Mara arriving at the garage doorway | mood = tense anticipation | lighting contrast = warm amber interior vs. cold blue night
+Aspect ratio: 2:3 portrait
+```
+
+2. 4-line Pre-Fence Evidence Header (**OUTSIDE THE COPY-PASTE FENCE**):
 
 ```text
 Mode: Single-Panel | Panels: 1/1 (1 distinct Camera: block)

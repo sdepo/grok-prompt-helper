@@ -706,9 +706,9 @@ class V240DocTests(unittest.TestCase):
         skill = self.read("SKILL.md")
         inv = self.read("modules/visual-inventory.md")
         manga = self.read("modes/manga-comic.md")
-        self.assertIn("Runtime Kernel (v2.4.1)", skill)
-        self.assertIn("**Framework Version:** v2.4.1", skill)
-        self.assertIn("**Framework Version:** v2.4.1", inv)
+        self.assertIn("Runtime Kernel (v2.4.2)", skill)
+        self.assertIn("**Framework Version:** v2.4.2", skill)
+        self.assertIn("**Framework Version:** v2.4.2", inv)
         self.assertIn("main/modes/manga-comic.md", skill)
         self.assertIn("main/modes/single-image.md", skill)
         self.assertIn("main/modules/visual-inventory.md", skill)
@@ -862,7 +862,7 @@ class V241DocTests(unittest.TestCase):
         self.assertIn("woman in her mid-20s", skill)
         self.assertIn("aged-up 18+ adult version", skill)
         self.assertIn("depicting any minor", skill)
-        self.assertLessEqual(len(skill.splitlines()), 120, "SKILL.md should stay lean around 115-120 lines")
+        self.assertLessEqual(len(skill.splitlines()), 126, "SKILL.md should stay lean around 120-126 lines")
         for rel in ("examples/EXAMPLE-page-01-spec-and-prompt.md", "examples/EXAMPLE-action-diagonal-page.md",
                     "modes/single-image.md"):
             text = self.read(rel)
@@ -875,6 +875,95 @@ class V241DocTests(unittest.TestCase):
             for line in self.read(rel).splitlines():
                 if "raw.githubusercontent.com/sdepo/grok-prompt-helper/" in line:
                     self.assertIn("grok-prompt-helper/main/", line, rel + ": " + line)
+
+
+# --- v2.4.2: metadata outside the fence, Character metric math, anti-compression batch gate docs ---
+class V242LintTests(unittest.TestCase):
+    H = ("Mode: Single-Panel | Panels: 1/1 (1 distinct Camera: block)\n"
+         "Beats: P1 \"a\" -> a\nShots: P1 eye-level three-quarter medium shot\n"
+         "Omitted (crop/angle/occlusion): none | Scales: none")
+    BODY = ("Style: clean manga linework\nCamera: eye-level three-quarter medium shot\nScene: quiet kitchen\n"
+            "Character: Rina, 25-year-old woman, short black hair, gray eyes, petite adult build\n"
+            "Clothes: white cotton blouse, navy skirt\n"
+            "Pose: standing beside the counter, shoulders level\n")
+
+    def lint(self, text):
+        findings, nf = lint.lint_text(text)
+        return findings
+
+    def test_81_control_passes_clean(self):
+        self.assertEqual(self.lint(doc(self.H, self.BODY)), [])
+
+    def test_82_intent_inside_fence_is_error(self):
+        f = self.lint(doc(self.H, "Intent: focal point = Rina | mood = calm\n" + self.BODY))
+        self.assertIn("METADATA_INSIDE_FENCE", [x.rule for x in f if x.level == "ERROR"])
+        code, out = run(doc(self.H, "Intent: focal point = Rina | mood = calm\n" + self.BODY))
+        self.assertEqual(code, 1, out)
+
+    def test_83_aspect_ratio_inside_fence_is_error(self):
+        f = self.lint(doc(self.H, self.BODY + "Aspect ratio: 2:3 portrait\n"))
+        self.assertIn("METADATA_INSIDE_FENCE", [x.rule for x in f if x.level == "ERROR"])
+        f2 = self.lint(doc(self.H, self.BODY.replace("Scene: quiet kitchen", "Aspect Ratio: 16:9 landscape\nScene: quiet kitchen")))
+        self.assertIn("METADATA_INSIDE_FENCE", [x.rule for x in f2 if x.level == "ERROR"])
+
+    def test_84_intent_and_aspect_outside_fence_pass(self):
+        outside = F + "text\nIntent: focal point = Rina | mood = calm\nAspect ratio: 2:3 portrait\n" + F + "\n\n"
+        text = "# fixture\n\n" + outside + F + "text\n" + self.H + "\n" + F + "\n\n" + F + "text\n" + self.BODY + F + "\n"
+        self.assertEqual(self.lint(text), [])
+        code, out = run_file(os.path.join(ROOT, "modes", "single-image.md"))
+        self.assertEqual(code, 0, out)
+        self.assertIn("0 warning(s)", out)
+
+    def test_85_character_metric_math_warns(self):
+        for meas in ("168 cm", "168cm", "55 kg", "55kg"):
+            body = self.BODY.replace("petite adult build", "petite adult build, " + meas)
+            f = self.lint(doc(self.H, body))
+            warns = [x for x in f if x.rule == "CHARACTER_METRIC_MATH"]
+            self.assertEqual(len(warns), 1, f"{meas}: {[(x.rule, x.msg) for x in f]}")
+            self.assertEqual(warns[0].level, "WARNING")
+            self.assertFalse([x for x in f if x.level == "ERROR"], meas)
+
+    def test_86_metric_math_outside_character_not_flagged(self):
+        body = self.BODY.replace("Scene: quiet kitchen", "Scene: quiet kitchen, a 30 cm wooden cutting board on the counter")
+        self.assertEqual([x for x in self.lint(doc(self.H, body)) if x.rule == "CHARACTER_METRIC_MATH"], [])
+        body2 = self.BODY.replace("petite adult build", "petite adult build with a 5cm-wide ribbon")
+        # "5cm-wide" is still a cm measurement in Character:
+        self.assertEqual(len([x for x in self.lint(doc(self.H, body2)) if x.rule == "CHARACTER_METRIC_MATH"]), 1)
+
+
+class V242DocTests(unittest.TestCase):
+    def read(self, rel):
+        with open(os.path.join(ROOT, rel), "r", encoding="utf-8") as fh:
+            return fh.read()
+
+    def test_87_batch_gate_routing_and_reanchor(self):
+        skill = self.read("SKILL.md")
+        self.assertIn("## Batch Delivery & Output Gate", skill)
+        self.assertIn("**>2 standalone prompts** or **>1 full manga page**", skill)
+        self.assertIn("Delivered: 1–2 of N | Next: ...", skill)
+        self.assertIn("**1-prompt** request goes straight to that 1 full-spec prompt", skill)
+        self.assertIn("Turn 1 and every revision turn", skill)
+        self.assertIn("fetch matching modules alongside the mode file on Turn 1", skill)
+        self.assertIn("lifted/bunched/displaced clothing, underwear/swimwear, skin marks, blush/tears", skill)
+        self.assertIn("failure-triggered", skill)
+        self.assertIn("preserve established character locks, accepted corrections, reference roles, and completed batches", skill)
+        self.assertIn("main/tools/lint_fence.py", skill)
+        self.assertIn("no cm/kg/cup math", skill)
+        self.assertIn("causal/prior-event phrasing", skill)
+        self.assertIn("hanging from the shoulder", skill)
+        self.assertLess(skill.index("## Batch Delivery & Output Gate"), skill.index("## Mandatory Pre-Fence Evidence Header"))
+        self.assertLessEqual(len(skill.splitlines()), 126)
+
+    def test_88_single_image_outside_fence_layout_and_manga_batch_note(self):
+        single = self.read("modes/single-image.md")
+        self.assertGreaterEqual(single.count("OUTSIDE THE COPY-PASTE FENCE"), 3)
+        self.assertIn("Never put \x60Intent:\x60 or \x60Aspect ratio:\x60 inside the prompt fence", single)
+        self.assertIn("full 3-part layout", single)
+        manga = self.read("modes/manga-comic.md")
+        self.assertIn("Batch Delivery & Output Gate", manga)
+        self.assertIn("1 full manga page per turn", manga)
+        self.assertIn("v2.4.2", self.read("README.md"))
+        self.assertNotIn("v2.4.1", self.read("README.md"))
 
 
 if __name__ == "__main__":

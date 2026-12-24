@@ -7,6 +7,7 @@ Proof-of-load codes (`Loaded: modes/manga-comic.md | Code:`): `M1-DOM-TOP` · `M
 1. Core router picks mode M → fetch this file → print proof-of-load.
 2. Short pitch (2–3 sentences) or long story → write the beat outline (Section 2) above the fences; proceed without waiting for approval.
 3. Allocate pages (Section 5) → choose an archetype + modifiers per page (Section 3) → pick shots (Section 4) → assemble fences.
+4. Delivery per turn follows the core `SKILL.md` **Batch Delivery & Output Gate**: keep the outline above the fences, then deliver **1 full manga page per turn** when more than 1 page is requested (or more than 2 standalone highlight frames in mode S grammar), ending with `Delivered: Page 1 of N | Next: Page 2`.
 
 ## 2. Short-Pitch Treatment & Major-Beats Distillation
 **Short pitch:** output a 4–6 line outline above the first fence:

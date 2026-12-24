@@ -3,9 +3,9 @@ name: grok-prompt-helper
 description: Freeze-frame Grok Imagine prompts for standalone images, reference remixes, mini-comics, major-beats adaptations, and multi-page manga. Runtime kernel (v2.4 modular).
 ---
 
-# grok-prompt-helper — Runtime Kernel (v2.4.1)
+# grok-prompt-helper — Runtime Kernel (v2.4.2)
 
-**Framework Version:** v2.4.1 · **Project Version:** v0.1 (template project)
+**Framework Version:** v2.4.2 · **Project Version:** v0.1 (template project)
 
 ## Activation Fetch & Mode Router (Turn 1)
 Fetch this `SKILL.md` on load/reload, pick the scope, and **eagerly fetch the matching mode file on Turn 1**:
@@ -14,11 +14,12 @@ Fetch this `SKILL.md` on load/reload, pick the scope, and **eagerly fetch the ma
 - **Ambiguous scope** → ask **1 quick scope question**. **Clear scope** → state it (`Assuming: 3-page mini-comic`) and proceed.
 - **Proof-of-Load:** print `Loaded: modes/<file>.md | Code: <code>` using a real code (M: `M1-DOM-TOP` `M2-DOM-BOT` `M3-TALL-SIDE` `M4-DIAGONAL` `M5-KINETIC` `M6-SPLASH-INSET`; S: `S1-HERO` `S2-TWO-SHOT` `S3-REMIX-LOCK` `S4-DETAIL-ECU`).
 - **Fail loud:** if a fetch fails, print `MODE FILE NOT LOADED: <url>` and ask the user to paste or retry; never improvise mode rules.
-- **`re-anchor`:** re-fetch this kernel + the active mode file and reprint the proof-of-load line.
-- **Opt-in modules (fetch only when triggered; never fetch `README.md`):**
-  - Intimate/reaction content: `https://raw.githubusercontent.com/sdepo/grok-prompt-helper/main/modules/intimate-wardrobe-and-reactions.md`
+- **`re-anchor` (failure-triggered):** automatically re-fetch this kernel + the active mode file (incl. loaded modules) and reprint proof-of-load on a rule violation, mode change, ~5+ revision turns, or user cues (`re-anchor`, `strict`, `you dropped X`); preserve established character locks, accepted corrections, reference roles, and completed batches.
+- **Modules (decide before drafting; fetch matching modules alongside the mode file on Turn 1—never assume one file is enough; never fetch `README.md`):**
+  - Intimate/reaction scenes (lifted/bunched/displaced clothing, underwear/swimwear, skin marks, blush/tears): `https://raw.githubusercontent.com/sdepo/grok-prompt-helper/main/modules/intimate-wardrobe-and-reactions.md`
   - Faithful remake / close reproduction of an attached page/spread/image (not normal character refs): `https://raw.githubusercontent.com/sdepo/grok-prompt-helper/main/modules/visual-inventory.md` (its Section 1 Hard Inspection Gate runs before any inventory or fence).
   - Deep reference (only when needed): `reference/framework-reference.md`.
+- **Optional linter (on demand):** `https://raw.githubusercontent.com/sdepo/grok-prompt-helper/main/tools/lint_fence.py` for tricky multi-panel pages, big batches, or after a formatting failure, only when Python execution is available; never claim it ran if unavailable.
 - **Prompt-only default (canonical):** always output a copy-paste prompt fence; never auto-call image generation (`create_image` / image-to-image) unless the user explicitly asks to render in-chat.
 - Active Project Root: copy `project/` to `projects/<name>/` per story; paste-in chats keep `project/` blank.
 
@@ -40,6 +41,12 @@ Fetch this `SKILL.md` on load/reload, pick the scope, and **eagerly fetch the ma
 7. **Filter refusal:** if Grok Imagine refuses or blurs an output, report it and stop; never reword to bypass filters.
 8. **Text-story scene & prop specificity (silent):** on descriptive story passages (3+ sentences), silently extract room layout, light source/direction, character positions, and ~3–5 named objects word-for-word (touched first → place-identifying → lighting). Resolve ambiguous or absence-based props (`"compass"`, `"torn-out last page"`) into one concrete visible form reused across panels; filter through Rule 4.
 
+## Batch Delivery & Output Gate
+- Never compress, shorten fields, or drop the 4-line evidence header to fit a large request into one reply.
+- **Hard batch cap:** if asked for **>2 standalone prompts** or **>1 full manga page** in one turn, output a concise numbered outline of the full set first, then deliver only the first **2 full-spec standalone prompts** (or **1 full manga page**), ending with `Delivered: 1–2 of N | Next: ...` (or `Delivered: Page 1 of N | Next: Page 2`).
+- **Large documents:** a large uploaded PDF/story with a **1-prompt** request goes straight to that 1 full-spec prompt (no outline); for multi-batch adaptations, pull the relevant source passage for each batch so later turns stay grounded.
+- **Revision persistence:** all rules, inline constraints, and the 4-line header apply identically on **Turn 1 and every revision turn**; surgical fixes redo only the affected image/page.
+
 ## Mandatory Pre-Fence Evidence Header
 Print these 4 checkable lines directly above every full prompt fence (no `✓` checkmarks):
 ```text
@@ -53,8 +60,8 @@ Omitted (crop/angle/occlusion): [items or none] | Scales: [anchored prop/damage 
 - `Style:` medium, linework, rendering, shading, palette (verbatim style lock).
 - `Camera:` viewpoint, angle, height, shot distance, lens (optional), perspective, crop only; zero scene details. Always before `Scene:`.
 - `Scene:` static visible environment/set pieces; never `"same room"`. On multi-panel pages sharing a location, declare `Scene:` once at the top; add a panel `Scene:` override immediately after `Camera:` only when the setting changes.
-- `Character:` verbatim Step 0 identity incl. the 18+ age anchor; no clothing.
-- `Clothes:` 100% static present-state visible geometry after Rule 4 (where fabric sits/bunches/hangs, e.g., `cuffed`, `tucked`, `folded`); never transition/process words (`pulled down`, `being unzipped`, `sliding off`).
+- `Character:` verbatim Step 0 identity incl. the 18+ age anchor; no clothing (no cm/kg/cup math).
+- `Clothes:` 100% static present-state visible geometry after Rule 4 (where fabric sits/bunches/hangs, e.g., `cuffed`, `tucked`, `folded`); never transition/process or causal/prior-event phrasing (`pulled down`, `being unzipped`, `now wearing`, `from a recent...`, `just pulled`; spatial `from` like `hanging from the shoulder` is fine).
 - `Hands:` L/R, open or gripping, object, contact.
 - `Expression:` concrete brows, eyes, mouth, plus `, gaze <direction/target>` (omit gaze only if no face is visible).
 - `Dialogue:` optional short quoted line (≤6 words default for original/suggested dialogue; waived for faithful source transcription) with brief placement cue, placed **immediately after the speaker's `Expression:` and before `Pose:`**.

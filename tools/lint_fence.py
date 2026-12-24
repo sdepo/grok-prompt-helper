@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""lint_fence.py - mechanical validator for grok-prompt-helper prompt fences (v2.4.1).
+"""lint_fence.py - mechanical validator for grok-prompt-helper prompt fences (v2.4.2).
 
 Pure Python 3 standard library. Usage:
     python3 tools/lint_fence.py FILE [FILE ...]
@@ -36,6 +36,8 @@ RULES = [
     "NO_VAGUE_CROWD_COUNT (advisory warning)",
     "CHARACTER_UNDERAGE_AGE",
     "CHARACTER_BARE_ADULT_NO_AGE (advisory warning)",
+    "METADATA_INSIDE_FENCE",
+    "CHARACTER_METRIC_MATH (advisory warning)",
 ]
 
 FENCE_RE = re.compile(r"^\s*(```|~~~)")
@@ -237,6 +239,12 @@ HUMANOID_CUE = re.compile(
     r"(?:\b(?:woman|women|man|men|girl|girls|boy|boys|lady|ladies|gentleman|female|male|person|human|humanoid|anthro)\b"
     r"|(?:cat|dog|wolf|fox|bunny|rabbit|dragon|horse|bird|owl|bear|lion|tiger|mouse|raccoon)[- ]?(?:girl|boy|woman|man|lady)s?\b"
     r"|\b(?:kemonomimi|demi[- ]?human)\b)", re.I)
+# v2.4.2 METADATA_INSIDE_FENCE (hard ERROR): Intent: / Aspect ratio: (mode S creative intent anchor) belong
+# OUTSIDE the copy-paste fence; inside it, Grok Imagine reads them as image text.
+METADATA_INSIDE = re.compile(r"^(?:Intent|Aspect\s+ratio)\s*:", re.I)
+# v2.4.2 CHARACTER_METRIC_MATH (advisory WARNING, scoped to Character: lines): canon cm/kg/cup math stays
+# outside the fence (Step 0); e.g., "168 cm", "55kg".
+CHARACTER_METRIC = re.compile(r"\b\d+(?:\.\d+)?\s*(?:cm|kg)\b", re.I)
 VAGUE = re.compile(
     r"\b(?:ready|upset|standing normally|final display pose|normal pose|normal expression|neutral pose|"
     r"looking (?:upset|happy|angry|sad)|appropriate(?:ly)? expression)\b", re.I)
@@ -409,6 +417,11 @@ def lint_text(text, name="<stdin>"):
             if not is_field(s) and PANEL_LABEL.match(s):
                 out.append(Finding("ERROR", "LITERAL_PANEL_LABEL", k + 1,
                                    f"literal panel/insert label '{s}' inside the fence; Imagine prints it as text. Use a plain tier/position cue."))
+            mm = METADATA_INSIDE.match(s)
+            if mm:
+                out.append(Finding("ERROR", "METADATA_INSIDE_FENCE", k + 1,
+                                   f"'{mm.group(0)}' metadata inside the copy-paste prompt fence; keep Intent: / Aspect ratio: "
+                                   f"OUTSIDE the fence, above the 4-line evidence header"))
             if SPATIAL_LOCK.match(s):
                 out.append(Finding("ERROR", "NO_SPATIAL_LOCK_LABEL", k + 1,
                                    "Spatial lock: is a planning label; keep spatial tracking internal and out of the prompt"))
@@ -421,6 +434,11 @@ def lint_text(text, name="<stdin>"):
                 if mv:
                     out.append(Finding("ERROR", "NO_VAGUE_SHORTHAND", k + 1,
                                        f"vague shorthand '{mv.group(0)}'; describe visible facial or body geometry"))
+            if s.startswith("Character:"):
+                for mk in CHARACTER_METRIC.finditer(s):
+                    out.append(Finding("WARNING", "CHARACTER_METRIC_MATH", k + 1,
+                                       f"Character: contains measurement '{mk.group(0)}'; keep cm/kg/cup math outside the fence "
+                                       f"and describe build in words"))
             if s.startswith("Clothes:"):
                 for mc in CLOTHES_PROCESS.finditer(s):
                     out.append(Finding("WARNING", "CLOTHES_PRESENT_STATE", k + 1,
