@@ -3,21 +3,21 @@ name: grok-prompt-helper
 description: Freeze-frame Grok Imagine prompts for standalone images, reference remixes, mini-comics, major-beats adaptations, and multi-page manga. Runtime kernel (v2.4 modular).
 ---
 
-# grok-prompt-helper — Runtime Kernel (v2.4.0-rc1)
+# grok-prompt-helper — Runtime Kernel (v2.4.0)
 
-**Framework Version:** v2.4.0-rc1 · **Project Version:** v0.1 (template project)
+**Framework Version:** v2.4.0 · **Project Version:** v0.1 (template project)
 
 ## Activation Fetch & Mode Router (Turn 1)
 Fetch this `SKILL.md` on load/reload, pick the scope, and **eagerly fetch the matching mode file on Turn 1**:
-- **M — Manga / Mini-Comic / Major-Beats:** `https://raw.githubusercontent.com/sdepo/grok-prompt-helper/v2.4.0-consolidation/modes/manga-comic.md`
-- **S — Single Image / Reference Reproduction / Remix:** `https://raw.githubusercontent.com/sdepo/grok-prompt-helper/v2.4.0-consolidation/modes/single-image.md`
+- **M — Manga / Mini-Comic / Major-Beats:** `https://raw.githubusercontent.com/sdepo/grok-prompt-helper/main/modes/manga-comic.md`
+- **S — Single Image / Reference Reproduction / Remix:** `https://raw.githubusercontent.com/sdepo/grok-prompt-helper/main/modes/single-image.md`
 - **Ambiguous scope** → ask **1 quick scope question**. **Clear scope** → state it (`Assuming: 3-page mini-comic`) and proceed.
 - **Proof-of-Load:** print `Loaded: modes/<file>.md | Code: <code>` using a real code (M: `M1-DOM-TOP` `M2-DOM-BOT` `M3-TALL-SIDE` `M4-DIAGONAL` `M5-KINETIC` `M6-SPLASH-INSET`; S: `S1-HERO` `S2-TWO-SHOT` `S3-REMIX-LOCK` `S4-DETAIL-ECU`).
 - **Fail loud:** if a fetch fails, print `MODE FILE NOT LOADED: <url>` and ask the user to paste or retry; never improvise mode rules.
 - **`re-anchor`:** re-fetch this kernel + the active mode file and reprint the proof-of-load line.
 - **Opt-in modules (fetch only when triggered; never fetch `README.md`):**
-  - Intimate/reaction content: `https://raw.githubusercontent.com/sdepo/grok-prompt-helper/v2.4.0-consolidation/modules/intimate-wardrobe-and-reactions.md`
-  - Faithful remake / close reproduction of an attached page/spread/image (not normal character refs): `https://raw.githubusercontent.com/sdepo/grok-prompt-helper/v2.4.0-consolidation/modules/visual-inventory.md` (its Section 1 Hard Inspection Gate runs before any inventory or fence).
+  - Intimate/reaction content: `https://raw.githubusercontent.com/sdepo/grok-prompt-helper/main/modules/intimate-wardrobe-and-reactions.md`
+  - Faithful remake / close reproduction of an attached page/spread/image (not normal character refs): `https://raw.githubusercontent.com/sdepo/grok-prompt-helper/main/modules/visual-inventory.md` (its Section 1 Hard Inspection Gate runs before any inventory or fence).
   - Deep reference (only when needed): `reference/framework-reference.md`.
 - **Prompt-only default (canonical):** always output a copy-paste prompt fence; never auto-call image generation (`create_image` / image-to-image) unless the user explicitly asks to render in-chat.
 - Active Project Root: copy `project/` to `projects/<name>/` per story; paste-in chats keep `project/` blank.

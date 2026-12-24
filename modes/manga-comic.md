@@ -86,6 +86,6 @@ Choose by story function (eye-level 3/4 default over flat front-facing); avoid a
 
 ## 7. Examples
 - `examples/EXAMPLE-page-01-spec-and-prompt.md` — 4-panel asymmetric dominant-bottom page with evidence header:
-  `https://raw.githubusercontent.com/sdepo/grok-prompt-helper/v2.4.0-consolidation/examples/EXAMPLE-page-01-spec-and-prompt.md`
+  `https://raw.githubusercontent.com/sdepo/grok-prompt-helper/main/examples/EXAMPLE-page-01-spec-and-prompt.md`
 - `examples/EXAMPLE-action-diagonal-page.md` — 6-panel diagonal + inset action page with shared `Style:`/`Scene:`/`Atmosphere:`:
-  `https://raw.githubusercontent.com/sdepo/grok-prompt-helper/v2.4.0-consolidation/examples/EXAMPLE-action-diagonal-page.md`
+  `https://raw.githubusercontent.com/sdepo/grok-prompt-helper/main/examples/EXAMPLE-action-diagonal-page.md`

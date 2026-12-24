@@ -1,10 +1,10 @@
-# grok-prompt-helper (v2.4.0-rc1)
+# grok-prompt-helper (v2.4.0)
 
 Freeze-frame **Grok Imagine** prompt framework for standalone images, reference remixes & faithful remakes, 2–4 page mini-comics, major-beats chapter adaptations, and surgical post-render fixes.
 
 ## Quick Start (Grok.com)
 1. Point Grok at the runtime kernel `SKILL.md`:
-   `https://raw.githubusercontent.com/sdepo/grok-prompt-helper/v2.4.0-consolidation/SKILL.md`
+   `https://raw.githubusercontent.com/sdepo/grok-prompt-helper/main/SKILL.md`
 2. Pitch a visual idea, paste a story passage, or attach a reference image.
 3. On Turn 1, `SKILL.md` eagerly loads the matching mode file (`modes/manga-comic.md` or `modes/single-image.md`), prints a proof-of-load line, and delivers a **copy-paste prompt fence** (prompt-only by default—never auto-renders unless asked).
 4. Use `re-anchor` in long chats to reload the kernel + active mode.

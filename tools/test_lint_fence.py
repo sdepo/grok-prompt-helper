@@ -464,7 +464,7 @@ if HERE not in sys.path:
 import lint_fence as lint
 
 
-# --- v2.4.0-rc1: Consolidated linter tests (Repeat justified, non-visibility, A-or-B hedging, vague crowds, panel count) ---
+# --- v2.4.0: Consolidated linter tests (Repeat justified, non-visibility, A-or-B hedging, vague crowds, panel count) ---
 class V240ConsolidationLintTests(unittest.TestCase):
     def test_62_repeat_justified_allows_duplicate_camera_cues(self):
         doc = """
@@ -695,7 +695,7 @@ Atmosphere: harsh overhead lighting
         self.assertEqual(findings2, [], f"concrete counts and non-people phrases should pass clean, got {findings2}")
 
 
-# --- v2.4.0-rc1: Consolidated Doc & Architecture Tests ---
+# --- v2.4.0: Consolidated Doc & Architecture Tests ---
 class V240DocTests(unittest.TestCase):
     def read(self, rel):
         with open(os.path.join(ROOT, rel), "r", encoding="utf-8") as fh:
@@ -705,13 +705,13 @@ class V240DocTests(unittest.TestCase):
         skill = self.read("SKILL.md")
         inv = self.read("modules/visual-inventory.md")
         manga = self.read("modes/manga-comic.md")
-        self.assertIn("Runtime Kernel (v2.4.0-rc1)", skill)
-        self.assertIn("**Framework Version:** v2.4.0-rc1", skill)
-        self.assertIn("**Framework Version:** v2.4.0-rc1", inv)
-        self.assertIn("v2.4.0-consolidation/modes/manga-comic.md", skill)
-        self.assertIn("v2.4.0-consolidation/modes/single-image.md", skill)
-        self.assertIn("v2.4.0-consolidation/modules/visual-inventory.md", skill)
-        self.assertIn("v2.4.0-consolidation/examples/EXAMPLE-action-diagonal-page.md", manga)
+        self.assertIn("Runtime Kernel (v2.4.0)", skill)
+        self.assertIn("**Framework Version:** v2.4.0", skill)
+        self.assertIn("**Framework Version:** v2.4.0", inv)
+        self.assertIn("main/modes/manga-comic.md", skill)
+        self.assertIn("main/modes/single-image.md", skill)
+        self.assertIn("main/modules/visual-inventory.md", skill)
+        self.assertIn("main/examples/EXAMPLE-action-diagonal-page.md", manga)
         self.assertNotIn("v2.3.4-inspection-gate", skill + manga + inv)
         self.assertNotIn("modest bust", skill.lower())
 

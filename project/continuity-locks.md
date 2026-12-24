@@ -1,6 +1,6 @@
 # Continuity Locks — <Project Name>
 
-**Framework Version:** v2.4.0-rc1 · **Project Version:** v0.1
+**Framework Version:** v2.4.0 · **Project Version:** v0.1
 
 > Track clothing state, prop transfers, and visible damage per Panel ID. Copy `project/` to `projects/<name>/` per story.
 

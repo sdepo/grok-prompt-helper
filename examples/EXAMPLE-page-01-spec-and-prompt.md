@@ -1,6 +1,6 @@
-# Example — Page 01 Spec & Copy-Ready Prompt (v2.4.0-rc1)
+# Example — Page 01 Spec & Copy-Ready Prompt (v2.4.0)
 
-**Framework Version:** v2.4.0-rc1 · **Project Version:** v0.1 (example)
+**Framework Version:** v2.4.0 · **Project Version:** v0.1 (example)
 **Purpose:** demonstrate a 4-panel `M2-DOM-BOT` page using shared page-level `Style:`/`Scene:`/`Atmosphere:`, plain-language layout tiers, `Camera:` → `Scene:` override on change, verbatim Step 0 locks, and a chat-style Surgical Post-Render Fix. Text example only.
 
 ## 1. Manuscript Excerpt & Step 0 Cast Locks

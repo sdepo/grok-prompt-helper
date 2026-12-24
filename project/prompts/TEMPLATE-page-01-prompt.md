@@ -1,6 +1,6 @@
 # Page 01 Copy-Ready Prompt — <Project Name>
 
-**Framework Version:** v2.4.0-rc1 · **Project Version:** v0.1
+**Framework Version:** v2.4.0 · **Project Version:** v0.1
 
 ## Multi-Panel Assembly Order (v2.4.0)
 1. 4-line **Pre-Fence Evidence Header** outside the fence (no `✓` checkmarks).
