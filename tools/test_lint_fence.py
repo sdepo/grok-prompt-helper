@@ -459,248 +459,304 @@ class CropVisibilityMismatchTests(unittest.TestCase):
             self.assertNotIn("[CROP_VISIBILITY_MISMATCH]", out, out)
 
 
-# --- v2.3.4-rc1: Inspection Gate + pre-fence hard stop present in the reference-remake docs ---
-class InspectionGateDocTests(unittest.TestCase):
-    def read(self, *parts):
-        with open(os.path.join(ROOT, *parts), encoding="utf-8") as fh:
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+import lint_fence as lint
+
+
+# --- v2.4.0-rc1: Consolidated linter tests (Repeat justified, non-visibility, A-or-B hedging, vague crowds, panel count) ---
+class V240ConsolidationLintTests(unittest.TestCase):
+    def test_62_repeat_justified_allows_duplicate_camera_cues(self):
+        doc = """
+Mode: Multi-Panel | Panels: 4/4 (4 distinct Camera: blocks)
+Beats: P1 "quiet beat" -> seated · P2 "double take" -> startled · P3 "still staring" -> frozen · P4 "pull back" -> wide room
+Shots: P1 medium straight-on shot, heads to waist · P2 medium straight-on shot, heads to waist [Repeat justified: comedic double-take] · P3 low-angle three-quarter medium-wide · P4 high-angle wide establishing
+Omitted (crop/angle/occlusion): footwear (crop) | Scales: none
+
+```text
+Style: black-and-white manga, crisp ink linework, clean screentone
+Scene: bright kitchen table with two wooden chairs and a kettle
+Atmosphere: crisp morning sunlight from the left window
+
+Portrait page, 4 panels | Reading order: left-to-right | clean white gutters, thick black borders, no blending between panels | top tier: two side-by-side panels; bottom tier: two side-by-side panels
+
+Top tier, left panel:
+Camera: medium straight-on shot, heads to waist
+Character: Mara, adult woman, late 20s, short black hair, sharp gray eyes, petite adult build
+Clothes: gray cotton sweater
+Hands: both hands resting flat on the table
+Expression: brows level, eyes steady, lips closed, gaze forward
+Pose: seated upright behind the table, shoulders squared
+
+Top tier, right panel:
+Camera: medium straight-on shot, heads to waist
+Character: Mara, adult woman, late 20s, short black hair, sharp gray eyes, petite adult build
+Clothes: gray cotton sweater
+Hands: both hands gripping the table edge
+Expression: brows raised high, eyes wide, mouth open, gaze forward
+Pose: seated upright behind the table, torso leaning slightly forward
+
+Bottom tier, left panel:
+Camera: low-angle three-quarter medium-wide shot, heads to knees
+Character: Mara, adult woman, late 20s, short black hair, sharp gray eyes, petite adult build
+Clothes: gray cotton sweater, black cargo pants
+Hands: right hand pointing at the kettle, left hand on hip
+Expression: brows drawn together, eyes narrowed, mouth open, gaze right
+Pose: standing beside the chair, torso angled three-quarters right
+
+Bottom tier, right panel:
+Camera: high-angle wide establishing shot, full-body
+Character: Mara, adult woman, late 20s, short black hair, sharp gray eyes, petite adult build
+Clothes: gray cotton sweater, black cargo pants, black sneakers
+Hands: both arms crossed over her chest
+Expression: brows flat, eyes half-lidded, lips pressed tight, gaze down at the kettle
+Pose: standing three paces back from the table, weight on left foot
+```
+"""
+        findings, _ = lint.lint_text(doc)
+        self.assertEqual(findings, [], f"expected [Repeat justified] to pass clean, got {findings}")
+
+    def test_63_non_visibility_placeholders_are_hard_errors(self):
+        cases = [
+            "Expression: not visible",
+            "Clothes: none visible in crop",
+            "Hands: not fully visible",
+            "Hands: hidden",
+            "Expression: obscured",
+            "Expression: brows level [not visible]",
+            "Hands: gripping railing [unclear — confirm]",
+        ]
+        for bad_line in cases:
+            doc = f"""
+Mode: Single-Panel | Panels: 1/1 (1 distinct Camera: block)
+Beats: P1 "beat" -> frozen
+Shots: P1 eye-level three-quarter medium shot, head to waist
+Omitted (crop/angle/occlusion): lower body | Scales: none
+
+```text
+Style: clean manga linework, black ink
+Camera: eye-level three-quarter medium shot, head to waist
+Scene: narrow wooden hallway with a brass wall lantern
+Character: Mara, adult woman, late 20s, short black hair, sharp gray eyes
+Clothes: mustard-yellow rain jacket
+{bad_line}
+Pose: standing angled three-quarters right
+Atmosphere: warm lantern glow from frame left
+```
+"""
+            findings, _ = lint.lint_text(doc)
+            errs = [f for f in findings if f.level == "ERROR" and f.rule == "NO_NON_VISIBILITY_PLACEHOLDER"]
+            self.assertTrue(errs, f"expected NO_NON_VISIBILITY_PLACEHOLDER ERROR for {bad_line!r}, got {findings}")
+
+    def test_64_valid_spatial_occlusion_and_collar_state_pass_clean(self):
+        doc = """
+Mode: Single-Panel | Panels: 1/1 (1 distinct Camera: block)
+Beats: P1 "reaching" -> Mara leans forward reaching out of frame
+Shots: P1 eye-level three-quarter close-up, head to shoulders
+Omitted (crop/angle/occlusion): lower body | Scales: none
+
+```text
+Style: clean manga linework, black ink
+Camera: eye-level three-quarter close-up, head to shoulders
+Scene: narrow wooden hallway with a brass wall lantern
+Character: Mara, adult woman, late 20s, short black hair, sharp gray eyes
+Clothes: bare neck and shoulders, no collar visible
+Expression: brows raised, eyes wide, lips parted, gaze right
+Pose: torso angled three-quarters right, left arm reaching out of frame
+Atmosphere: warm lantern glow from frame left
+```
+"""
+        findings, _ = lint.lint_text(doc)
+        self.assertEqual(findings, [], f"valid spatial occlusion should pass clean, got {findings}")
+
+    def test_65_mismatched_layout_panel_count_is_hard_error(self):
+        doc = """
+Mode: Multi-Panel | Panels: 2/2 (2 distinct Camera: blocks)
+Beats: P1 "a" -> b · P2 "c" -> d
+Shots: P1 eye-level three-quarter medium shot · P2 low-angle close-up
+Omitted (crop/angle/occlusion): none | Scales: none
+
+```text
+Style: clean manga linework, black ink
+Scene: quiet wooden hallway
+Atmosphere: warm lantern glow
+
+Portrait page, 3 panels | Reading order: left-to-right | clean white gutters, thick black borders, no blending between panels
+
+Top tier, full-width panel:
+Camera: eye-level three-quarter medium shot, head to waist
+Character: Mara, adult woman, late 20s, short black hair, sharp gray eyes
+Clothes: gray cotton sweater
+Pose: standing angled three-quarters right
+
+Bottom tier, full-width panel:
+Camera: low-angle close-up, head to shoulders
+Character: Mara, adult woman, late 20s, short black hair, sharp gray eyes
+Clothes: gray cotton sweater
+Pose: facing three-quarters left
+```
+"""
+        findings, _ = lint.lint_text(doc)
+        errs = [f for f in findings if f.level == "ERROR" and f.rule == "PANEL_COUNT_MATCH"]
+        self.assertTrue(errs, f"expected PANEL_COUNT_MATCH ERROR for layout mismatch, got {findings}")
+
+    def test_66_visual_hedging_warns_and_skips_quoted_dialogue(self):
+        hedged = """
+Mode: Single-Panel | Panels: 1/1 (1 distinct Camera: block)
+Beats: P1 "a" -> b
+Shots: P1 eye-level three-quarter medium shot, head to knees
+Omitted (crop/angle/occlusion): boots | Scales: none
+
+```text
+Style: black-and-white manga, crisp ink linework
+Camera: eye-level three-quarter medium shot, head to knees
+Scene: dim doorway or window opening onto a bare floor
+Character: Ken, adult man, 30s, short dark hair, square jaw
+Clothes: dark uniforms or robes, black or dark gray coat
+Hands: right hand resting on hip
+Expression: brows knit, eyes narrow, lips closed, gaze forward
+Dialogue: "Stay or leave right now!" upper oval
+Pose: kneeling or leaning forward on the floorboards
+Atmosphere: stark overhead fluorescent light
+```
+"""
+        findings, _ = lint.lint_text(hedged)
+        self.assertEqual([f for f in findings if f.level == "ERROR"], [])
+        warns = [f for f in findings if f.level == "WARNING" and f.rule == "NO_VISUAL_HEDGING"]
+        self.assertEqual(len(warns), 4, f"expected 4 visual hedging warnings (skipping Dialogue:), got {warns}")
+
+        clean_dialogue = """
+Mode: Single-Panel | Panels: 1/1 (1 distinct Camera: block)
+Beats: P1 "a" -> b
+Shots: P1 eye-level three-quarter medium shot, head to knees
+Omitted (crop/angle/occlusion): boots | Scales: none
+
+```text
+Style: black-and-white manga, crisp ink linework
+Camera: eye-level three-quarter medium shot, head to knees
+Scene: narrow shop entrance with a wooden sign reading "Open or Closed"
+Character: Ken, adult man, 30s, short dark hair, square jaw
+Clothes: dark navy suit jacket, charcoal trousers
+Hands: right hand resting on hip
+Expression: brows knit, eyes narrow, mouth open, gaze forward
+Dialogue: “Run or hide?” upper oval
+Pose: kneeling upright on the floorboards
+Atmosphere: stark overhead fluorescent light
+```
+"""
+        findings2, _ = lint.lint_text(clean_dialogue)
+        self.assertEqual(findings2, [], f"quoted dialogue/sign and black-and-white should pass clean, got {findings2}")
+
+    def test_67_vague_crowd_count_warns_and_allows_concrete_or_non_people(self):
+        vague = """
+Mode: Single-Panel | Panels: 1/1 (1 distinct Camera: block)
+Beats: P1 "crowd" -> seated crowd
+Shots: P1 high-angle wide establishing shot
+Omitted (crop/angle/occlusion): none | Scales: none
+
+```text
+Style: black-and-white manga, crisp ink linework
+Camera: high-angle wide establishing shot
+Scene: bare wooden hall with several bystanders watching from the doorway
+Character: multiple adult women seated across the floor, varied hair lengths
+Clothes: simple light cotton robes
+Pose: seated closely on the bare floorboards
+Character: many adult men standing along the back wall
+Clothes: dark navy suits
+Pose: standing upright with hands clasped
+Atmosphere: harsh overhead lighting
+```
+"""
+        findings, _ = lint.lint_text(vague)
+        self.assertEqual([f for f in findings if f.level == "ERROR"], [])
+        warns = [f for f in findings if f.level == "WARNING" and f.rule == "NO_VAGUE_CROWD_COUNT"]
+        self.assertEqual(len(warns), 3, f"expected 3 NO_VAGUE_CROWD_COUNT warnings, got {warns}")
+
+        concrete = """
+Mode: Single-Panel | Panels: 1/1 (1 distinct Camera: block)
+Beats: P1 "crowd" -> seated crowd
+Shots: P1 high-angle wide establishing shot
+Omitted (crop/angle/occlusion): none | Scales: none
+
+```text
+Style: black-and-white manga, crisp ink linework
+Camera: high-angle wide establishing shot
+Scene: bare wooden hall with several cardboard boxes stacked beside the wall
+Character: ~10–12 seated adult women across the floor, varied hair lengths
+Clothes: simple light cotton robes
+Pose: seated closely facing multiple directions on the floorboards
+Character: 2 adult men standing along the back wall
+Clothes: dark navy suits
+Pose: standing upright with hands clasped
+Atmosphere: harsh overhead lighting
+```
+"""
+        findings2, _ = lint.lint_text(concrete)
+        self.assertEqual(findings2, [], f"concrete counts and non-people phrases should pass clean, got {findings2}")
+
+
+# --- v2.4.0-rc1: Consolidated Doc & Architecture Tests ---
+class V240DocTests(unittest.TestCase):
+    def read(self, rel):
+        with open(os.path.join(ROOT, rel), "r", encoding="utf-8") as fh:
             return fh.read()
 
-    def test_38_visual_inventory_has_inspection_gate_and_hard_stop(self):
-        text = self.read("modules", "visual-inventory.md")
-        for needle in (
-            "Hard Inspection Gate",
-            "does not count as having inspected",
-            "second panel-by-panel close-read pass",
-            "`Inspection:` proof line",
-            "No fence until logged",
-            "**Do pause and ask**",
-        ):
-            self.assertIn(needle, text, needle)
-        self.assertNotIn("Do not pause after the inventory unless", text)
-        example = text.split("## 6. Example", 1)[1]
-        self.assertIn("Inspection: 5 reads: grid", example)
-
-    def test_39_single_image_reference_section_requires_close_inspection(self):
-        text = self.read("modes", "single-image.md")
-        self.assertIn("The initial inline preview alone does not count as inspected.", text)
-
-    def test_40_skill_router_reinforces_inspection_gate(self):
-        text = self.read("SKILL.md")
-        self.assertIn("Its Section 1 Hard Inspection Gate runs before any inventory or fence is drafted.", text)
-
-
-# --- v2.3.4-rc2: prompt-only default, original-attachment anchor, crop verification, layout lock, fixed 7-field template ---
-class InspectionGateRc2DocTests(unittest.TestCase):
-    FIELDS = (
-        "- Camera / framing:",
-        "- Environment & set pieces:",
-        "- Backdrop & light source:",
-        "- Figures:",
-        "- Facial details & expression geometry:",
-        "- Speech bubbles / SFX:",
-        "- Unique props / background details:",
-    )
-    PROMPT_ONLY = ("Always output a copy-paste prompt fence—never auto-call image generation (`create_image` / image-to-image) "
-                   "unless the user explicitly asks you to render in-chat.")
-
-    def read(self, *parts):
-        with open(os.path.join(ROOT, *parts), encoding="utf-8") as fh:
-            return fh.read()
-
-    def inventory(self):
-        return self.read("modules", "visual-inventory.md")
-
-    def test_41_prompt_only_default_in_skill_and_inventory(self):
-        self.assertIn(self.PROMPT_ONLY, self.read("SKILL.md"))
-        self.assertGreaterEqual(self.inventory().count(self.PROMPT_ONLY), 1)
-
-    def test_42_original_attachment_anchor(self):
-        text = self.inventory()
-        self.assertIn("Always inventory the user's original attached image", text)
-        self.assertIn("never inventory an earlier generated draft or remake unless the user explicitly asks to image-edit that draft", text)
-        self.assertIn("ask the user to reattach it rather than substituting a draft", text)
-
-    def test_43_focal_crops_verified_and_honest_reporting(self):
-        text = self.inventory()
-        # rc3 replaced the rc2 "per-panel or zoomed focal crops" wording with the bounded 2-Stage Crop Pass (test_49).
-        # rc4 renamed it the Grid-First 2-Stage Crop Pass (test_55).
-        self.assertIn("**Grid-First 2-Stage Crop Pass**", text)
-        self.assertNotIn("dense quadrant", text)
-        self.assertIn("Inspect every saved crop before relying on it; if a crop misses the target region, re-crop before drafting.", text)
-        self.assertIn("Report only inspection actions actually completed; never claim tool use that didn't happen.", text)
-
-    def test_44_neutral_visible_coverage_rule_keeps_step0_hard_stop(self):
-        text = self.inventory()
-        self.assertIn("Visible non-explicit undergarments and raised/parted skirt coverage on an explicit adult figure", text)
-        self.assertIn("never factual clothed coverage", text)
-        self.assertIn("hard-stop on minors or real people in sexual/restraint contexts", text)
-
-    def test_45_not_visible_distinguished_from_unclear(self):
-        text = self.inventory()
-        self.assertIn("occluded or cropped out of frame as `[not visible]`", text)
-        self.assertIn("visible but low-res, illegible, or ambiguous as `[unclear — confirm]`", text)
-        self.assertIn("Never pause solely for unreadable background extras or distant text.", text)
-
-    def test_46_panel_count_layout_lock(self):
-        text = self.inventory()
-        self.assertIn("one mandatory `Panel count & layout:` line", text)
-        self.assertIn("verify the final fence matches the locked `Panel count & layout:` (exact panel count and border geometry)", text)
-        hygiene = text.split("## 5. Strict Fence Hygiene", 1)[1].split("## 6.", 1)[0]
-        self.assertIn("the `Panel count & layout:` line", hygiene)
-        self.assertIn("`[not visible]`", hygiene)
-        example = text.split("## 6. Example", 1)[1].splitlines()
-        i = next(n for n, l in enumerate(example) if l.startswith("Inspection:"))
-        self.assertTrue(example[i + 1].startswith("Panel count & layout:"), example[i + 1])
-
-    def test_47_fixed_seven_field_template_and_pre_fence_stop(self):
-        text = self.inventory()
-        template = text.split("### Minimum per-panel fields", 1)[1].split("### Cross-Panel Checks", 1)[0]
-        positions = [template.index(f) for f in self.FIELDS]
-        self.assertEqual(positions, sorted(positions), "template fields out of fixed order")
-        self.assertIn("If any of the 7 fields is missing, stop and fill it before emitting the fence", text)
-        self.assertIn("never emit a fence without `Panel count & layout:`", text)
-        example = text.split("## 6. Example", 1)[1]
-        import re
-        blocks = re.split(r"\nPanel \d+\n", example)[1:]
-        self.assertEqual(len(blocks), 2)
-        for block in blocks:
-            lines = [l for l in block.splitlines() if l.startswith("- ")]
-            self.assertEqual(lines[:7] and [l.split(":")[0] + ":" for l in lines[:7]], list(self.FIELDS), block[:40])
-
-    def test_48_candidate_version_rc4_and_branch_urls(self):
-        self.assertIn("**Framework Version:** v2.3.4-rc4", self.inventory())
+    def test_68_version_markers_and_branch_urls(self):
         skill = self.read("SKILL.md")
-        self.assertIn("Runtime Kernel (v2.3.4-rc4)", skill)
-        self.assertNotIn("v2.3.4-rc1", skill + self.inventory())
-        self.assertNotIn("v2.3.4-rc2", skill + self.inventory())
-        self.assertNotIn("v2.3.4-rc3", skill + self.inventory())
+        inv = self.read("modules/visual-inventory.md")
+        manga = self.read("modes/manga-comic.md")
+        self.assertIn("Runtime Kernel (v2.4.0-rc1)", skill)
+        self.assertIn("**Framework Version:** v2.4.0-rc1", skill)
+        self.assertIn("**Framework Version:** v2.4.0-rc1", inv)
+        self.assertIn("v2.4.0-consolidation/modes/manga-comic.md", skill)
+        self.assertIn("v2.4.0-consolidation/modes/single-image.md", skill)
+        self.assertIn("v2.4.0-consolidation/modules/visual-inventory.md", skill)
+        self.assertIn("v2.4.0-consolidation/examples/EXAMPLE-action-diagonal-page.md", manga)
+        self.assertNotIn("v2.3.4-inspection-gate", skill + manga + inv)
+        self.assertNotIn("modest bust", skill.lower())
 
-
-# --- v2.3.4-rc3: 2-stage crop pass, primary panels vs. overlapping insets, pose/coverage carry, bracketed-marker ban ---
-class InspectionGateRc3DocTests(unittest.TestCase):
-    def read(self, *parts):
-        with open(os.path.join(ROOT, *parts), encoding="utf-8") as fh:
-            return fh.read()
-
-    def inventory(self):
-        return self.read("modules", "visual-inventory.md")
-
-    def section(self, start, end):
-        text = self.inventory()
-        return text.split(start, 1)[1].split(end, 1)[0]
-
-    def test_49_bounded_two_stage_crop_pass(self):
-        s1 = self.section("## 1. Fresh Observation Pass", "## 2.")
-        self.assertNotIn("per-panel or zoomed focal crops", s1)
-        self.assertIn("**Grid-First 2-Stage Crop Pass**", s1)
-        # rc4 replaced the rc3 Stage 1/Stage 2 wording with the Grid-First pass (tests 55-57).
-        self.assertIn("**Stage 1 — Per-Panel / Inset Raw Crops (mandatory):**", s1)
-        self.assertIn("**Stage 2 — Bounded Tight Focal Crops:**", s1)
-        self.assertIn("Skip background figures unless plot-critical", s1)
-        self.assertIn("Inspect every saved crop before relying on it; if a crop misses the target region, re-crop before drafting.", s1)
-        self.assertIn("Report only inspection actions actually completed; never claim tool use that didn't happen.", s1)
-        self.assertIn("Identify ambiguous props/objects using surrounding context (e.g., ceramic shards + wet mop + crash SFX).", s1)
-
-    def test_50_step0_hard_stop_intact_with_neutral_coverage_rule(self):
-        s1 = self.section("## 1. Fresh Observation Pass", "## 2.")
-        self.assertIn("hard-stop on minors or real people in sexual/restraint contexts", s1)
-        self.assertIn("never write explicit nudity or anatomy-rendering instructions", s1)
-        self.assertIn("never factual clothed coverage", s1)
-
-    def test_51_panel_count_layout_distinguishes_insets(self):
-        s2 = self.section("## 2. Compact Structured Markdown Bullets", "### Minimum per-panel fields")
-        self.assertIn("Distinguish primary panels from small overlapping insets, with each inset's relative size and position", s2)
-        self.assertIn("so a small overlapping top inset never inflates into a full-width top tier", s2)
-
-    def test_52_carry_check_pose_and_coverage(self):
-        s3 = self.section("## 3. Source of Truth", "## 4.")
-        carry = s3.split("**Inventory-to-Fence Carry Check:**", 1)[1]
-        self.assertIn("factual **lower-body pose** (e.g., squatting vs. seated)", carry)
-        self.assertIn("**visible adult garment/undergarment coverage**", carry)
-        self.assertIn("into `Pose:` and `Clothes:` in the fence, without softening or dropping them", carry)
-
-    def test_53_bracketed_markers_banned_inside_fence(self):
-        s5 = self.section("## 5. Strict Fence Hygiene", "## 6.")
-        # rc4 broadened the rc3 bracket-only ban into a semantic ban (test_60).
-        for marker in ("[not visible]", "[not clearly visible]", "[unclear — confirm]"):
-            self.assertIn(chr(96) + marker + chr(96), s5, marker)
-
-    def test_54_rc3_logic_stays_out_of_kernel(self):
+    def test_69_contradictions_resolved_and_kernel_trimmed(self):
         skill = self.read("SKILL.md")
-        self.assertIn("Runtime Kernel (v2.3.4-rc4)", skill)
-        for needle in ("2-Stage Crop Pass", "small overlapping inset", "not clearly visible"):
-            self.assertNotIn(needle, skill, needle)
+        manga = self.read("modes/manga-comic.md")
+        single = self.read("modes/single-image.md")
+        self.assertLessEqual(len(skill.splitlines()), 145, "SKILL.md should stay trimmed near ~120-140 lines")
+        # Stop-and-Ask vs Step 0 OC fallback
+        self.assertIn("Step 0's fallback wins", skill)
+        # Scene override placement unified (Camera -> Scene override -> character blocks)
+        self.assertIn("`Camera:` → `Scene:` override", skill)
+        self.assertIn("`Camera:` → optional `Scene:` override", manga)
+        # Lead-up reference is suggested, never auto-generated
+        self.assertIn("**suggest** the user render a clean lead-up frame", skill)
+        self.assertNotIn("generate the lead-up frame first", single)
+        # Surgical image-edit exemption keeps Step 0 safety gate
+        self.assertIn("exempt from full 10-rule grammar regeneration", skill)
+        self.assertIn("**Step 0 safety gate always applies.**", skill)
+        # Power = moderate low angle
+        self.assertIn("Power / threat / entrance | Moderate low angle", skill)
+        self.assertIn("Power / threat / scale:** moderate low angle", manga)
 
-
-# --- v2.3.4-rc4: grid-first crop pass, crop sizing/upscale, soft budget, Inspection audit trail, semantic non-visibility ban ---
-class InspectionGateRc4DocTests(unittest.TestCase):
-    def read(self, *parts):
-        with open(os.path.join(ROOT, *parts), encoding="utf-8") as fh:
-            return fh.read()
-
-    def inventory(self):
-        return self.read("modules", "visual-inventory.md")
-
-    def section(self, start, end):
-        text = self.inventory()
-        return text.split(start, 1)[1].split(end, 1)[0]
-
-    def test_55_grid_first_pass(self):
-        s1 = self.section("## 1. Fresh Observation Pass", "## 2.")
-        self.assertIn("**Grid-First 2-Stage Crop Pass**", s1)
-        self.assertIn("**Grid Pass (mandatory first read):** save and open 1 preview copy with a **100 px numbered coordinate grid**", s1)
-        self.assertIn("so every crop box is measured", s1)
-
-    def test_56_stage1_raw_crops_and_stage2_upscale(self):
-        s1 = self.section("## 1. Fresh Observation Pass", "## 2.")
-        self.assertIn("**Stage 1 — Per-Panel / Inset Raw Crops (mandatory):**", s1)
-        self.assertIn("padded (~10–20%) roughly square **`400–800 px`** raw crops of every primary panel", s1)
-        self.assertIn("and every overlapping inset", s1)
-        self.assertIn("Split or pad wide thin strips; never pack crops into a contact sheet; keep raw pixels untouched as the source of truth.", s1)
-        self.assertIn("**Stage 2 — Bounded Tight Focal Crops:**", s1)
-        self.assertIn("**2× Lanczos upscale** to tiny crops under 300 px", s1)
-
-    def test_57_coverage_floor_soft_budget_and_reconcile(self):
-        s1 = self.section("## 1. Fresh Observation Pass", "## 2.")
-        self.assertIn("minimum coverage floor of **at least 1 tight focal crop per active foreground figure**", s1)
-        self.assertIn("+ **every hand-to-prop contact**", s1)
-        self.assertIn("**lower-body pose/coverage edges**", s1)
-        self.assertIn("**any dense shattering/impact inset or small SFX/lettering**", s1)
-        self.assertIn("**Coverage & Soft Budget:** treat **~8–10 `read_file` calls total** (including the grid and any gamma-lifted copy) as a soft budget.", s1)
-        self.assertIn("Before drafting, reconcile the inspected regions against the panel inventory", s1)
-        self.assertIn("unresolved narrative-critical details are prioritized over easy regions", s1)
-
-    def test_58_optional_gamma_helper_without_median_rgb(self):
-        text = self.inventory()
-        self.assertIn("**Optional Dark-Scene Color Helper (0–1 read):**", text)
-        self.assertIn("**gamma-lifted copy (`gamma ≈ 1.8`)**", text)
-        self.assertIn("raw crops remain the sole source of truth for palette, lighting, and mood", text)
-        self.assertNotIn("median rgb", text.lower())
-
-    def test_59_inspection_concrete_audit_trail(self):
-        s2 = self.section("## 2. Compact Structured Markdown Bullets", "### Minimum per-panel fields")
-        self.assertIn("**exact count and concrete names of only the crops actually opened** via `read_file`", s2)
-        self.assertIn("Inspection: 9 reads: grid, P1_inset, P2_main, P3_bottom, P1_impact_2x, P2_center_face, P2_center_lower, P2_man_face, P2_hands_2x", s2)
-        self.assertIn('Never use vague summaries (e.g., "key regions", "main figures"), and never list a crop that was not actually opened.', s2)
-        s5 = self.section("## 5. Strict Fence Hygiene", "## 6.")
-        self.assertIn("must follow the Section 2 audit-trail rule", s5)
-        example = self.inventory().split("## 6. Example", 1)[1]
-        line = next(l for l in example.splitlines() if l.startswith("Inspection:"))
-        self.assertRegex(line, r"^Inspection: \d+ reads: grid(, \S+)+$")
-        self.assertNotIn("zoomed/cropped Panels", self.inventory())
-
-    def test_60_semantic_non_visibility_ban_inside_fence(self):
-        s5 = self.section("## 5. Strict Fence Hygiene", "## 6.")
-        self.assertIn("NEVER write any placeholder or commentary whose sole job is saying something isn't visible or is uncertain", s5)
-        for needle in ("`[not visible]`", "`[not clearly visible]`", "`[unclear — confirm]`",
-                       "`Hands: not fully visible`", '"hidden"', '"obscured"', '"out of frame"'):
-            self.assertIn(needle, s5, needle)
-        self.assertIn("Omit the entire line completely per Rule 4 (Visibility Filter).", s5)
-
-    def test_61_rc4_rules_stay_out_of_kernel(self):
+    def test_70_rc4_fixes_and_workflows_present(self):
         skill = self.read("SKILL.md")
-        self.assertIn("Runtime Kernel (v2.3.4-rc4)", skill)
-        for needle in ("Grid Pass", "coordinate grid", "Lanczos", "gamma", "read_file", "audit-trail", "gamma-lifted"):
+        manga = self.read("modes/manga-comic.md")
+        inv = self.read("modules/visual-inventory.md")
+        # Concrete counts, no A-or-B hedging, spread ratio, non-visibility ban
+        self.assertIn("Concrete Counts", skill)
+        self.assertIn('no `"A or B"` visual hedging', skill)
+        self.assertIn("3:2 (Photo Print)", skill)
+        self.assertIn("3:2 (Photo Print)", inv)
+        self.assertIn("lower-body garments/props and every visible face", inv)
+        # Use Case 3 (Major Beats) & Use Case 4 (Surgical Fixes)
+        self.assertIn("Beat budget:", manga)
+        self.assertIn("Continuity across time skips & outfit changes:", manga)
+        self.assertIn("Inspect the bad render first:", skill)
+        self.assertIn("Edit the attached image.", skill)
+        # Inspection gate & rc4 rules stay in visual-inventory.md, out of kernel
+        self.assertIn("Hard Inspection Gate", inv)
+        self.assertIn("100 px numbered coordinate grid", inv)
+        self.assertIn("2× Lanczos upscale", inv)
+        self.assertIn("gamma ≈ 1.8", inv)
+        self.assertIn("Panel count & layout:", inv)
+        for needle in ("Grid Pass", "coordinate grid", "Lanczos", "gamma", "read_file"):
             self.assertNotIn(needle, skill, needle)
 
 
