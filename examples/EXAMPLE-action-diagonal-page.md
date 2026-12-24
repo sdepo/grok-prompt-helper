@@ -1,6 +1,6 @@
-# Example — 6-Panel Diagonal + Inset Action Page (v2.3.1)
+# Example — 6-Panel Diagonal + Inset Action Page (v2.4.0-rc1)
 
-**Framework Version:** v2.3.1 · **Project Version:** v0.1 (example)
+**Framework Version:** v2.4.0-rc1 · **Project Version:** v0.1 (example)
 **Purpose:** demonstrate the plain-language `M4-DIAGONAL` / `M5-KINETIC` layout with `slanted-cut`, `border-break`, and `overlapping-inset`,
 page-level shared `Style:` / `Scene:` / `Atmosphere:`, a panel-scoped speed-line `Atmosphere:` override, and an intentional mid-air leap
 with no support under it. Text example only; not yet generated in Grok Imagine.
@@ -30,7 +30,7 @@ Pre-Fence Evidence Header (outside the fence, printed first):
 ```text
 Mode: Multi-Panel | Panels: 6/6 (6 distinct Camera: blocks)
 Beats: P1 "squares off against adult enforcer Voss" → both face off across the rooftop · P2 "Ren sprints across the wet concrete" → Ren mid-stride · P3 "Ren leaps over Voss's swing" → Ren airborne over the swing · P4 "Voss shouts" → Voss braces, mouth open · P5 "Ren's boot slams into Voss's guard" → boot against crossed forearms · P6 "Voss staggers back, eyes wide" → Voss's eye close-up
-Shots: P1 eye-level wide shot, 24mm, framed from heads to boots · P2 low-angle side-tracking medium-wide shot, 28mm, framed from head to boots · P3 worm's-eye medium shot, 24mm, framed full body against the sky · P4 eye-level over-the-shoulder medium shot from behind Ren, 50mm, framed from heads to waists · P5 dynamic low-angle close shot from the side, 35mm, framed from shoulders to knees · P6 extreme close-up, 85mm, tight crop on Voss's left eye
+Shots: P1 eye-level wide shot, 24mm, framed from heads to boots · P2 low-angle side-tracking medium-wide shot, 28mm, framed from head to boots · P3 moderate low-angle medium shot, 24mm, framed full body against the sky · P4 eye-level over-the-shoulder medium shot from behind Ren, 50mm, framed from heads to waists · P5 dynamic low-angle close shot from the side, 35mm, framed from shoulders to knees · P6 extreme close-up, 85mm, tight crop on Voss's left eye
 Omitted (crop/angle/occlusion): P4 Ren's face (back of head, over-the-shoulder); P6 Voss's jacket body (crop) | Scales: Voss's forearm guard = forearm length
 ```
 
@@ -62,7 +62,7 @@ Expression: brows pulled down hard, eyes wide and focused, teeth clenched, gaze 
 Pose: running toward the right in mid-stride, torso leaning forward, left leg extended ahead, right leg pushing off the wet concrete behind, jacket hem trailing back
 
 Middle tier, slanted right:
-Camera: worm's-eye medium shot, 24mm, framed full body against the sky
+Camera: moderate low-angle medium shot, 24mm, framed full body against the sky
 Character: Voss, adult man, late 30s, buzz-cut black hair, scar across the left eyebrow, heavy muscular adult build
 Clothes: dark olive tactical jacket, black cargo pants, black combat boots
 Hands: right hand open, right arm swung across in front of his body at waist height; left hand clenched near his hip
@@ -98,14 +98,14 @@ Atmosphere: black-and-white radial impact burst exploding outward from the sneak
 
 Tiny overlapping lower-right inset:
 Camera: extreme close-up, 85mm, tight crop on Voss's left eye
+Scene: plain white background with short black radial lines around the eye
 Character: Voss, adult man, late 30s, buzz-cut black hair, scar across the left eyebrow, heavy muscular adult build
 Clothes: bare skin around the eye, rain droplets on the brow
 Expression: eye wide open, pupil small, brow pulled up, rain droplets on the lashes, gaze toward the left
-Scene: plain white background with short black radial lines around the eye
 ```
 
 ## Outside-fence notes
 
 - `[Assumed — confirm]` Ren's jacket is charcoal and Voss's jacket is dark olive (colors not specified in the manuscript).
 - `[Suggested dialogue — revise/drop?]` "You're too slow!" for Voss (manuscript says he shouts, but gives no line).
-- Delivery: Grok Imagine Quality mode (Image 2.0), 2:3 portrait.
+- Delivery: Grok Imagine Quality mode (Image 2.0), 2:3 (Poster).
