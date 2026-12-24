@@ -345,8 +345,9 @@ class CharacterDriftLintTests(unittest.TestCase):
             self.assertIn("[CHARACTER_GENDER_CUE]", out, bad)
 
     def test_27b_explicit_adult_gender_cues_clean(self):
-        for good in (self.MARA, "Character: Ren, young woman, short auburn hair, amber eyes",
-                     "Character: Mara, female, late 20s, short black hair", "Character: Mara, adult woman, shaved-side black hair"):
+        for good in (self.MARA, "Character: Ren, woman in her mid-20s, short auburn hair, amber eyes",
+                     "Character: Mara, female, late 20s, short black hair", "Character: Mara, 25-year-old woman, shaved-side black hair",
+                     "Character: Mara, 18+ woman, short black hair"):
             fence = PAGE_LEVEL_FENCE.replace(self.MARA, good)
             code, out = run(doc(H2, fence))
             self.assertEqual(code, 0, good + "\n" + out)
@@ -705,9 +706,9 @@ class V240DocTests(unittest.TestCase):
         skill = self.read("SKILL.md")
         inv = self.read("modules/visual-inventory.md")
         manga = self.read("modes/manga-comic.md")
-        self.assertIn("Runtime Kernel (v2.4.0)", skill)
-        self.assertIn("**Framework Version:** v2.4.0", skill)
-        self.assertIn("**Framework Version:** v2.4.0", inv)
+        self.assertIn("Runtime Kernel (v2.4.1)", skill)
+        self.assertIn("**Framework Version:** v2.4.1", skill)
+        self.assertIn("**Framework Version:** v2.4.1", inv)
         self.assertIn("main/modes/manga-comic.md", skill)
         self.assertIn("main/modes/single-image.md", skill)
         self.assertIn("main/modules/visual-inventory.md", skill)
@@ -758,6 +759,122 @@ class V240DocTests(unittest.TestCase):
         self.assertIn("Panel count & layout:", inv)
         for needle in ("Grid Pass", "coordinate grid", "Lanczos", "gamma", "read_file"):
             self.assertNotIn(needle, skill, needle)
+
+
+# --- v2.4.1: Step 0 name+age lookup, explicit adult age anchors, under-18 hard error, animal exemption ---
+class V241AgeAnchorLintTests(unittest.TestCase):
+    H = ("Mode: Single-Panel | Panels: 1/1 (1 distinct Camera: block)\n"
+         "Beats: P1 \"a\" -> a\nShots: P1 eye-level three-quarter medium shot\n"
+         "Omitted (crop/angle/occlusion): none | Scales: none")
+
+    def findings_for(self, *char_lines):
+        fence = ("Style: clean manga linework\nCamera: eye-level three-quarter medium shot\nScene: quiet kitchen\n"
+                 + "\n".join(char_lines) + "\nPose: standing beside the counter, shoulders level\n")
+        findings, nf = lint.lint_text(doc(self.H, fence))
+        self.assertEqual(nf, 1)
+        return findings
+
+    def rules(self, findings, level=None):
+        return [f.rule for f in findings if level is None or f.level == level]
+
+    def test_71_under_18_numeric_ages_are_hard_errors(self):
+        for bad in ("Character: Rina, 17-year-old woman, short black hair",
+                    "Character: Ken, 16 yo man, short dark hair",
+                    "Character: Ken, man, age 15, short dark hair",
+                    "Character: Rina, woman, aged 12, black hair",
+                    "Character: Rina, 17 year old woman, black hair"):
+            f = self.findings_for(bad)
+            self.assertIn("CHARACTER_UNDERAGE_AGE", self.rules(f, "ERROR"), bad + " " + str(f))
+
+    def test_72_18_year_old_and_older_pass(self):
+        for good in ("Character: Rina, 18-year-old woman, short black hair",
+                     "Character: Rina, 25-year-old woman, short black hair",
+                     "Character: Ken, 30-year-old man, short dark hair",
+                     "Character: Ken, man in his 30s, short dark hair",
+                     "Character: Rina, early-20s woman, short black hair",
+                     "Character: Rina, woman in her mid-20s, short black hair",
+                     "Character: Rina, woman in her late 20s, short black hair",
+                     "Character: Rina, 18+ woman, short black hair",
+                     "Character: Mara, adult woman, late 20s, short black hair"):
+            f = self.findings_for(good)
+            self.assertEqual(f, [], good + " " + str(f))
+
+    def test_73_underage_error_fails_cli_exit_code(self):
+        fence = ("Style: clean manga linework\nCamera: eye-level three-quarter medium shot\nScene: quiet kitchen\n"
+                 "Character: Rina, 17-year-old woman, short black hair\nPose: standing beside the counter\n")
+        code, out = run(doc(self.H, fence))
+        self.assertEqual(code, 1, out)
+        self.assertIn("[CHARACTER_UNDERAGE_AGE]", out)
+
+    def test_74_young_or_mature_alone_is_not_an_adult_cue(self):
+        for bad in ("Character: Ren, young woman, short auburn hair, amber eyes",
+                    "Character: Ren, young man, short auburn hair",
+                    "Character: Ren, mature woman, short auburn hair"):
+            f = self.findings_for(bad)
+            self.assertIn("CHARACTER_GENDER_CUE", self.rules(f, "WARNING"), bad + " " + str(f))
+            self.assertEqual(self.rules(f, "ERROR"), [], bad)
+
+    def test_75_bare_adult_without_age_warns(self):
+        for bare in ("Character: Rina, adult woman, short black hair, gray eyes",
+                     "Character: Ken, adult man, shaved head, short dark beard"):
+            f = self.findings_for(bare)
+            self.assertIn("CHARACTER_BARE_ADULT_NO_AGE", self.rules(f, "WARNING"), bare + " " + str(f))
+            self.assertEqual(self.rules(f, "ERROR"), [], bare)
+        # bare adult plus an adult bracket, or an age next to the name, is fine
+        for ok in ("Character: Rina, adult woman, late 20s, short black hair",
+                   "Character: Rina, 25-year-old woman, petite adult build",
+                   "Character: Rina, woman in her mid-20s, petite adult build"):
+            self.assertEqual(self.findings_for(ok), [], ok)
+
+    def test_76_ordinary_animals_skip_gender_cue(self):
+        for animal in ("Character: Momo, orange tabby cat, green eyes, white paws",
+                       "Character: Kuro, black dog with a red collar",
+                       "Character: grey wolf, yellow eyes",
+                       "Character: brown owl perched on a branch"):
+            f = self.findings_for(animal)
+            self.assertEqual(f, [], animal + " " + str(f))
+
+    def test_77_humanoid_animal_combos_are_still_checked(self):
+        for humanoid in ("Character: Momo, cat girl, orange hair, cat ears",
+                         "Character: Momo, cat-girl, orange hair",
+                         "Character: Momo, catgirl, orange hair",
+                         "Character: Kira, fox woman, long red hair",
+                         "Character: Garm, wolf man, gray hair"):
+            f = self.findings_for(humanoid)
+            self.assertIn("CHARACTER_GENDER_CUE", self.rules(f, "WARNING"), humanoid + " " + str(f))
+        # humanoid with a proper 18+ anchor is clean
+        self.assertEqual(self.findings_for("Character: Momo, 22-year-old cat girl, orange hair, cat ears"), [])
+
+    def test_78_animal_with_underage_human_age_still_errors(self):
+        f = self.findings_for("Character: Momo, cat girl, 15-year-old, orange hair")
+        self.assertIn("CHARACTER_UNDERAGE_AGE", self.rules(f, "ERROR"), str(f))
+
+
+class V241DocTests(unittest.TestCase):
+    def read(self, rel):
+        with open(os.path.join(ROOT, rel), "r", encoding="utf-8") as fh:
+            return fh.read()
+
+    def test_79_step0_name_age_lookup_and_age_anchor(self):
+        skill = self.read("SKILL.md")
+        self.assertIn("canon name, canon age, and timeline/version", skill)
+        self.assertIn("25-year-old woman", skill)
+        self.assertIn("woman in her mid-20s", skill)
+        self.assertIn("aged-up 18+ adult version", skill)
+        self.assertIn("depicting any minor", skill)
+        self.assertLessEqual(len(skill.splitlines()), 120, "SKILL.md should stay lean around 115-120 lines")
+        for rel in ("examples/EXAMPLE-page-01-spec-and-prompt.md", "examples/EXAMPLE-action-diagonal-page.md",
+                    "modes/single-image.md"):
+            text = self.read(rel)
+            self.assertNotIn("adult woman,", text, rel)
+            self.assertNotIn("adult man,", text, rel)
+        self.assertNotIn("v2.4.0-consolidation", skill)
+
+    def test_80_internal_urls_point_to_main(self):
+        for rel in ("SKILL.md", "README.md", "modes/manga-comic.md"):
+            for line in self.read(rel).splitlines():
+                if "raw.githubusercontent.com/sdepo/grok-prompt-helper/" in line:
+                    self.assertIn("grok-prompt-helper/main/", line, rel + ": " + line)
 
 
 if __name__ == "__main__":

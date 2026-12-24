@@ -1,6 +1,6 @@
 # Visual Bible — <Project Name>
 
-**Framework Version:** v2.4.0 · **Project Version:** v0.1
+**Framework Version:** v2.4.1 · **Project Version:** v0.1
 
 > Blank starter template. Copy `project/` to `projects/<name>/` per story; never fill this blank starter in place.
 
@@ -10,7 +10,7 @@ Style: <medium, linework, rendering, shading, palette>
 ```
 
 ## 2. Step 0 Cast Locks (15–25 words, copied verbatim into every `Character:` line)
-Format: `[Name], [explicit adult + gender cue + build], [hair color/length/silhouette], [1–2 unmistakable landmarks]`.
+Format: `[Name], [concrete 18+ age/adult bracket + gender cue + build], [hair color/length/silhouette], [1–2 unmistakable landmarks]`.
 Never paraphrase or trim `Character:` locks across panels; no `cm`/`kg` numbers inside the fence.
 
 | Character | Canon / OC | Verbatim `Character:` Lock (15–25 words) | Locked Wardrobe (`color + fabric/cut`) |

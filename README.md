@@ -1,4 +1,4 @@
-# grok-prompt-helper (v2.4.0)
+# grok-prompt-helper (v2.4.1)
 
 Freeze-frame **Grok Imagine** prompt framework for standalone images, reference remixes & faithful remakes, 2–4 page mini-comics, major-beats chapter adaptations, and surgical post-render fixes.
 
@@ -40,10 +40,11 @@ tools/
   test_lint_fence.py                     Unit & doc tests
 ```
 
-## Key v2.4.0 Grammar Guarantees
+## Key v2.4.1 Grammar Guarantees
 - **Shared page headers:** declare `Style:`, `Scene:`, and `Atmosphere:` once at the top of a multi-panel page; add a panel `Scene:` override immediately after `Camera:` only when the setting changes, and a panel `Atmosphere:` override at the end only when lighting or kinetic effects change.
 - **Concrete counts & zero visual hedging:** use concrete headcounts or tight ranges (`~10–12 seated adult women`, `2 men in dark suits`) instead of bare `multiple`/`many`/`several`, and commit to one visual choice inside the fence (no `"A or B"` hedging outside quoted dialogue).
 - **Unified Visibility Filter:** `Camera:` crop governs `Clothes:`, `Hands:`, and `Expression:` together; omit unseen lines completely—never write standalone `not visible`, `none visible`, `hidden`, or `obscured` placeholders inside the fence.
+- **Step 0 name + age & 18+ age anchors:** Step 0 lookup checks canon name, canon age, and timeline/version; `Character:` puts a concrete 18+ age or adult bracket next to the name (`Rina, 25-year-old woman`, `18+ woman`, `woman in her mid-20s`) instead of bare `adult`. Depicting any minor stays a hard stop; explicitly aged-up 18+ adult versions are allowed with mature adult facial structure and proportions.
 - **Grok Imagine Delivery:** Quality mode (Image 2.0), `2:3 (Poster)` for portrait pages (never `Auto`); for horizontal two-page spreads, `3:2 (Photo Print)` or `4:3 (Presentation)` (or split into two `2:3` pages).
 
 ## Local Validation

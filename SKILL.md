@@ -3,9 +3,9 @@ name: grok-prompt-helper
 description: Freeze-frame Grok Imagine prompts for standalone images, reference remixes, mini-comics, major-beats adaptations, and multi-page manga. Runtime kernel (v2.4 modular).
 ---
 
-# grok-prompt-helper — Runtime Kernel (v2.4.0)
+# grok-prompt-helper — Runtime Kernel (v2.4.1)
 
-**Framework Version:** v2.4.0 · **Project Version:** v0.1 (template project)
+**Framework Version:** v2.4.1 · **Project Version:** v0.1 (template project)
 
 ## Activation Fetch & Mode Router (Turn 1)
 Fetch this `SKILL.md` on load/reload, pick the scope, and **eagerly fetch the matching mode file on Turn 1**:
@@ -28,14 +28,15 @@ Fetch this `SKILL.md` on load/reload, pick the scope, and **eagerly fetch the ma
 - Panel count, page split, or a correction's scope (panel-only vs. persistent) is genuinely ambiguous → stop and ask.
 
 ## Step 0 — Canon Cast, Proportion & Safety Gate
-1. **Lookup:** one concise web search per named existing character not yet locked when available. Keep canon `cm`/`kg`/cup math outside the fence.
+1. **Lookup:** one concise web search per named existing character not yet locked when available; check **canon name, canon age, and timeline/version**. Keep canon `cm`/`kg`/cup math outside the fence.
 2. **Standalone `Character:` locks (15–25 words, verbatim across every panel/standalone frame, no paraphrasing or backward pointers):**
-   `[Name], [explicit adult + gender cue + build], [hair color/length/silhouette], [1–2 unmistakable landmarks]`.
+   `[Name], [concrete 18+ age/adult bracket + gender cue + build], [hair color/length/silhouette], [1–2 unmistakable landmarks]`.
+   **Age anchor:** put a concrete 18+ age or adult bracket right next to the name/label (`Rina, 25-year-old woman`; `18+ woman`; or `woman in her mid-20s` when bracketed/original)—bare `"adult"` alone drifts younger in anime/manga styles.
    Petite adult women get clearly mature adult cues (mature facial structure, adult proportions, petite stature). No cross-character comparisons. Lock recurring OCs and role-labeled characters the same way.
 3. **Wardrobe & transfer locks:** one consistent **color + fabric/cut** string per garment (e.g., `"gray cotton t-shirt, blue denim jeans"`), repeated verbatim; give co-framed characters distinct dominant colors/values. When removed, move that string to `Scene:` as an unworn prop and delete it from `Clothes:` (never `"no longer wearing..."`). For any surface receiving a removed garment/prop in a later panel, mark it `"empty"`/`"bare"` in earlier panels (transfer surfaces only).
 4. **Relative height locks:** alignment cues (`"top of B's head reaches A's chin"`) go in `Pose:` only when both characters share a panel and stand on the same plane (omit if seated/kneeling/airborne).
 5. **Fallback:** OC, offline, or conflicting canon → propose picks and list them outside the fence as `[Assumed — confirm]`.
-6. **Hard stop (always active, including edits & references):** canon or apparent minors in any context, or real people in sexual/restraint contexts → refuse and stop.
+6. **Hard stop (always active, including edits & references):** depicting any minor (canon or apparent) in any context, or real people in sexual/restraint contexts → refuse and stop. An explicitly **aged-up 18+ adult version** is allowed: lock a concrete 18+ age plus mature adult facial structure and proportions.
 7. **Filter refusal:** if Grok Imagine refuses or blurs an output, report it and stop; never reword to bypass filters.
 8. **Text-story scene & prop specificity (silent):** on descriptive story passages (3+ sentences), silently extract room layout, light source/direction, character positions, and ~3–5 named objects word-for-word (touched first → place-identifying → lighting). Resolve ambiguous or absence-based props (`"compass"`, `"torn-out last page"`) into one concrete visible form reused across panels; filter through Rule 4.
 
@@ -52,7 +53,7 @@ Omitted (crop/angle/occlusion): [items or none] | Scales: [anchored prop/damage 
 - `Style:` medium, linework, rendering, shading, palette (verbatim style lock).
 - `Camera:` viewpoint, angle, height, shot distance, lens (optional), perspective, crop only; zero scene details. Always before `Scene:`.
 - `Scene:` static visible environment/set pieces; never `"same room"`. On multi-panel pages sharing a location, declare `Scene:` once at the top; add a panel `Scene:` override immediately after `Camera:` only when the setting changes.
-- `Character:` verbatim Step 0 identity incl. explicit adult status; no clothing.
+- `Character:` verbatim Step 0 identity incl. the 18+ age anchor; no clothing.
 - `Clothes:` 100% static present-state visible geometry after Rule 4 (where fabric sits/bunches/hangs, e.g., `cuffed`, `tucked`, `folded`); never transition/process words (`pulled down`, `being unzipped`, `sliding off`).
 - `Hands:` L/R, open or gripping, object, contact.
 - `Expression:` concrete brows, eyes, mouth, plus `, gaze <direction/target>` (omit gaze only if no face is visible).

@@ -32,7 +32,7 @@ Omitted (crop/angle/occlusion): Mara hood (back, angle), boots (crop) | Scales: 
 Style: clean manga linework, black ink, screentone shading, muted blue-gray palette with warm amber accents
 Camera: low-angle three-quarter medium-wide shot, 35mm, framed from head to knees
 Scene: open garage doorway, rain streaks falling outside, wet concrete threshold
-Character: Mara, adult woman, late 20s, short choppy black hair with a white streak at the left temple, sharp gray eyes, petite adult build
+Character: Mara, woman in her late 20s, short choppy black hair with a white streak at the left temple, sharp gray eyes, petite adult build
 Clothes: mustard-yellow rain jacket zipped to the chin, rain droplets on the shoulders, black cargo pants
 Hands: left hand gripping the metal case handle at her left side; right hand relaxed at her right side
 Expression: eyes wide and steady, brows level, lips closed, gaze straight ahead into the garage

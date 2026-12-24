@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""lint_fence.py - mechanical validator for grok-prompt-helper prompt fences (v2.4.0).
+"""lint_fence.py - mechanical validator for grok-prompt-helper prompt fences (v2.4.1).
 
 Pure Python 3 standard library. Usage:
     python3 tools/lint_fence.py FILE [FILE ...]
@@ -34,6 +34,8 @@ RULES = [
     "NO_NON_VISIBILITY_PLACEHOLDER",
     "NO_VISUAL_HEDGING (advisory warning)",
     "NO_VAGUE_CROWD_COUNT (advisory warning)",
+    "CHARACTER_UNDERAGE_AGE",
+    "CHARACTER_BARE_ADULT_NO_AGE (advisory warning)",
 ]
 
 FENCE_RE = re.compile(r"^\s*(```|~~~)")
@@ -196,15 +198,45 @@ SPATIAL_LOCK = re.compile(r"^Spatial lock:", re.I)
 CLOTHES_PROCESS = re.compile(
     r"\b(?:pulled\s+down|being\s+pulled|yanked|sliding\s+down|sliding\s+off|slipped\s+off|pushed\s+aside|"
     r"being\s+unzipped|removing|lowering)\b", re.I)
-# CHARACTER_GENDER_CUE (advisory WARNING only, scoped to Character: lines): a Character: line needs an
-# explicit adult/age marker AND a gender cue, or a combined phrase such as "adult woman" / "young man".
+# CHARACTER_GENDER_CUE (advisory WARNING only, scoped to Character: lines): a Character: line needs a
+# concrete 18+ age / adult bracket AND a gender cue (e.g., "25-year-old woman", "woman in her mid-20s",
+# "18+ man"). "young woman" / "young man" and "mature" alone are NOT adult cues.
 ADULT_CUE = re.compile(
     r"(\badults?\b|\b(?:late|mid|early)[- ](?:twenties|thirties|forties|fifties|sixties)\b|"
-    r"\b(?:1[89]|[2-9]\d)s\b|\b18\s*\+|\b(?:1[89]|[2-9]\d)\s*(?:years?[- ]old|yo|y/o)\b|\bmature\b|"
-    r"\b(?:young|middle[- ]aged|older|elderly)\s+(?:adult|woman|man)\b)", re.I)
+    r"\b(?:1[89]|[2-9]\d)s\b|\b18\s*\+|\b(?:1[89]|[2-9]\d)\s*[- ]?\s*(?:years?|yrs?)(?:[- ]old)?\b|\b(?:1[89]|[2-9]\d)\s*[- ]?\s*(?:yo|y/o)\b|"
+    r"\b(?:middle[- ]aged|older|elderly)\s+(?:adult|woman|man)\b)", re.I)
 GENDER_CUE = re.compile(
     r"\b(?:woman|women|man|men|female|male|girl|boy|lady|gentleman|feminine|masculine)\b", re.I)
-ADULT_GENDER_PHRASE = re.compile(r"\b(?:adult|young|middle[- ]aged|older|elderly)\s+(?:woman|man|female|male)\b", re.I)
+ADULT_GENDER_PHRASE = re.compile(r"\b(?:adult|middle[- ]aged|older|elderly)\s+(?:woman|man|female|male)\b", re.I)
+
+# v2.4.1 age anchor (scoped to Character: lines).
+# CHARACTER_UNDERAGE_AGE (hard ERROR): any numeric age under 18 ("17-year-old", "16 yo", "age 15", "aged 12").
+UNDERAGE_AGE = re.compile(
+    r"(?:\baged?\s*[:=]?\s*(\d{1,2})\b(?!\s*(?:cm|mm|inch|inches|in)\b)"
+    r"|\b(\d{1,2})\s*[- ]?\s*(?:years?|yrs?)(?:\s*[- ]?\s*old)?\b"
+    r"|\b(\d{1,2})\s*[- ]?\s*(?:yo|y/o|y\.o\.)\b)", re.I)
+# Concrete 18+ age or adult bracket: "18-year-old", "25-year-old", "30s", "early-20s", "mid-20s", "late 20s",
+# "in her mid-20s", "18+", "middle-aged", "elderly".
+AGE_ANCHOR = re.compile(
+    r"(\b18\s*\+"
+    r"|\b(?:1[89]|[2-9]\d)\s*[- ]?\s*(?:years?|yrs?)(?:\s*[- ]?\s*old)?\b"
+    r"|\b(?:1[89]|[2-9]\d)\s*[- ]?\s*(?:yo|y/o)\b"
+    r"|\baged?\s*[:=]?\s*(?:1[89]|[2-9]\d)\b"
+    r"|\b(?:(?:early|mid|late)[- ]?)?(?:[2-9]\d)s\b"
+    r"|\b(?:early|mid|late)[- ](?:twenties|thirties|forties|fifties|sixties|seventies)\b"
+    r"|\b(?:twenties|thirties|forties|fifties|sixties|seventies)\b"
+    r"|\bmiddle[- ]aged\b|\belderly\b)", re.I)
+BARE_ADULT = re.compile(r"\badults?\b", re.I)
+# Ordinary non-human animals are exempt from the human adult/gender cue checks unless a humanoid cue is present
+# ("cat girl", "cat-girl", "catgirl", "fox woman", "wolf man", ...).
+ANIMAL_NOUN = re.compile(
+    r"\b(?:cats?|kittens?|tabby|tabbies|dogs?|puppy|puppies|wolves|wolf|fox|foxes|birds?|owls?|horses?|dragons?|"
+    r"rabbits?|bunn(?:y|ies)|bears?|lions?|tigers?|deer|mice|mouse|rats?|snakes?|fish|hawks?|eagles?|crows?|ravens?|"
+    r"pandas?|frogs?|toads?|turtles?|pigs?|cows?|sheep|goats?|monkeys?|squirrels?|raccoons?)\b", re.I)
+HUMANOID_CUE = re.compile(
+    r"(?:\b(?:woman|women|man|men|girl|girls|boy|boys|lady|ladies|gentleman|female|male|person|human|humanoid|anthro)\b"
+    r"|(?:cat|dog|wolf|fox|bunny|rabbit|dragon|horse|bird|owl|bear|lion|tiger|mouse|raccoon)[- ]?(?:girl|boy|woman|man|lady)s?\b"
+    r"|\b(?:kemonomimi|demi[- ]?human)\b)", re.I)
 VAGUE = re.compile(
     r"\b(?:ready|upset|standing normally|final display pose|normal pose|normal expression|neutral pose|"
     r"looking (?:upset|happy|angry|sad)|appropriate(?:ly)? expression)\b", re.I)
@@ -418,10 +450,26 @@ def lint_text(text, name="<stdin>"):
         char_lines = [(k, lines[k].strip()) for k in body if lines[k].strip().startswith("Character:")]
         for k, s in char_lines:
             text_c = s[len("Character:"):].strip()
+            underage = False
+            for mu in UNDERAGE_AGE.finditer(text_c):
+                num = next(g for g in mu.groups() if g is not None)
+                if int(num) < 18:
+                    underage = True
+                    out.append(Finding("ERROR", "CHARACTER_UNDERAGE_AGE", k + 1,
+                                       f"Character: states an under-18 age '{mu.group(0).strip()}'; every depicted character must be 18+"))
+            if ANIMAL_NOUN.search(text_c) and not HUMANOID_CUE.search(text_c):
+                continue  # ordinary non-human animal: no human adult/gender cue required
+            has_age = bool(AGE_ANCHOR.search(text_c))
             if not (ADULT_GENDER_PHRASE.search(text_c) or (ADULT_CUE.search(text_c) and GENDER_CUE.search(text_c))):
                 out.append(Finding("WARNING", "CHARACTER_GENDER_CUE", k + 1,
-                                   "Character: lacks an explicit adult + gender cue (e.g., 'adult woman', 'adult man'); "
+                                   "Character: lacks an explicit 18+ age/adult bracket + gender cue "
+                                   "(e.g., '25-year-old woman', 'woman in her mid-20s'); 'young woman'/'mature' alone do not count; "
                                    "restate it so gender/age never drifts, and never use a bare role label"))
+            elif not has_age and not underage and BARE_ADULT.search(text_c) \
+                    and not re.search(r"\b(?:women|men|people|persons|figures|females|males|adults)\b", text_c, re.I):
+                out.append(Finding("WARNING", "CHARACTER_BARE_ADULT_NO_AGE", k + 1,
+                                   "Character: uses bare 'adult' without a concrete 18+ age or adult bracket; "
+                                   "put the age next to the name (e.g., '25-year-old woman', '18+ woman', or 'woman in her mid-20s')"))
         if multi:
             for k, s in char_lines:
                 text_c = re.sub(r"\s+", " ", s[len("Character:"):].strip())
