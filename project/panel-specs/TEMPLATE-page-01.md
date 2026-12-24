@@ -1,6 +1,6 @@
 # Page 01 Panel Spec — <Project Name>
 
-**Framework Version:** v2.4.3 · **Project Version:** v0.1
+**Framework Version:** v2.4.4 · **Project Version:** v0.1
 **Mode M Archetype:** `<M1-DOM-TOP | M2-DOM-BOT | M3-TALL-SIDE | M4-DIAGONAL | M5-KINETIC | M6-SPLASH-INSET>` · **Modifiers (max 1–2):** `<none | slanted-cut | full-bleed | border-break | overlapping-inset | gutter-timing>`
 
 ## 1. Page Intent & Shared Headers

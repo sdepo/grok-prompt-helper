@@ -1,6 +1,6 @@
-# Example — 6-Panel Diagonal + Inset Action Page (v2.4.3)
+# Example — 6-Panel Diagonal + Inset Action Page (v2.4.4)
 
-**Framework Version:** v2.4.3 · **Project Version:** v0.1 (example)
+**Framework Version:** v2.4.4 · **Project Version:** v0.1 (example)
 **Purpose:** demonstrate the plain-language `M4-DIAGONAL` / `M5-KINETIC` layout with `slanted-cut`, `border-break`, and `overlapping-inset`,
 page-level shared `Style:` / `Scene:` / `Atmosphere:`, a panel-scoped speed-line `Atmosphere:` override, and an intentional mid-air leap
 with no support under it. Text example only; not yet generated in Grok Imagine.
@@ -80,7 +80,7 @@ Clothes: dark olive tactical jacket
 Hands: both forearms crossed in front of his chest, hands open with fingers spread
 Expression: brows raised and pinched together, eyes wide, mouth open shouting, gaze toward Ren in the foreground
 Dialogue: "You're too slow!" — tail to Voss, upper left, clear of faces
-Pose: standing center frame, torso leaning back slightly, shoulders hunched behind his crossed forearms
+Pose: standing center frame facing the camera, torso leaning back slightly, shoulders hunched behind his crossed forearms
 
 Lower tier, dominant right impact panel, boot breaking the top border into the white gutter:
 Camera: dynamic low-angle close shot from the side, 35mm, framed from shoulders to knees

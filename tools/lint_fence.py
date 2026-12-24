@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""lint_fence.py - mechanical validator for grok-prompt-helper prompt fences (v2.4.3).
+"""lint_fence.py - mechanical validator for grok-prompt-helper prompt fences (v2.4.4).
 
 Pure Python 3 standard library. Usage:
     python3 tools/lint_fence.py FILE [FILE ...]
@@ -39,6 +39,8 @@ RULES = [
     "METADATA_INSIDE_FENCE",
     "CHARACTER_METRIC_MATH (advisory warning)",
     "SINGLE_LINE_COMPRESSED_FENCE",
+    "CAMERA_SIGHTLINE_MISMATCH (advisory warning)",
+    "NON_FRONTAL_MISSING_FACING_ANCHOR (advisory warning)",
 ]
 
 FENCE_RE = re.compile(r"^\s*(```|~~~)")
@@ -311,6 +313,76 @@ VAGUE = re.compile(
     r"looking (?:upset|happy|angry|sad)|appropriate(?:ly)? expression)\b", re.I)
 
 
+# v2.4.4 Camera Sightline & Facing Contract (advisory WARNINGS only).
+# REAR_SIGHTLINE: rear / from-behind / back-of-head camera views (sightline mismatch check).
+REAR_SIGHTLINE = re.compile(
+    r"\b(?:rear|from[- ]behind|back[- ]of[- ](?:the[- ])?head|back of (?:her|his|their|the) head|behind (?:her|him|them)|"
+    r"back view|rear[- ]side|rear[- ]three[- ]quarter)\b", re.I)
+# NON_FRONTAL_SIGHTLINE: rear views plus side profile and over-the-shoulder (facing anchor check).
+NON_FRONTAL_SIGHTLINE = re.compile(
+    REAR_SIGHTLINE.pattern[:-len(r")\b")] + r"|side[- ]profile|profile view|over[- ]the[- ]shoulder|over[- ]shoulder|\bOTS)\b", re.I)
+OTS_CUE = re.compile(r"over[- ]the[- ]shoulder|over[- ]shoulder|\bOTS\b", re.I)
+FRONTAL_FACE_CUE = re.compile(r"\b(?:eyes|brows|eyebrows|lips|mouth|cheeks|smile|smiles|smiling|smirk|smirks|frown|frowns|gaze)\b", re.I)
+HEAD_TURN_CUE = re.compile(
+    r"(head (?:is )?turned|turning (?:her|his|their) head|turns (?:her|his|their) head|looking back|glancing back|"
+    r"looks back|glances back|over (?:her|his|their) (?:near |left |right )?shoulder|in (?:side |three-quarter |3/4 )?profile|"
+    r"side profile|three-quarter profile|profile view)", re.I)
+FACING_ANCHOR = re.compile(
+    r"\b(?:camera|lens|foreground|midground|background|facing away|facing left|facing right|back to|back toward|"
+    r"angled toward|angled away|seen from behind|profile|toward (?:the )?viewer|away from (?:the )?viewer)\b", re.I)
+# Camera-hidden facial traits that a rear/back-of-head panel may drop from Character: (visibility selection).
+HIDDEN_FACE_TRAIT = re.compile(
+    r"\b(?:(?:visible|one)\s+)?(?:(?:light|dark|deep|pale|bright|icy|warm)\s+)?"
+    r"(?:red|blue|green|brown|amber|golden|gold|violet|purple|hazel|gray|grey|black|silver|pink|teal|crimson|yellow|orange)\s+"
+    r"eyes?\b(?:\s+in\s+(?:side\s+|three-quarter\s+)?profile)?|"
+    r"\b(?:(?:small|thin|faint|pale|dark)\s+)?(?:scar|scars|mole|freckles|birthmark|beauty mark|face tattoo|facial mark)\b"
+    r"(?:\s+(?:across|on|over|under|above|below|beside)\s+(?:the\s+|her\s+|his\s+|their\s+)?(?:left\s+|right\s+)?"
+    r"(?:eyebrow|brow|cheek|nose|lip|lips|face|forehead|chin|jaw|eye))?", re.I)
+
+
+def panel_fields(lines, block):
+    """Return [(line_idx, label, value)] for a panel block, splitting collapsed single-line panels."""
+    fields = []
+    for j in block:
+        s = lines[j].strip()
+        if not s:
+            continue
+        segs = field_segments(s)
+        if len(segs) >= 2 or (segs and not s.startswith(segs[0][0])):
+            fields.extend((j, lab, val) for lab, val in segs)
+        elif s.startswith(FIELD_LABELS) or s.startswith(("Dialogue:", "Bottom caption:")):
+            lab, val = s.split(":", 1)
+            fields.append((j, lab + ":", val.strip()))
+    return fields
+
+
+def character_groups(fields):
+    """Group panel fields into per-character dicts keyed by label -> [(line_idx, value)]."""
+    groups, cur = [], None
+    for j, lab, val in fields:
+        if lab == "Character:":
+            cur = {"Character:": [(j, val)]}
+            groups.append(cur)
+        elif cur is not None:
+            cur.setdefault(lab, []).append((j, val))
+    return groups
+
+
+def is_rear_sightline(cue):
+    # Over-the-shoulder shots look past a foreground shoulder AT the far character's face, so "from behind X"
+    # there is not a rear view of the described subject unless the camera is explicitly rear/back-of-head.
+    if OTS_CUE.search(cue) and not re.search(r"\brear\b|back[- ]of[- ](?:the[- ])?head", cue, re.I):
+        return False
+    return bool(REAR_SIGHTLINE.search(cue))
+
+
+def strip_hidden_face_traits(text):
+    t = HIDDEN_FACE_TRAIT.sub("", text)
+    t = re.sub(r"\s*,(?:\s*,)+", ",", t)
+    t = re.sub(r"\s+", " ", t).strip(" ,;.")
+    return t.lower()
+
+
 def is_field(s):
     return s.startswith(FIELD_LABELS)
 
@@ -444,8 +516,14 @@ def lint_text(text, name="<stdin>"):
                 out.append(Finding("WARNING", "CAMERA_BEFORE_SCENE", page_scene[0] + 1,
                                    "page-level Scene: appears before Style:"))
         cams = []  # (panel_no, line_idx, cue)
+        if not blocks and any(len(compressed_labels(lines[k])) >= 2 for k in body):
+            # v2.4.4: a fully collapsed single-line fence has no line-start Camera:; treat the body as one panel
+            # so the advisory sightline checks still run (SINGLE_LINE_COMPRESSED_FENCE reports the collapse).
+            blocks = [[k for k in body if lines[k].strip()]]
         for pno, b in enumerate(blocks, 1):
             cam_idx = [k for k in b if lines[k].strip().startswith("Camera:")]
+            if not cam_idx:
+                cam_idx = [k for k in b if "Camera:" in compressed_labels(lines[k])]
             scene_idx = [k for k in b if lines[k].strip().startswith("Scene:")]
             if len(cam_idx) > 1:
                 out.append(Finding("ERROR", "CAMERA_BEFORE_SCENE", cam_idx[1] + 1,
@@ -473,7 +551,7 @@ def lint_text(text, name="<stdin>"):
                     out.append(Finding("ERROR", "DIALOGUE_BEFORE_POSE", j + 1,
                                        f"panel {pno}: Dialogue: appears after Pose:; place the speaker's Dialogue: right after their Expression: and before Pose:"))
             if cam_idx:
-                cue = lines[cam_idx[0]].strip()[len("Camera:"):].strip()
+                cue = lines[cam_idx[0]].strip().split("Camera:", 1)[1].strip()
                 cams.append((pno, cam_idx[0], cue, b))
 
         # fence-wide content checks: literal panel labels, meta-instructions, visible Spatial lock, vague shorthand
@@ -543,6 +621,40 @@ def lint_text(text, name="<stdin>"):
                         out.append(Finding("WARNING", "NO_VAGUE_CROWD_COUNT", k + 1,
                                            f"vague uncounted crowd phrase '{mvc.group(0)}'; specify a concrete headcount or tight range (e.g., '~10–12 seated adult women')"))
 
+        # v2.4.4 CAMERA_SIGHTLINE_MISMATCH / NON_FRONTAL_MISSING_FACING_ANCHOR (advisory warnings)
+        block_of_line = {}
+        for pno, k, cue, b in cams:
+            fields = panel_fields(lines, b)
+            cam_vals = [v for _, lab, v in fields if lab == "Camera:"]
+            cue_eff = cam_vals[0] if cam_vals else cue
+            groups = character_groups(fields)
+            for g in groups:
+                for cj, cv in g["Character:"]:
+                    block_of_line[cj] = (cue_eff, cv)
+            if is_rear_sightline(cue_eff):
+                for g in groups:
+                    face_hits = []
+                    for lab in ("Character:", "Expression:"):
+                        for fj, fv in g.get(lab, []):
+                            m = FRONTAL_FACE_CUE.search(QUOTED_TEXT.sub("", fv))
+                            if m:
+                                face_hits.append((fj, lab, m.group(0)))
+                    turned = any(HEAD_TURN_CUE.search(v) for lab in ("Pose:", "Expression:") for _, v in g.get(lab, []))
+                    if face_hits and not turned:
+                        fj, lab, word = face_hits[0]
+                        out.append(Finding("WARNING", "CAMERA_SIGHTLINE_MISMATCH", fj + 1,
+                                           f"panel {pno} Camera: is a rear/back-of-head view ('{cue_eff}') but {lab} gives frontal face cue "
+                                           f"'{word}' with no head-turn/profile cue in Pose:/Expression:; add a head turn "
+                                           f"(e.g., 'head turned over her near shoulder in side profile') or drop hidden facial cues"))
+            if NON_FRONTAL_SIGHTLINE.search(cue_eff):
+                poses = [(j, v) for j, lab, v in fields if lab == "Pose:"]
+                targets = poses  # a panel with no Pose: line (e.g., object-only inset) has no figure to orient
+                for pj, pv in targets:
+                    if not FACING_ANCHOR.search(pv):
+                        out.append(Finding("WARNING", "NON_FRONTAL_MISSING_FACING_ANCHOR", pj + 1,
+                                           f"panel {pno} Camera: is non-frontal ('{cue_eff}') but Pose: has no camera-relative facing/depth anchor; "
+                                           f"state torso facing vs the lens and depth (e.g., 'back and hips angled toward the camera in the foreground')"))
+
         # CHARACTER_GENDER_CUE / CHARACTER_DRIFT_MUTATION (advisory warnings)
         seen_chars = {}  # normalized name -> (first Character: text, first line idx)
         char_lines = [(k, lines[k].strip()) for k in body if lines[k].strip().startswith("Character:")]
@@ -577,6 +689,15 @@ def lint_text(text, name="<stdin>"):
                 if name not in seen_chars:
                     seen_chars[name] = (text_c, k)
                 elif seen_chars[name][0] != text_c:
+                    # v2.4.4: dropping camera-hidden facial traits (eye color, facial marks) on a rear/back-of-head
+                    # panel is visibility selection, not identity drift.
+                    first_c = seen_chars[name][0]
+                    if strip_hidden_face_traits(first_c) == strip_hidden_face_traits(text_c):
+                        fewer_k = k if len(HIDDEN_FACE_TRAIT.findall(text_c)) < len(HIDDEN_FACE_TRAIT.findall(first_c)) \
+                            else seen_chars[name][1]
+                        cue_f = block_of_line.get(fewer_k, ("", ""))[0]
+                        if is_rear_sightline(cue_f):
+                            continue
                     out.append(Finding("WARNING", "CHARACTER_DRIFT_MUTATION", k + 1,
                                        f"Character: for '{name}' differs from its first appearance on line {seen_chars[name][1] + 1}; "
                                        f"copy the Step 0 anchor verbatim into every panel"))

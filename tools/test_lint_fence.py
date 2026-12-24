@@ -306,7 +306,7 @@ class PresentStateLintTests(unittest.TestCase):
             "Clothes: navy mechanic coveralls, gray t-shirt",
             "Clothes: navy mechanic coveralls, gray t-shirt\n"
             "Hands: right hand pulling a sleeve down, left hand removing a glove\n"
-            "Pose: standing at the bench, torso leaning forward, lowering the case lid")
+            "Pose: standing at the bench facing the camera, torso leaning forward, lowering the case lid")
         fence = fence.replace("Scene: open garage doorway, rain streaks falling outside",
                               "Scene: open garage doorway, a lowered shutter, a crate pushed aside, rain streaks falling outside")
         code, out = self.lint(fence)
@@ -706,9 +706,9 @@ class V240DocTests(unittest.TestCase):
         skill = self.read("SKILL.md")
         inv = self.read("modules/visual-inventory.md")
         manga = self.read("modes/manga-comic.md")
-        self.assertIn("Runtime Kernel (v2.4.3)", skill)
-        self.assertIn("**Framework Version:** v2.4.3", skill)
-        self.assertIn("**Framework Version:** v2.4.3", inv)
+        self.assertIn("Runtime Kernel (v2.4.4)", skill)
+        self.assertIn("**Framework Version:** v2.4.4", skill)
+        self.assertIn("**Framework Version:** v2.4.4", inv)
         self.assertIn("main/modes/manga-comic.md", skill)
         self.assertIn("main/modes/single-image.md", skill)
         self.assertIn("main/modules/visual-inventory.md", skill)
@@ -962,7 +962,7 @@ class V242DocTests(unittest.TestCase):
         manga = self.read("modes/manga-comic.md")
         self.assertIn("Batch Delivery & Output Gate", manga)
         self.assertIn("1 full manga page per turn", manga)
-        self.assertIn("v2.4.3", self.read("README.md"))
+        self.assertIn("v2.4.4", self.read("README.md"))
         self.assertNotIn("v2.4.1", self.read("README.md"))
 
 
@@ -1087,7 +1087,7 @@ class V243DocTests(unittest.TestCase):
         B = chr(96)
         skill = self.read("SKILL.md")
         manga = self.read("modes/manga-comic.md")
-        self.assertIn("Runtime Kernel (v2.4.3)", skill)
+        self.assertIn("Runtime Kernel (v2.4.4)", skill)
         self.assertLessEqual(len(skill.splitlines()), 125)
         self.assertIn("never print " + B + "Loaded:" + B + " unless you issued one; if a fetch fails, report that instead", skill)
         self.assertIn("mid-chat mode switch (M \u2194 S)", skill)
@@ -1101,6 +1101,160 @@ class V243DocTests(unittest.TestCase):
         self.assertIn("**Never deliver more than 1 full manga page per turn**, even if the user asks for all pages at once", manga)
         self.assertIn("Visibility-driven fields:", manga)
         self.assertIn("SINGLE_LINE_COMPRESSED_FENCE", self.read("tools/lint_fence.py"))
+
+
+# --- v2.4.4: Camera Sightline & Facing Contract advisory warnings ---
+class V244SightlineTests(unittest.TestCase):
+    H1 = ("Mode: Single-Panel | Panels: 1/1 (1 distinct Camera: block)\n"
+          "Beats: P1 \"a\" -> a\nShots: P1 rear\n"
+          "Omitted (crop/angle/occlusion): none | Scales: none")
+    H2 = ("Mode: Multi-Panel | Panels: 2/2 (2 distinct Camera: blocks)\n"
+          "Beats: P1 \"a\" -> a · P2 \"b\" -> b\nShots: P1 front · P2 rear\n"
+          "Omitted (crop/angle/occlusion): none | Scales: none")
+
+    def rules(self, text):
+        findings, _ = lint.lint_text(text)
+        return [f.rule for f in findings]
+
+    def single(self, body):
+        return doc(self.H1, body)
+
+    # (a)
+    def test_97a_rear_side_frontal_face_no_head_turn_warns(self):
+        body = ("Style: clean anime linework\n"
+                "Camera: slightly low three-quarter rear-side shot, 35mm, framed from head to mid-thigh\n"
+                "Scene: quiet kitchen, cleared table\n"
+                "Character: Yor, 27-year-old woman, long straight black hair, red eyes, tall slender adult build\n"
+                "Clothes: red long-sleeve sweater, black pencil skirt bunched at the waist\n"
+                "Expression: eyes wide, brows raised, lips parted, gaze downward\n"
+                "Pose: bent forward at the waist over the table, back and hips angled toward the camera in the foreground, legs straight\n")
+        self.assertIn("CAMERA_SIGHTLINE_MISMATCH", self.rules(self.single(body)))
+
+    # (b)
+    def test_97b_rear_side_with_head_turn_and_singular_eye_clean(self):
+        body = ("Style: clean anime linework\n"
+                "Camera: slightly low three-quarter rear-side shot, 35mm, framed from head to mid-thigh\n"
+                "Scene: quiet kitchen, cleared table\n"
+                "Character: Yor, 27-year-old woman, long straight black hair, visible red eye in side profile, tall slender adult build\n"
+                "Clothes: red long-sleeve sweater, black pencil skirt bunched at the waist\n"
+                "Expression: visible eye wide, brow raised, lips parted, gaze downward\n"
+                "Pose: bent forward at the waist over the table, back and hips angled toward the camera in the foreground, "
+                "head turned over her near shoulder in side profile, legs straight\n")
+        rules = self.rules(self.single(body))
+        self.assertNotIn("CAMERA_SIGHTLINE_MISMATCH", rules)
+        self.assertNotIn("NON_FRONTAL_MISSING_FACING_ANCHOR", rules)
+
+    # (c)
+    def test_97c_non_frontal_pose_without_facing_anchor_warns(self):
+        body = ("Style: clean anime linework\n"
+                "Camera: eye-level rear view from behind, 50mm, framed from head to knees\n"
+                "Scene: quiet kitchen, cleared table\n"
+                "Character: Yor, 27-year-old woman, long straight black hair, tall slender adult build\n"
+                "Clothes: red long-sleeve sweater, black pencil skirt\n"
+                "Pose: bent forward at the waist over the table, legs straight, hips raised\n")
+        self.assertIn("NON_FRONTAL_MISSING_FACING_ANCHOR", self.rules(self.single(body)))
+
+    # (d)
+    def test_97d_non_frontal_pose_with_facing_anchor_clean(self):
+        body = ("Style: clean anime linework\n"
+                "Camera: eye-level rear view from behind, 50mm, framed from head to knees\n"
+                "Scene: quiet kitchen, cleared table\n"
+                "Character: Yor, 27-year-old woman, long straight black hair, tall slender adult build\n"
+                "Clothes: red long-sleeve sweater, black pencil skirt\n"
+                "Pose: back and hips angled toward the camera in the foreground, torso bent away over the table, legs straight\n")
+        self.assertNotIn("NON_FRONTAL_MISSING_FACING_ANCHOR", self.rules(self.single(body)))
+
+    def _page(self, p1_char, p2_cam, p2_char, p2_pose):
+        return ("Style: clean anime linework\nScene: quiet kitchen, cleared table\n\n"
+                "Top tier, wide panel:\n"
+                "Camera: eye-level three-quarter medium shot, 35mm, framed from head to knees\n"
+                "Character: " + p1_char + "\n"
+                "Clothes: red long-sleeve sweater, black pencil skirt\n"
+                "Pose: standing beside the table facing the camera, shoulders level\n\n"
+                "Bottom tier, wide panel:\n"
+                "Camera: " + p2_cam + "\n"
+                "Character: " + p2_char + "\n"
+                "Clothes: red long-sleeve sweater, black pencil skirt\n"
+                "Pose: " + p2_pose + "\n")
+
+    FULL = "Yor, 27-year-old woman, long straight black hair, red eyes, tall slender adult build"
+    NOEYES = "Yor, 27-year-old woman, long straight black hair, tall slender adult build"
+    REAR = "eye-level rear view from behind, 50mm, framed from head to knees"
+    REARPOSE = "back and hips angled toward the camera in the foreground, torso facing away toward the counter"
+
+    # (e)
+    def test_97e_rear_panel_omitting_eye_color_is_not_drift(self):
+        fence = self._page(self.FULL, self.REAR, self.NOEYES, self.REARPOSE)
+        self.assertNotIn("CHARACTER_DRIFT_MUTATION", self.rules(doc(self.H2, fence)))
+
+    def test_97e2_front_panel_omitting_eye_color_still_drifts(self):
+        fence = self._page(self.FULL, "eye-level front medium shot, 50mm, framed from head to knees", self.NOEYES,
+                           "standing beside the table facing the camera, shoulders level")
+        self.assertIn("CHARACTER_DRIFT_MUTATION", self.rules(doc(self.H2, fence)))
+
+    def test_97e3_rear_panel_changing_hair_still_drifts(self):
+        fence = self._page(self.FULL, self.REAR, "Yor, 27-year-old woman, short brown hair, tall slender adult build", self.REARPOSE)
+        self.assertIn("CHARACTER_DRIFT_MUTATION", self.rules(doc(self.H2, fence)))
+
+    def test_97e4_rear_first_then_front_with_eyes_is_not_drift(self):
+        fence = ("Style: clean anime linework\nScene: quiet kitchen, cleared table\n\n"
+                 "Top tier, wide panel:\n"
+                 "Camera: " + self.REAR + "\n"
+                 "Character: " + self.NOEYES + "\n"
+                 "Clothes: red long-sleeve sweater, black pencil skirt\n"
+                 "Pose: " + self.REARPOSE + "\n\n"
+                 "Bottom tier, wide panel:\n"
+                 "Camera: eye-level three-quarter medium shot, 35mm, framed from head to knees\n"
+                 "Character: " + self.FULL + "\n"
+                 "Clothes: red long-sleeve sweater, black pencil skirt\n"
+                 "Pose: standing beside the table facing the camera, shoulders level\n")
+        self.assertNotIn("CHARACTER_DRIFT_MUTATION", self.rules(doc(self.H2, fence)))
+
+    # (f) the real orientation failure, split to one field per line, plus its original single-line form
+    RECENT = [
+        "Style: modern Spy x Family anime style, clean expressive linework, soft shading, series-accurate character design",
+        "Camera: slightly low three-quarter rear-side shot, 35mm, framed from head to mid-thigh",
+        "Scene: Forger family kitchen, table cleared of dishes, single glass of water near the edge",
+        "Character: Yor Forger, 27-year-old woman, long straight black hair falling forward over one shoulder, red eyes, tall slender build",
+        "Clothes: red long-sleeve sweater, black pencil skirt bunched around the waist",
+        "Hands: both palms flat on the table surface, fingers spread",
+        "Expression: eyes wide, brows raised, lips parted, clear red blush across cheeks and neck, gaze downward",
+        "Pose: bent forward at the waist over the table, legs straight, hips raised, weight on the balls of the feet",
+        "Character: Loid Forger, 30-year-old man, blond hair, glasses",
+        "Clothes: white dress shirt with sleeves rolled to the elbows, dark trousers",
+        "Hands: right hand holding a wooden ruler raised, left hand resting on the lower back",
+        "Expression: eyes steady, brows level, mouth closed, gaze on the raised ruler",
+        "Pose: standing three-quarters beside the table",
+        "Atmosphere: quiet domestic evening, soft overhead lighting",
+    ]
+
+    def test_97f_recent_orientation_failure_multiline_caught(self):
+        rules = self.rules(self.single("\n".join(self.RECENT) + "\n"))
+        self.assertIn("CAMERA_SIGHTLINE_MISMATCH", rules)
+        self.assertIn("NON_FRONTAL_MISSING_FACING_ANCHOR", rules)
+
+    def test_97f2_recent_orientation_failure_single_line_caught(self):
+        rules = self.rules(self.single(" ".join(self.RECENT) + "\n"))
+        self.assertIn("SINGLE_LINE_COMPRESSED_FENCE", rules)
+        self.assertIn("CAMERA_SIGHTLINE_MISMATCH", rules)
+        self.assertIn("NON_FRONTAL_MISSING_FACING_ANCHOR", rules)
+
+    def test_97g_over_the_shoulder_far_character_face_not_mismatch(self):
+        body = ("Style: clean anime linework\n"
+                "Camera: eye-level over-the-shoulder medium shot from behind Ren, 50mm, framed from heads to waists\n"
+                "Scene: rainy rooftop\n"
+                "Character: Voss, 38-year-old man, buzz-cut black hair, heavy muscular adult build\n"
+                "Expression: brows raised, eyes wide, mouth open shouting, gaze toward Ren in the foreground\n"
+                "Pose: standing center frame facing the camera, shoulders hunched\n")
+        self.assertNotIn("CAMERA_SIGHTLINE_MISMATCH", self.rules(self.single(body)))
+
+    def test_97h_docs_v244(self):
+        with open(os.path.join(ROOT, "SKILL.md"), encoding="utf-8") as fh:
+            skill = fh.read()
+        self.assertIn("Runtime Kernel (v2.4.4)", skill)
+        self.assertIn("Camera Sightline & Facing Contract", skill)
+        self.assertIn("angle-visible verbatim phrases", skill)
+        self.assertLessEqual(len(skill.splitlines()), 126)
 
 
 if __name__ == "__main__":

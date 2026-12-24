@@ -1,4 +1,4 @@
-# grok-prompt-helper (v2.4.3)
+# grok-prompt-helper (v2.4.4)
 
 Freeze-frame **Grok Imagine** prompt framework for standalone images, reference remixes & faithful remakes, 2–4 page mini-comics, major-beats chapter adaptations, and surgical post-render fixes.
 
@@ -10,6 +10,8 @@ Freeze-frame **Grok Imagine** prompt framework for standalone images, reference 
 4. Use `re-anchor` in long chats to reload the kernel + active mode.
 
 **v2.4.3 hardening:** Mode M delivers only the current turn's single page fence (never more than 1 full manga page per turn, even if all pages are requested); every field label starts on its own line (no single-line collapsed panels); re-anchors and mid-chat mode switches require a fresh URL fetch before printing `Loaded:`; `Clothes:` names every garment visible in the crop; `"empty"` transfer surfaces are judged per panel; object-only, inset, exterior, and hand-only panels omit non-visible character fields instead of writing `none`/`not visible`. The linter adds `SINGLE_LINE_COMPRESSED_FENCE` and flags bare `none`/`n/a` placeholders on character fields.
+
+**v2.4.4 Camera Sightline & Facing Contract:** `Camera:` sets the single physical sightline, and every other field describes only what that lens can see. On non-frontal shots, `Pose:` separates torso facing from head facing and needs an explicit head-turn/profile cue before any expression (singular eye wording on profiles); multi-character shots lock each figure's lens-relative facing and foreground/midground depth. Step 0 keeps the full canonical `Character:` lock, and each panel copies only its angle-visible verbatim phrases (drop eye color and facial marks on strict rear or back-of-head shots). The linter adds advisory `CAMERA_SIGHTLINE_MISMATCH` and `NON_FRONTAL_MISSING_FACING_ANCHOR` warnings, and `CHARACTER_DRIFT_MUTATION` allows rear-view visibility selection.
 
 ## Four Core Use Cases
 1. **Mini-Comic / Multi-Page Manga (`modes/manga-comic.md`):** 6 plain-language page archetypes (`M1-DOM-TOP` through `M6-SPLASH-INSET`), composable modifiers, shared page-level `Style:`/`Scene:`/`Atmosphere:`, and panel-scoped overrides.
@@ -42,7 +44,7 @@ tools/
   test_lint_fence.py                     Unit & doc tests
 ```
 
-## Key v2.4.3 Grammar Guarantees
+## Key v2.4.4 Grammar Guarantees
 - **Shared page headers:** declare `Style:`, `Scene:`, and `Atmosphere:` once at the top of a multi-panel page; add a panel `Scene:` override immediately after `Camera:` only when the setting changes, and a panel `Atmosphere:` override at the end only when lighting or kinetic effects change.
 - **Concrete counts & zero visual hedging:** use concrete headcounts or tight ranges (`~10–12 seated adult women`, `2 men in dark suits`) instead of bare `multiple`/`many`/`several`, and commit to one visual choice inside the fence (no `"A or B"` hedging outside quoted dialogue).
 - **Unified Visibility Filter:** `Camera:` crop governs `Clothes:`, `Hands:`, and `Expression:` together; omit unseen lines completely—never write standalone `not visible`, `none visible`, `hidden`, or `obscured` placeholders inside the fence.
