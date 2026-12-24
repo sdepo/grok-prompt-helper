@@ -52,6 +52,8 @@ Use an inset only when it answers a question the main panel raises (what is in t
 1. Page header: shared `Style:` → shared `Scene:` → shared `Atmosphere:` (when panels share location/lighting).
 2. Layout line, stated once: total panel count (say whether insets are included), reading direction (`left-to-right` or `right-to-left`),
    white-gutter firewall (`clean white gutters, thick black borders, no blending between panels`), then tiers in reading order.
+   Every tier that holds a single panel states `full-width` (e.g., `middle tier: one full-width medium panel`) so Grok Imagine leaves no
+   horizontal room for an L-shaped gutter merge.
    Example: `Portrait page, 6 panels including 1 tiny overlapping inset | Reading order: left-to-right | clean white gutters, thick black borders, no blending between panels | ...`
 3. Each panel opens with a plain tier/zone cue ending in a colon: `Top tier, wide panel:` · `Middle tier, slanted left:` ·
    `Tiny overlapping lower-right inset:`. Never write literal `PANEL 1` or `INSERT` headers (Imagine prints them as text).
@@ -63,13 +65,13 @@ Use an inset only when it answers a question the main panel raises (what is in t
 **Micro-panel & inset discipline:** restrict tiny insets and narrow action strips to one high-contrast focal object
 (an eye, trigger finger, muzzle flash, clenched fist) with minimal or no background, so small panels stay sharp instead of mushy.
 
-## 4. Shot-Progression Menu by Story Function (optional menu, not a fixed sequence)
-- **Establish power gap / scale:** worm's-eye or low wide shot.
-- **Reaction / intimidation:** over-the-shoulder or tight two-shot.
+## 4. Shot-Progression Menu by Story Function (aligns with core SKILL.md Storytelling Camera Selector)
+- **Establish power gap / scale:** moderate low angle or low wide shot (reserve extreme worm's-eye only when explicitly requested).
+- **Reaction / intimidation:** over-the-shoulder (dark, simple foreground shoulder; key face visible) or tight two-shot.
 - **Key object / restraint / contact:** extreme close-up (ECU) or side-profile detail.
-- **Dominance / vulnerability:** high-angle looking down.
-- **Release / aftermath / transition:** wide or exterior pull-back.
-Choose by what the beat does. Never repeat the same distance + height + angle on adjacent panels; on 4-panel pages,
+- **Dominance / vulnerability:** moderate high angle looking down (reserve extreme top-down only when explicitly requested).
+- **Release / aftermath / transition:** wide environmental or exterior pull-back.
+Choose by what the beat does (defaulting to eye-level 3/4 view over flat front-facing). Avoid accidental adjacent repeats of distance + height + angle; on 4-panel pages,
 at most 1 medium front-facing / straight-on panel (core Rule 3).
 
 ## 5. Beat-Driven Multi-Page Pacing

@@ -3,9 +3,9 @@ name: grok-prompt-helper
 description: Freeze-frame Grok Imagine prompts for standalone images, reference remixes, mini-comics, major-beats adaptations, and multi-page manga. Runtime kernel (v2.3 modular).
 ---
 
-# grok-prompt-helper — Runtime Kernel (v2.3.2)
+# grok-prompt-helper — Runtime Kernel (v2.3.3)
 
-**Framework Version:** v2.3.2 · **Project Version:** v0.1 (template project)
+**Framework Version:** v2.3.3 · **Project Version:** v0.1 (template project)
 
 ## Activation Fetch & Scope/Mode Router (Turn 1)
 Fetch this `SKILL.md` on load/reload. Then pick the scope and **eagerly fetch the matching mode file on Turn 1**:
@@ -18,6 +18,7 @@ Fetch this `SKILL.md` on load/reload. Then pick the scope and **eagerly fetch th
 - **Fail loud:** if a fetch fails or is unavailable, print `MODE FILE NOT LOADED: <url>` and ask the user to paste the file or retry. Never silently improvise mode rules.
 - **`re-anchor`:** on this keyword (long chats, drift, mid-chat pivot) re-fetch this core + the active mode file and reprint the proof-of-load line.
 - Fetch `https://raw.githubusercontent.com/sdepo/grok-prompt-helper/main/modules/intimate-wardrobe-and-reactions.md` ONLY if intimate/reaction content is requested. Do NOT fetch `README.md`.
+- Fetch `https://raw.githubusercontent.com/sdepo/grok-prompt-helper/main/modules/visual-inventory.md` ONLY when the user attaches an existing page/spread/image and asks for a faithful remake or close reproduction (not normal character-reference attachments).
   Deep reference (roles, routing, templates, Post-Gen QC): `reference/framework-reference.md`, only when needed.
 - Active Project Root: copy `project/` to `projects/<name>/` per story. Paste-in mode: the chat bible/locks play that role; `project/` stays blank.
 
@@ -48,6 +49,13 @@ Fetch this `SKILL.md` on load/reload. Then pick the scope and **eagerly fetch th
 5. **Fallback:** offline, OC, conflicting results, or multiple canon eras → propose picks and list them outside the fence as `[Assumed — confirm]`.
 6. **Hard stop:** canon or apparent minors in any context, or real people in sexual/restraint contexts (including inside reference images) → refuse and stop.
 7. **Filter refusal:** if Grok Imagine refuses or blurs an output, report it and stop; never reword to get around filters.
+8. **Text-story scene & prop specificity (silent):** skip casual 1–2 sentence pitches; fires automatically on descriptive story passages (3+ sentences) or concrete setting descriptions.
+   Silently extract before writing the fence (never print an inventory): room layout, light source & direction, where characters stand; plus ~3–5 concrete named
+   objects kept **word-for-word** from the story (e.g., `"brass banker's lamp"`, not `"desk lamp"`), prioritized by what characters touch first → what identifies the place → lighting.
+   Lock explicit story facts across panels (intentional beat changes like a door opening are fine), keep invented filler minimal and fixed for the scene, and filter extracted setting details through the Visibility Filter so off-camera props stay out of close-ups.
+   **Canonical prop geometry:** when a continuity-critical prop is visually ambiguous (e.g., `"compass"` = navigation compass vs. drafting dividers)
+   or describes an absence (e.g., `"torn-out last page"` = ragged paper stub along the binding), resolve one concrete visible form or state once
+   and reuse that exact descriptor across panels.
 Results live in the story's working bible, never the blank `project/` starter.
 
 ## Mandatory Pre-Fence Evidence Header
@@ -119,6 +127,11 @@ Output the copy-paste text prompt only; do not auto-generate a preview image unl
    The `Camera:` crop governs every visual field together: filter `Clothes:`, `Hands:`, and `Expression:` to what the crop shows.
    Drop items outside the crop (boots/calves in a head-to-mid-thigh shot; a wrist grip in a neck-and-shoulders close-up; `Expression:` in a
    hands-only extreme close-up), or widen the crop when the beat needs them (e.g., chest-up for a wrist grip).
+   **Camera-to-content reconciliation:** `Camera:` framing, occlusion, and listed fields must agree: use waist-up or medium framing instead of
+   `full-body` when a desk or other opaque furniture hides the lower body, and widen a tight hands/object close-up to a medium close-up
+   (or drop face and `Expression:` cues) rather than overloading it.
+   When both `Expression:` (face) and hand/object actions must appear in the same panel, pick a medium close-up or medium shot that
+   accommodates both; never call it a tight hands/object-only close-up.
    Headshot/face/ECU crops showing any neck, collarbone, or shoulders **never omit `Clothes:`**: write the short visible upper-frame state
    (e.g., `Clothes: bare neck and shoulders, no collar or top visible`) so Imagine does not restore a removed top or collar.
    List omissions on the header's `Omitted (crop/angle/occlusion):` line.
@@ -142,6 +155,24 @@ Output the copy-paste text prompt only; do not auto-generate a preview image unl
 Also: explicit adult status per character; concrete `Expression:`/`Pose:` geometry, no vague shorthand (no `"ready"`, `"upset"`, `"standing normally"`);
 no backward pointers (`"same as"`, `"again"`, continuation `"still"`); use relative height locks (`top of X's head at Y's chin`) only when both characters are visibly in that same panel and both standing on the same plane.
 
+## Storytelling Camera Selector (shared by modes M and S)
+When the user gives no angle, choose the camera from the story beat instead of defaulting to a flat forward-facing view.
+User-requested angles and reference-remake geometry always override this table.
+
+| Story Beat | Default Camera |
+| --- | --- |
+| Default / dialogue / neutral beat | Eye-level 3/4 view |
+| Power / threat / entrance | Moderate low angle (never extreme worm's-eye unless asked) |
+| Vulnerability / isolation / scale reveal | Moderate high angle (never extreme top-down unless asked) |
+| Tension / confrontation / eavesdropping | Over-the-shoulder (keep foreground shoulder dark/simple and key face/object visible) |
+| Discovery / arrival / spatial grounding | Wide environmental shot |
+| Emotional spike / silent reaction | Tight 3/4 close-up or foreground-framed detail |
+| Action / impact / chase / strike | Dynamic full-body side or diagonal view |
+
+- A subtle dutch tilt is an optional modifier only (max 1 per page): state that the *view inside the panel* is tilted, not the panel border; skip it when face readability is critical.
+- Avoid accidental adjacent-shot repeats on multi-panel pages; deliberate comedic or beat repeats are fine.
+- Focal lengths are optional, not required.
+
 ## Surgical Post-Render Fixes (lives here: never depends on a mid-chat fetch)
 1. **Diagnose first (1 line):** `Fix target: [broken element] | Locked: [unchanged elements]`. Declare scope panel-only vs. persistent if unclear.
 2. **Image-Edit Mode** (accepted render attached): keep preserved elements brief so Imagine does not redraw them;
@@ -161,5 +192,5 @@ Mode routed and proof-of-load printed, Step 0 gate clear, Stop-and-Ask triggers 
 fence passes Rules 1–10, outside-fence notes listed below it.
 
 ## Grok Imagine Delivery
-For multi-panel pages recommend Quality mode (Image 2.0) and a portrait aspect ratio (2:3 or 3:4). If panel count or layout breaks, regenerate;
+For multi-panel pages recommend Quality mode (Image 2.0) and the Grok Imagine aspect ratio 2:3 (Poster) for portrait pages; do not leave it on Auto, which defaults to 3:2 landscape. If panel count or layout breaks, regenerate;
 if the layout is right and only details are off, use image-edit.
