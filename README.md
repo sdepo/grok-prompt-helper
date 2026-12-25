@@ -1,4 +1,4 @@
-# grok-prompt-helper (v2.4.6)
+# grok-prompt-helper (v2.4.7)
 
 Freeze-frame **Grok Imagine** prompt framework for standalone images, reference remixes & faithful remakes, 2–4 page mini-comics, major-beats chapter adaptations, and surgical post-render fixes.
 
@@ -16,6 +16,8 @@ Freeze-frame **Grok Imagine** prompt framework for standalone images, reference 
 **v2.4.5 Target-Region & Screen-Space Polish:** Rule 4 now asks for a viewpoint that naturally exposes the focal detail, splitting incompatible opposite-surface views (e.g., full front face + rear marks) into separate shots or using a natural side/3/4 profile. For ambiguous or non-frontal poses, subjects and key props are anchored in screen space (frame-left/frame-right, foreground/midground) with anatomically natural torso/head alignment described in positive cues only—never negative phrasing like `"without facing the lens"`. The linter adds the advisory `NEGATIVE_FACING_CUE` warning for `without/not/never/avoid facing` in `Pose:`.
 
 **v2.4.6 Step 0 Trim:** Step 0 is now **Canon Cast & Proportion Locks**. It keeps the canon lookup (name, canon age, timeline/version), verbatim `Character:` locks, the concrete 18+ age anchor with mature and petite adult cues, wardrobe and transfer locks, relative height locks, and the OC/offline fallback. Ambiguous or younger canon characters default to a clearly aged-up 18+ adult version with mature adult facial structure and proportions. The duplicated moderation bullets are removed, and mode, module, template, and surgical-edit wording now refers to Step 0 cast and 18+ age locks. Visual inventory still logs factual clothing/coverage state as seen.
+
+**v2.4.7 Curated Canon Catalog:** Step 0 now checks the curated on-demand canon female catalog on `main` first (`catalog/INDEX.md`, then `catalog/<slug>.md`; 259 series / 714 characters, hand-adjudicated) for a named canon female character or series, and falls back to live web search for male characters, unlisted series, new releases, or canon age/height confirmation.
 
 ## Four Core Use Cases
 1. **Mini-Comic / Multi-Page Manga (`modes/manga-comic.md`):** 6 plain-language page archetypes (`M1-DOM-TOP` through `M6-SPLASH-INSET`), composable modifiers, shared page-level `Style:`/`Scene:`/`Atmosphere:`, and panel-scoped overrides.
@@ -43,6 +45,9 @@ project/
 reference/
   framework-reference.md                 Deep reference (roles, routing, QC) on demand
   visual-director-template-pack.md       Planning templates on demand
+catalog/
+  INDEX.md                               Curated canon female catalog index (series -> slug)
+  <slug>.md                              Curated Step 0 locks per series
 tools/
   lint_fence.py                          Mechanical prompt-fence linter (stdlib Python)
   test_lint_fence.py                     Unit & doc tests

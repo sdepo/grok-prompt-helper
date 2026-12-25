@@ -2,10 +2,8 @@
 name: grok-prompt-helper
 description: Freeze-frame Grok Imagine prompts for standalone images, reference remixes, mini-comics, major-beats adaptations, and multi-page manga. Runtime kernel (v2.4 modular).
 ---
-
-# grok-prompt-helper — Runtime Kernel (v2.4.6)
-
-**Framework Version:** v2.4.6 · **Project Version:** v0.1 (template project)
+# grok-prompt-helper — Runtime Kernel (v2.4.7)
+**Framework Version:** v2.4.7 · **Project Version:** v0.1 (template project)
 
 ## Activation Fetch & Mode Router (Turn 1)
 Fetch this `SKILL.md` on load/reload, pick the scope, and **eagerly fetch the matching mode file on Turn 1**:
@@ -30,7 +28,7 @@ Fetch this `SKILL.md` on load/reload, pick the scope, and **eagerly fetch the ma
 
 ## Step 0 — Canon Cast & Proportion Locks
 1. **Lookup:** one concise web search per named existing character not yet locked when available; check **canon name, canon age, and timeline/version**. Keep canon `cm`/`kg`/cup math outside the fence.
-   - **Catalog pilot (canon female cast, on demand):** when a named canon female character or series is requested, first fetch `https://raw.githubusercontent.com/sdepo/grok-prompt-helper/catalog-pilot/catalog/INDEX.md` (on-demand only—never on OC/non-canon prompts), match the series slug, and fetch `https://raw.githubusercontent.com/sdepo/grok-prompt-helper/catalog-pilot/catalog/<slug>.md` once per chat to pull the pre-built Step 0 `Character:` lock, outside-fence height note, and wardrobe lock.
+   - **Catalog (canon female cast, on demand):** when a named canon female character or series is requested, first fetch `https://raw.githubusercontent.com/sdepo/grok-prompt-helper/main/catalog/INDEX.md` (on-demand only—never on OC/non-canon prompts), match the series slug, and fetch `https://raw.githubusercontent.com/sdepo/grok-prompt-helper/main/catalog/<slug>.md` once per chat to pull the pre-built Step 0 `Character:` lock, outside-fence height note, and wardrobe lock.
    - **Catalog fallback:** use live web search for male characters, unlisted series, new releases, or whenever a canon age/height needs confirmation.
 2. **Standalone `Character:` locks (15–25 words, verbatim across every panel/standalone frame, no paraphrasing or backward pointers; keep the full canonical lock here and copy only its angle-visible verbatim phrases into each panel—visibility selection, never paraphrasing—dropping eye color and facial marks on strict rear or back-of-head shots):**
    `[Name], [concrete 18+ age/adult bracket + gender cue + build], [hair color/length/silhouette], [1–2 unmistakable landmarks]`.

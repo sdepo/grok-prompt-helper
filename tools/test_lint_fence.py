@@ -706,8 +706,8 @@ class V240DocTests(unittest.TestCase):
         skill = self.read("SKILL.md")
         inv = self.read("modules/visual-inventory.md")
         manga = self.read("modes/manga-comic.md")
-        self.assertIn("Runtime Kernel (v2.4.6)", skill)
-        self.assertIn("**Framework Version:** v2.4.6", skill)
+        self.assertIn("Runtime Kernel (v2.4.7)", skill)
+        self.assertIn("**Framework Version:** v2.4.7", skill)
         self.assertIn("**Framework Version:** v2.4.6", inv)
         self.assertIn("main/modes/manga-comic.md", skill)
         self.assertIn("main/modes/single-image.md", skill)
@@ -1088,7 +1088,7 @@ class V243DocTests(unittest.TestCase):
         B = chr(96)
         skill = self.read("SKILL.md")
         manga = self.read("modes/manga-comic.md")
-        self.assertIn("Runtime Kernel (v2.4.6)", skill)
+        self.assertIn("Runtime Kernel (v2.4.7)", skill)
         self.assertLessEqual(len(skill.splitlines()), 125)
         self.assertIn("never print " + B + "Loaded:" + B + " unless you issued one; if a fetch fails, report that instead", skill)
         self.assertIn("mid-chat mode switch (M \u2194 S)", skill)
@@ -1252,7 +1252,7 @@ class V244SightlineTests(unittest.TestCase):
     def test_97h_docs_v244(self):
         with open(os.path.join(ROOT, "SKILL.md"), encoding="utf-8") as fh:
             skill = fh.read()
-        self.assertIn("Runtime Kernel (v2.4.6)", skill)
+        self.assertIn("Runtime Kernel (v2.4.7)", skill)
         self.assertIn("Camera Sightline & Facing Contract", skill)
         self.assertIn("angle-visible verbatim phrases", skill)
         self.assertLessEqual(len(skill.splitlines()), 126)
@@ -1305,7 +1305,7 @@ class V245NegativeFacingTests(unittest.TestCase):
     def test_98e_docs_v245(self):
         with open(os.path.join(ROOT, "SKILL.md"), encoding="utf-8") as fh:
             skill = fh.read()
-        self.assertIn("Runtime Kernel (v2.4.6)", skill)
+        self.assertIn("Runtime Kernel (v2.4.7)", skill)
         self.assertIn("Target-Region Angle Alignment", skill)
         self.assertIn("Screen-Space Anchoring & Positive Facing Cues", skill)
         self.assertLessEqual(len(skill.splitlines()), 124)
@@ -1319,7 +1319,7 @@ class V246Step0TrimTests(unittest.TestCase):
 
     def test_99a_step0_renamed_and_aged_up_default(self):
         skill = self.read("SKILL.md")
-        self.assertIn("Runtime Kernel (v2.4.6)", skill)
+        self.assertIn("Runtime Kernel (v2.4.7)", skill)
         self.assertIn("## Step 0 — Canon Cast & Proportion Locks", skill)
         self.assertNotIn("Safety Gate", skill)
         self.assertIn("canon name, canon age, and timeline/version", skill)
@@ -1351,7 +1351,7 @@ class V246Step0TrimTests(unittest.TestCase):
         self.assertIn("- [ ] Step 0 canon & 18+ age locks complete for every character.",
                       self.read("project/panel-specs/TEMPLATE-page-01.md"))
         readme = self.read("README.md")
-        self.assertIn("# grok-prompt-helper (v2.4.6)", readme)
+        self.assertIn("# grok-prompt-helper (v2.4.7)", readme)
         self.assertIn("**v2.4.6 Step 0 Trim:**", readme)
 
     def test_99d_linter_messages_have_no_safety_gate_wording(self):
