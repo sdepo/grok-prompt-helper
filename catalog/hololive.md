@@ -1,0 +1,6 @@
+# Hololive Production
+
+### Hoshimachi Suisei (Sui-chan)
+Character: Hoshimachi Suisei, 18-year-old woman, very slender build, medium-length sky-blue hair tied into a single side-pigtail on her right side, vibrant deep-blue eyes, star ribbon
+Height (outside fence): ~160 cm
+Wardrobe: grey plaid double-breasted sleeveless jumper dress with two columns of gold buttons, white blouse with a navy striped ribbon bow and ruffled bib, large navy waist bow, gold chain at the hip, galaxy-print navy ruffled underskirt with a starry hem, matching grey plaid beret with a small gold crown and a gold star pin, black fingerless gloves with two fingers exposed on each hand, gold bracelets, thin navy choker with a gold star pendant, mismatched socks, right short dark-blue knee-high sock, left long black thigh-high sock with blue stars, black high-heeled boots with blue-checkered lining and yellow trim | navy-blue lace bra with a small center bow and matching navy lace panties, grey plaid beret with a small gold crown and a gold star pin, black fingerless gloves with two fingers exposed on each hand, gold bracelets, thin navy choker with a gold star pendant, mismatched socks, right short dark-blue knee-high sock, left long black thigh-high sock with blue stars
