@@ -6,6 +6,6 @@ Height (outside fence): ~160 cm
 Wardrobe: fitted white long-sleeved button-up shirt, loose red necktie, tan short shorts, opaque black tights, dark ankle boots | white lab coat worn open over a fitted white long-sleeved button-up shirt, loose red necktie, tan short shorts, opaque black tights, dark ankle boots | plain gray short-sleeve crew-neck T-shirt, loose gray drawstring pants, white socks, gray slip-on shoes, numbered company collar stamped with her first and last initials plus two digits
 
 ### Suzuha Amane
-Character: Suzuha Amane, woman in her early-20s, athletic toned build, long brown hair in a high ponytail, orange-brown eyes, orange goggles
+Character: Suzuha Amane, woman in her early 20s, lean athletic build, long brown hair in two braids, blue-grey eyes
 Height (outside fence): average-to-tall
-Wardrobe: orange-and-black bike jacket, shorts, boots, goggles on head
+Wardrobe: green-and-black athletic tracksuit jacket, black cycling shorts, brown boots

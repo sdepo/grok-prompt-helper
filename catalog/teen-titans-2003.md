@@ -1,7 +1,7 @@
 # Teen Titans (2003)
 
 ### Blackfire (2003)
-Character: Blackfire (2003), woman in her early 20s, tall, full cartoon build, long black-to-dark-purple 2003 hair, green eyes, purple skin
+Character: Blackfire, woman in her early 20s, tall curvaceous build, golden-tan orange Tamaranean skin, long black-to-purple hair, purple eyes
 Height (outside fence): tall
 Wardrobe: black and dark-purple two-piece with silver accents, 2003 cartoon
 
@@ -11,7 +11,7 @@ Height (outside fence): average (stature not stated; height field describes buil
 Wardrobe: yellow-and-black bee costume, translucent wings, yellow goggles
 
 ### Jinx (2003)
-Character: Jinx (2003), woman in her early 20s, slim, modest-moderate curves build, long magenta hair, 2003 graphic spikes, magenta eyes, pink skin
+Character: Jinx, woman in her early 20s, slim build, light gray skin, pink-magenta hair in twin curved horns, magenta eyes
 Height (outside fence): average (stature not stated; height field describes build)
 Wardrobe: purple witch-style dress and gloves, hex skull motifs, cartoon
 
@@ -21,11 +21,11 @@ Height (outside fence): petite-to-average
 Wardrobe: red gem on forehead, heavy dark hooded cloak over black leotard
 
 ### Starfire (2003) (Koriand'r 2003, Kory 2003)
-Character: Starfire (2003), woman in her early 20s, tall slim-curvy, full bust build, very long thick magenta-violet hair, huge vivid green eyes, orange skin
+Character: Starfire, woman in her early 20s, tall slim curvaceous build, orange Tamaranean skin, very long bright red-orange hair, vivid green eyes
 Height (outside fence): tall
 Wardrobe: purple two-piece with large silver ring collar, long purple gloves and boots, silver belt | simple 2000s cartoon casual
 
 ### Terra (2003)
-Character: Terra (2003), woman in her early 20s, athletic, modest-moderate curves build, short messy blonde 2003 cut with a cowlick, green eyes
+Character: Terra, woman in her early 20s, slim athletic build, short messy blonde hair with cowlick, blue eyes
 Height (outside fence): average
 Wardrobe: brown cropped top, dark shorts, boots

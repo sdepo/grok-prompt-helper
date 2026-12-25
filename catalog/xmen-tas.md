@@ -11,6 +11,6 @@ Height (outside fence): average-to-tall
 Wardrobe: green-yellow X uniform under brown leather jacket, gloves
 
 ### Storm / Ororo Munroe
-Character: Storm / Ororo Munroe, woman in her mid-20s, tall elegant build, long white hair, blue-white eyes
+Character: Storm, woman in her early 30s, tall statuesque build, dark brown skin, long flowing white hair, solid white eyes
 Height (outside fence): tall
-Wardrobe: black-and-gold storm suit with cape
+Wardrobe: classic white-and-silver Storm bodysuit with gold trim, red ruby clasp, white cape

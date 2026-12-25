@@ -6,7 +6,7 @@ Height (outside fence): average-to-tall
 Wardrobe: green and yellow X-Men suit
 
 ### Ororo Munroe
-Character: Ororo Munroe, woman in her early 20s, tall statuesque build, long white hair, flowing, white eyes
+Character: Ororo Munroe, woman in her early 30s, tall statuesque build, dark brown skin, long flowing white hair, solid white eyes
 Height (outside fence): tall
 Wardrobe: classic black Storm suit with gold trim and cape
 

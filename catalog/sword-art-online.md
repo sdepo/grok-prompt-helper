@@ -31,7 +31,7 @@ Height (outside fence): average
 Wardrobe: simple Aincrad starter armor clothes short dark hair
 
 ### Sheyta Synthesis Twelve
-Character: Sheyta Synthesis Twelve, woman in her early 20s, slim build, short pale hair, dark eyes
+Character: Sheyta Synthesis Twelve, woman in her early 20s, slim build, long dark-gray hair in a ponytail, dark eyes
 Height (outside fence): average
 Wardrobe: simple dark knight gear short pale hair thin blade
 

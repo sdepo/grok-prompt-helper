@@ -6,6 +6,6 @@ Height (outside fence): average
 Wardrobe: white-red priestess attire ofuda
 
 ### Miyu
-Character: Miyu, woman in her early 20s, slim elegant build, long black gothic hair, red eyes
+Character: Miyu, woman in her early 20s, slim petite build, long straight brown hair, golden-amber eyes
 Height (outside fence): average
 Wardrobe: dark kimono red accents

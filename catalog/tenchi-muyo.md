@@ -6,7 +6,7 @@ Height (outside fence): tall
 Wardrobe: white and purple royal Jurai dresses
 
 ### Ryoko Hakubi
-Character: Ryoko Hakubi, woman in her early 20s, slim athletic build, long light purple lavender hair, gold amber eyes
+Character: Ryoko Hakubi, woman in her early 20s, slim athletic build, long spiky pale sea-green hair, golden-amber eyes
 Height (outside fence): average
 Wardrobe: black Chinese-style top shorts boots
 

@@ -11,6 +11,6 @@ Height (outside fence): average (stature not stated; height field describes buil
 Wardrobe: blue combat qipao with gold trim, puffed sleeves, high side openings, white waistband, brown tights, white combat boots, large spiked bracelets | embroidered cropped vest, fitted unitard, athletic sneakers, weighted bracelets | pale-blue sky cheongsam with sky, cloud, bird, and water motifs, gold interior lining, blue on the right sleeve and leggings, black Chinese flat shoes
 
 ### Juri Han
-Character: Juri Han, woman in her early 20s, athletic build, long dark purple-black hair, heterochromia energy eyes
+Character: Juri Han, woman in her mid-20s, lean athletic build, dark purple-black hair in two horn-shaped buns, glowing purple left eye, dark right eye
 Height (outside fence): average
 Wardrobe: purple-black fighting outfit, unique eye

@@ -6,7 +6,7 @@ Height (outside fence): tall
 Wardrobe: green druid robes, feathers, antler crown
 
 ### Pike Trickfoot
-Character: Pike Trickfoot, woman in her early 20s, soft strong build, blonde hair, braided, blue eyes
+Character: Pike Trickfoot, woman in her mid-20s, petite strong gnome build, braided white hair, blue eyes, vertical scar across left eye
 Height (outside fence): short
 Wardrobe: white and gold holy plate armor, mace
 

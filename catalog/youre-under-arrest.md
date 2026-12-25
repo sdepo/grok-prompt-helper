@@ -1,7 +1,7 @@
 # You're Under Arrest!
 
 ### Miyuki Kobayakawa
-Character: Miyuki Kobayakawa, woman in her early 20s, slim soft build, long purple hair, dark eyes
+Character: Miyuki Kobayakawa, woman in her early 20s, slim build, long straight charcoal-black hair, dark eyes
 Height (outside fence): average
 Wardrobe: Bokuto police uniform
 

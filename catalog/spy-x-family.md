@@ -1,12 +1,12 @@
 # SPY×FAMILY
 
 ### Fiona Frost (Nightfall)
-Character: Fiona Frost, woman in her mid-20s, slim elegant build, short light lavender hair, neat bob, gold / amber eyes
+Character: Fiona Frost, woman in her mid-20s, slim athletic build, short light-lavender bob, dark gray eyes
 Height (outside fence): tall
 Wardrobe: black turtleneck, coat, skirt, heels
 
 ### Sylvia Sherwood (Fullmetal Lady, Handler)
-Character: Sylvia Sherwood, woman in her mid-30s, slim build, long orange/ginger hair, tied back, green eyes
+Character: Sylvia Sherwood, woman in her mid-30s, tall slim build, long ginger-orange hair tied back, green eyes, round glasses
 Height (outside fence): tall
 Wardrobe: WISE suit, coat, heels
 
