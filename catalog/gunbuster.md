@@ -1,7 +1,7 @@
 # Gunbuster / Aim for the Top!
 
 ### Kazumi Amano
-Character: Kazumi Amano, woman in her early 20s, slim elegant build, black hair short elegant cut, brown eyes
+Character: Kazumi Amano, woman in her early 20s, slim graceful build, long dark-blue hair tied with a bow, blue eyes
 Height (outside fence): average-to-tall
 Wardrobe: Top pilot suit
 

@@ -6,7 +6,7 @@ Height (outside fence): tall
 Wardrobe: punk black clothes, choker, spiked accessories
 
 ### Millie
-Character: Millie, woman in her early 20s, petite athletic build, black hair in ponytail with white streak, yellow eyes
+Character: Millie, woman in her early 20s, petite athletic imp build, red skin, short messy charcoal-black bob, yellow eyes, striped horns
 Height (outside fence): petite
 Wardrobe: I.M.P work clothes
 

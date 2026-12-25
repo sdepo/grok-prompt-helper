@@ -1,7 +1,7 @@
 # Hellsing Ultimate
 
 ### Integra Hellsing
-Character: Integra Hellsing, woman in her late-20s, tall slim build, long platinum-blonde hair, tied back, sharp blue eyes
+Character: Integra Hellsing, woman in her late 20s, tall slim build, tan complexion, long platinum-blonde hair tied back, sharp blue eyes, round glasses
 Height (outside fence): tall
 Wardrobe: white shirt, dark waistcoat, long coat, cravat, trousers, glasses, captain hat | white shirt, dark waistcoat, long coat, cravat, trousers, eye-patch
 

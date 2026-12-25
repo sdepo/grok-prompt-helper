@@ -8,7 +8,7 @@ Wardrobe: blue and silver armored dress with lion motifs, metal gauntlets, Excal
 ### Medusa (Rider)
 Character: Medusa, woman in her early 20s, tall elegant long-limbed build, very long purple hair past the waist, glowing mystic purple eyes
 Height (outside fence): very tall
-Wardrobe: black and purple tight Rider armor with gold accents, blindfold, heels
+Wardrobe: sleeveless black turtleneck dress with purple accents, violet blindfold, high-heeled boots
 
 ### Rin Tohsaka
 Character: Rin Tohsaka, woman in her early 20s, slim elegant athletic build, long black hair in two long twin-tails with red accessories, blue-green eyes

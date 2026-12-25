@@ -1,7 +1,7 @@
 # Kaiju No. 8
 
 ### Kikoru Shinomiya
-Character: Kikoru Shinomiya, woman in her early 20s, slim athletic build, blonde hair, neat military style, gold/amber eyes
+Character: Kikoru Shinomiya, woman in her early 20s, slim athletic build, long blonde hair in twin tails, green eyes
 Height (outside fence): average
 Wardrobe: Defense Force combat suit, axe
 

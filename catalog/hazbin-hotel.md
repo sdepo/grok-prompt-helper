@@ -21,11 +21,11 @@ Height (outside fence): very tall
 Wardrobe: large maroon sun hat with black and pink plumes, skull ornaments, burgundy flowers and pink trim, pale-maroon and burgundy 1910s dress with puffed shoulders, high black collar, fitted waist, long sleeves with ruffled cuffs, striped hem, black kitten heels
 
 ### Vaggie
-Character: Vaggie, woman in her early 20s, slim athletic build, long silver-white hair, ponytail, one visible red eye, eyepatch
+Character: Vaggie, woman in her early 20s, slim athletic build, grey skin, long silver-lavender hair with red bow, one visible red eye, X eyepatch
 Height (outside fence): average-to-tall
 Wardrobe: moth-inspired dark grey outfit with thigh boots
 
-### Velvet
-Character: Velvet, woman in her early 20s, slim build, long pink hair, high-fashion, pink eyes, mature facial structure
+### Velvette
+Character: Velvette, woman in her early 20s, slim petite build, brown skin, red and dark-blue hair with white streaks, red eyes with white irises
 Height (outside fence): average
 Wardrobe: high-fashion pink clubwear

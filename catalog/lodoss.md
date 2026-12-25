@@ -6,6 +6,6 @@ Height (outside fence): average (stature not stated; height field describes buil
 Wardrobe: green-and-white short tunic, pale sleeves, waist pieces, boots, circlet, shoulder protection, green cloak
 
 ### Pirotess
-Character: Pirotess, woman in her early 20s, slim build, long silver-white hair, red eyes, mature facial structure
+Character: Pirotess, woman in her early 20s, tall slender dark-elf build, dark brown skin, long silver-white hair, hazel-brown eyes, pointed ears
 Height (outside fence): average
 Wardrobe: dark elf black leather armor blades

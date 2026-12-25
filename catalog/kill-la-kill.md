@@ -11,7 +11,7 @@ Height (outside fence): petite
 Wardrobe: tall shako hat, pink marching-band battle uniform
 
 ### Nui Harime
-Character: Nui Harime, woman in her early 20s, petite doll-couture, modest-moderate curves build, extremely long blonde twintail drills, huge ribbon hair, pink-red eyes
+Character: Nui Harime, woman in her early 20s, petite build, very long blonde twin-drill hair with large ribbon, sapphire-blue eye, left eyepatch
 Height (outside fence): petite-to-average
 Wardrobe: huge blonde drill twintails, pink frilly couture dress, giant tailor scissors
 

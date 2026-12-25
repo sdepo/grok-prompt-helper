@@ -21,7 +21,7 @@ Height (outside fence): average
 Wardrobe: green and black Earth Empire armor
 
 ### Kya
-Character: Kya, woman in her 30s, slim build, brown hair tied practical, blue eyes, mature face
+Character: Kya, woman in her 50s, slim build, dark tanned complexion, long grey hair tied with water-tribe loops, blue eyes
 Height (outside fence): average
 Wardrobe: Water Tribe-inspired blue traveler clothes, confident waterbender
 

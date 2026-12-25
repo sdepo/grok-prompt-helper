@@ -6,7 +6,7 @@ Height (outside fence): average (stature not stated; height field describes buil
 Wardrobe: blackish-blue leotard, blue jacket, grey leggings, blue boots, black choker
 
 ### Hawkgirl (Shayera Hol, Shayera)
-Character: Hawkgirl, woman in her mid-20s, athletic, moderate bust, powerful shoulders build, short black hair, later unhelmeted short black crop, gold-amber eyes, wings
+Character: Hawkgirl, woman in her mid-20s, athletic build, shoulder-length red-orange hair, green eyes, large feathered brown wings
 Height (outside fence): average-to-tall
 Wardrobe: gold hawk helmet with wing crests, red-and-gold Thanagarian chest armor, gold belt, red skirt, gold bracers, large tan-brown feathered wings, spiked Nth-metal mace | short black hair free of the helmet, red Thanagarian top, gold belt, red skirt, large tan-brown wings, Nth-metal mace held at rest, Timm DCAU
 
@@ -16,7 +16,7 @@ Height (outside fence): average (stature not stated; height field describes buil
 Wardrobe: long black high ponytail, purple domino mask, purple-and-black sleeveless Timm costume, purple gloves, crossbow, DCAU
 
 ### Vixen (Mari McCabe)
-Character: Vixen, woman in her mid-20s, tall model-athletic, moderate-full bust, long-legged build, long black hair, loose, brown eyes
+Character: Vixen, woman in her mid-20s, tall athletic build, dark brown skin, short cropped black hair, brown eyes
 Height (outside fence): tall
 Wardrobe: orange-and-gold Timm one-piece with an animal motif, Tantu totem necklace at the throat, gold bracelets, DCAU
 

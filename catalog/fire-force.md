@@ -1,7 +1,7 @@
 # Fire Force
 
 ### Maki Oze
-Character: Maki Oze, woman in her early 20s, tall powerfully built athletic, strong build, short blonde hair with a small cowlick, practical cut, blue eyes
+Character: Maki Oze, woman in her early 20s, tall muscular athletic build, long dark-brown hair tied back, violet eyes
 Height (outside fence): tall
 Wardrobe: Company 8 firefighter uniform with bunker coat over dark undersuit
 

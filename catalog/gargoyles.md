@@ -1,11 +1,11 @@
 # Gargoyles
 
 ### Demona
-Character: Demona, woman in her early 20s, average build, voluminous red hair, green eyes, brow horns
+Character: Demona, woman in her 30s, athletic gargoyle build, pale blue skin, voluminous red hair, glowing green eyes, horns, wings
 Height (outside fence): very tall
 Wardrobe: white asymmetrical midriff-baring halter top and matching loincloth, gold tiara, gold earrings, gold armband, gold anklet | red business suit, white blouse, skirt, pumps
 
 ### Elisa Maza
-Character: Elisa Maza, woman in her early 20s, average build, long black hair worn loose, brown eyes
+Character: Elisa Maza, woman in her mid-20s, athletic build, brown complexion, long wavy black hair worn loose, brown eyes
 Height (outside fence): unspecified
-Wardrobe: brown leather jacket over a black top, blue jeans, white athletic shoes
+Wardrobe: red jacket over white top, blue jeans, black boots

@@ -1,7 +1,7 @@
 # League of Legends / Arcane-adjacent champs
 
 ### Ahri
-Character: Ahri, woman in her early 20s, slim elegant fox-spirit build, long black hair with bangs, nine tails, yellow eyes
+Character: Ahri, woman in her early 20s, slim graceful build, long black hair with bangs, fox ears, nine white tails, yellow eyes, cheek whisker marks
 Height (outside fence): average
 Wardrobe: classic midriff fox-spirit outfit, nine tails, orb
 

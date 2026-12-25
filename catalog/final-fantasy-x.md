@@ -6,6 +6,6 @@ Height (outside fence): average (stature not stated; height field describes buil
 Wardrobe: black multi-layered dress with belts, dolls
 
 ### Yuna
-Character: Yuna, woman in her early-20s, slim soft build, long dark hair with spheres ornaments, blue eyes
+Character: Yuna, woman in her early 20s, slim graceful build, shoulder-length brown hair, heterochromia with blue left eye and green right eye
 Height (outside fence): petite
 Wardrobe: short white-blue summoner dress | Yuna X-2 gunner dressphere

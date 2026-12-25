@@ -6,7 +6,7 @@ Height (outside fence): tall
 Wardrobe: blue-and-white knight outfit with cape accents
 
 ### Furina
-Character: Furina, woman in her early 20s, slim build, short white-blue hair with flair, blue heterochromia eyes
+Character: Furina, woman in her early 20s, petite slim build, short white hair with blue streaks, two-tone blue teardrop heterochromia eyes
 Height (outside fence): average
 Wardrobe: ornate blue-white performance outfit
 
@@ -16,7 +16,7 @@ Height (outside fence): average
 Wardrobe: black-and-blue adeptus outfit with gold accents, bow
 
 ### Hu Tao
-Character: Hu Tao, woman in her early 20s, slim build, long dark brown hair with red tips, plum blossom hat, red flower-like eyes
+Character: Hu Tao, woman in her early 20s, petite slim build, long dark-brown hair in twin tails with red tips, red eyes with plum-blossom pupils
 Height (outside fence): average
 Wardrobe: dark coat with plum blossom hat and red accents
 
@@ -36,6 +36,6 @@ Height (outside fence): tall
 Wardrobe: purple-and-black kimono-inspired archon dress with braid, polearm
 
 ### Yelan
-Character: Yelan, woman in her early 20s, tall slim elegant build, long dark blue-black hair, aqua eyes
+Character: Yelan, woman in her mid-20s, tall slim build, short asymmetrical dark blue-black hair with diagonal bangs, teal-green eyes
 Height (outside fence): tall
 Wardrobe: form-fitting dark blue-black outfit with fur collar accents

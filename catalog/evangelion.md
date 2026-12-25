@@ -6,7 +6,7 @@ Height (outside fence): average
 Wardrobe: orange-red EVA plugsuit | Tokyo-3 school uniform
 
 ### Mari Illustrious Makinami
-Character: Mari Illustrious Makinami, woman in her early 20s, slim athletic build, long brown hair in twin tails with pink highlights, pink-red eyes, glasses
+Character: Mari Illustrious Makinami, woman in her early 20s, slim athletic build, long brown hair in twin tails, teal-green eyes, red-framed glasses
 Height (outside fence): average
 Wardrobe: pink EVA plugsuit, glasses | green EVA plugsuit, glasses
 
@@ -21,6 +21,6 @@ Height (outside fence): average
 Wardrobe: white EVA plugsuit | Tokyo-3 school uniform
 
 ### Ritsuko Akagi
-Character: Ritsuko Akagi, woman in her early 20s, slim build, short blonde hair, green eyes, mature facial structure
+Character: Ritsuko Akagi, woman in her late 20s, tall slim build, short dyed-blonde hair, green eyes, small beauty mark near mouth
 Height (outside fence): average (stature not stated; height field describes build)
 Wardrobe: white lab coat over original-TV NERV laboratory garments, hosiery, and footwear

@@ -1,7 +1,7 @@
 # Fairy Tail
 
 ### Bisca Connell
-Character: Bisca Connell, woman in her early 20s, slim, modest-moderate curves build, brown hair, brown eyes
+Character: Bisca Connell, woman in her early 20s, slim build, long straight green hair, brown eyes
 Height (outside fence): average (stature not stated; height field describes build)
 Wardrobe: cowboy hat, western coat and holsters
 
@@ -26,7 +26,7 @@ Height (outside fence): tall
 Wardrobe: Heart Kreuz armor with blue skirt plates
 
 ### Evergreen
-Character: Evergreen, woman in her early 20s, slim elegant, moderate bust build, long green hair, brown eyes, glasses
+Character: Evergreen, woman in her early 20s, slim elegant build, long wavy brown hair, brown eyes, distinctive glasses
 Height (outside fence): average (stature not stated; height field describes build)
 Wardrobe: glasses, dark Thunder Legion clothes, fairy wings
 
@@ -41,7 +41,7 @@ Height (outside fence): average (stature not stated; height field describes buil
 Wardrobe: ornate Fiore royal gown
 
 ### Irene Belserion
-Character: Irene Belserion, woman in her early 20s, tall statuesque dragon-enchantress hourglass, full build, very long scarlet hair matching Erza's line, red eyes
+Character: Irene Belserion, woman in her 30s, tall curvaceous build, very long scarlet-red hair in braids, brown eyes
 Height (outside fence): tall
 Wardrobe: ornate high-fantasy empress armor-dress, dragon motifs
 
@@ -61,7 +61,7 @@ Height (outside fence): tall
 Wardrobe: pink-and-white kimono battle dress, enormous sheathed sword
 
 ### Kinana
-Character: Kinana, woman in her early 20s, slim, modest-moderate curves build, light brown / blonde-brown hair with a headband, brown eyes
+Character: Kinana, woman in her early 20s, slim build, short violet-purple hair with headband, green eyes
 Height (outside fence): average
 Wardrobe: Fairy Tail waitress clothes, headband
 
@@ -86,7 +86,7 @@ Height (outside fence): petite
 Wardrobe: pink ribbon, pink-and-white Fairy Tail founder dress
 
 ### Meredy
-Character: Meredy, woman in her early 20s, slim, modest curves build, mid-length pink hair, brown eyes
+Character: Meredy, woman in her early 20s, slim graceful build, medium-length wavy pink hair with bangs, bright green eyes
 Height (outside fence): average (stature not stated; height field describes build)
 Wardrobe: Crime Sorciere coat
 
@@ -96,7 +96,7 @@ Height (outside fence): average (stature not stated; height field describes buil
 Wardrobe: cat-ear hood, revealing pink-brown fighter clothes, binding magic
 
 ### Minerva Orland
-Character: Minerva Orland, woman in her early 20s, slim elegant, moderate-full bust, long-legged build, long blonde hair, brown eyes
+Character: Minerva Orland, woman in her early 20s, tall slender build, long dark purple-black hair in buns and loose strands, brown eyes
 Height (outside fence): average-to-tall
 Wardrobe: revealing dark Sabertooth battle dress, Territory magic
 
@@ -106,12 +106,12 @@ Height (outside fence): tall
 Wardrobe: Fairy Tail bar waitress outfit, white and blue | dark armored Satan Soul take-over form
 
 ### Sherria Blendy
-Character: Sherria Blendy, woman in her early 20s, petite build, short brown hair with a side flare, brown eyes
+Character: Sherria Blendy, woman in her early 20s, petite slim build, dark-pink hair in two short pigtails, blue eyes
 Height (outside fence): petite
 Wardrobe: Lamia Scale later-series mage clothes, sky-god magic
 
 ### Sorano Agria / Angel
-Character: Sorano Agria / Angel, woman in her early 20s, slim, modest-moderate curves build, short platinum hair, brown eyes
+Character: Sorano Agria, woman in her early 20s, slim graceful build, short wavy platinum-white hair with bangs, purple eyes
 Height (outside fence): average (stature not stated; height field describes build)
 Wardrobe: white revealing angel-motif battle dress
 

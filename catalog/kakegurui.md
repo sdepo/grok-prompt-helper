@@ -1,12 +1,12 @@
 # Kakegurui
 
 ### Kirari Momobami
-Character: Kirari Momobami, woman in her early 20s, slim elegant build, long white hair, red eyes
+Character: Kirari Momobami, woman in her early 20s, slim build, long silver-white hair in braided ring buns, icy blue eyes
 Height (outside fence): average
 Wardrobe: Hyakkaou uniform refined long white hair
 
 ### Mary Saotome
-Character: Mary Saotome, woman in her early 20s, slim build, blonde hair twin tails, blue eyes
+Character: Mary Saotome, woman in her early 20s, slim build, long blonde hair in twin tails, golden-yellow eyes
 Height (outside fence): average
 Wardrobe: Hyakkaou uniform blonde hair
 

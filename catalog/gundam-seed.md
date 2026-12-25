@@ -11,6 +11,6 @@ Height (outside fence): average
 Wardrobe: frilly white-and-pink idol dress | formal PLANT political attire
 
 ### Murrue Ramius
-Character: Murrue Ramius, woman in her late-20s, slim build, short brown hair, neat practical cut, blue eyes
+Character: Murrue Ramius, woman in her late 20s, tall curvaceous build, short neat brown hair, brown eyes
 Height (outside fence): average-to-tall
 Wardrobe: white and blue Archangel Alliance uniform jacket and skirt, duty shoes | white and blue Archangel Alliance uniform jacket and trousers, duty shoes

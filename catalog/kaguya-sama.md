@@ -6,11 +6,11 @@ Height (outside fence): average
 Wardrobe: Shinomiya maid uniform twin tails
 
 ### Chika Fujiwara
-Character: Chika Fujiwara, woman in her early 20s, slim build, short blonde hair with pink tips, blue eyes
+Character: Chika Fujiwara, woman in her early 20s, slim build, shoulder-length pastel-pink hair with black bow, blue eyes
 Height (outside fence): average
 Wardrobe: Shuchiin uniform
 
 ### Kaguya Shinomiya
-Character: Kaguya Shinomiya, woman in her early 20s, slim elegant build, long straight black hair, red eyes
+Character: Kaguya Shinomiya, woman in her early 20s, slim graceful build, long straight black hair tied half-up with a red ribbon, red eyes
 Height (outside fence): average
 Wardrobe: Shuchiin Academy uniform

@@ -1,7 +1,7 @@
 # Puella Magi Madoka Magica
 
 ### Homura Akemi
-Character: Homura Akemi, woman in her early 20s, slim build, long straight black hair with hairband, glasses, dark purple eyes
+Character: Homura Akemi, woman in her early 20s, slim build, long straight black hair with dark hairband, dark purple eyes
 Height (outside fence): average
 Wardrobe: dark purple time-themed magical girl outfit with shield
 
