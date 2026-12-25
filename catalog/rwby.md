@@ -41,7 +41,7 @@ Height (outside fence): petite
 Wardrobe: black dress with red trim and red underskirt, waist cincher, belt with rose emblem, dark stockings, black boots with red details, red hooded cloak, Crescent Rose
 
 ### Weiss Schnee
-Character: Weiss Schnee, woman in her early 20s, slim elegant athletic build, long white hair side ponytail, light blue eyes
+Character: Weiss Schnee, woman in her early 20s, slim graceful build, long white hair in a side ponytail, light blue eyes, vertical left-eye scar
 Height (outside fence): average
 Wardrobe: white combat dress with red accents and rapier
 

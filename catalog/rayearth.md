@@ -1,7 +1,7 @@
 # Magic Knight Rayearth
 
 ### Fuu Hououji
-Character: Fuu Hououji, woman in her early 20s, slim soft build, long light green hair, green eyes, glasses
+Character: Fuu Hououji, woman in her early 20s, slim graceful build, chin-length sandy-blonde hair, green eyes, round glasses
 Height (outside fence): average
 Wardrobe: green armor magic knight glasses
 

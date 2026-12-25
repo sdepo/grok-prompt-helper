@@ -6,7 +6,7 @@ Height (outside fence): average
 Wardrobe: beige trench coat, mesh armor undershirt, forehead protector, boots
 
 ### Hinata Hyuga
-Character: Hinata Hyuga, woman in her early 20s, soft slender-to-curvy, long-legged build, long dark blue-black hair, soft styling
+Character: Hinata Hyuga, woman in her early 20s, slim graceful build, long dark blue-black hair with straight bangs, pale lavender Byakugan eyes
 Height (outside fence): average
 Wardrobe: cream and lavender long coat over dark pants
 

@@ -6,17 +6,17 @@ Height (outside fence): tall
 Wardrobe: white dress with black armored accents, gauntlets, high slits, wings and horns
 
 ### CZ2128 Delta
-Character: CZ2128 Delta, woman in her early 20s, slim android build, short pinkish hair under maid headdress / headset, red eyes
+Character: CZ2128 Delta, woman in her early 20s, slim petite build, long red-gold hair in a side ponytail, emerald right eye, left eyepatch
 Height (outside fence): petite-to-average
 Wardrobe: Pleiades maid uniform with mechanical headset and sniper gear
 
 ### Lupusregina Beta
-Character: Lupusregina Beta, woman in her early 20s, curvaceous build, long blonde hair with wolf ears, red eyes
+Character: Lupusregina Beta, woman in her early 20s, curvaceous build, brown skin, red hair in two long braids, golden-yellow eyes
 Height (outside fence): average-to-tall
 Wardrobe: Pleiades maid uniform with armor accents, wolf ears and tail
 
 ### Narberal Gamma (Nabe)
-Character: Narberal Gamma, woman in her early 20s, tall elegant build, long black hair, gold/hazel eyes, glasses
+Character: Narberal Gamma, woman in her early 20s, tall slim build, long black hair in a high ponytail, dark eyes
 Height (outside fence): tall
 Wardrobe: black-and-white Pleiades battle maid uniform with armor accents, gloves
 

@@ -1,7 +1,7 @@
 # Sakamoto Days
 
 ### Lu Shaotang
-Character: Lu Shaotang, woman in her early 20s, slim athletic build, black hair long styled with red accents, dark eyes
+Character: Lu Shaotang, woman in her early 20s, slim athletic build, long burgundy-red hair in twin buns and loose strands, dark eyes
 Height (outside fence): average
 Wardrobe: convenience store apron
 

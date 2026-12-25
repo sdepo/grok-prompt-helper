@@ -1,7 +1,7 @@
 # Project A-ko
 
 ### Biko Daitokuji / B-ko
-Character: Biko Daitokuji / B-ko, woman in her early 20s, slim build, blonde hair elaborate 80s rich-girl styling, blue eyes
+Character: Biko Daitokuji, woman in her early 20s, slim build, long voluminous lavender-grey hair in curls, violet eyes
 Height (outside fence): average (stature not stated; height field describes build)
 Wardrobe: pink rich-girl outfit
 
@@ -11,6 +11,6 @@ Height (outside fence): petite
 Wardrobe: soft civilian clothes
 
 ### Eiko Magami / A-ko
-Character: Eiko Magami / A-ko, woman in her early 20s, super-strong athletic build, brown hair with red ribbon school look, brown eyes
+Character: Eiko Magami, woman in her early 20s, athletic strong build, thick wavy red hair past the shoulders, brown eyes
 Height (outside fence): average
 Wardrobe: school uniform-style, red ribbon

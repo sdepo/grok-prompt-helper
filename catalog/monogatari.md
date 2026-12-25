@@ -1,7 +1,7 @@
 # Monogatari Series
 
 ### Hitagi Senjougahara
-Character: Hitagi Senjougahara, woman in her early 20s, slim build, long straight purple-black hair, dark purple eyes
+Character: Hitagi Senjougahara, woman in her early 20s, slim build, long straight purple hair, blue eyes
 Height (outside fence): average
 Wardrobe: Naoetsu High uniform: white blouse, dark skirt
 

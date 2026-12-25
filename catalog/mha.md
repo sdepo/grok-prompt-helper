@@ -11,7 +11,7 @@ Height (outside fence): average (stature not stated; height field describes buil
 Wardrobe: Battle Fist: orange side-ponytail, green martial hero costume
 
 ### Kaina Tsutsumi / Lady Nagant
-Character: Kaina Tsutsumi / Lady Nagant, woman in her late-20s, tall slim, long-legged, modest-moderate curves build, long magenta-pink hair, messy elegant, magenta eyes
+Character: Kaina Tsutsumi, woman in her late 20s, tall slim build, chin-length deep-indigo hair streaked with magenta-pink, magenta eyes
 Height (outside fence): tall
 Wardrobe: dark high-collar cape-coat, transformed right arm
 
@@ -26,7 +26,7 @@ Height (outside fence): average (stature not stated; height field describes buil
 Wardrobe: oversized yellow goggles, grease-stained tank and cargo pants, tools
 
 ### Midnight (Nemuri Kayama)
-Character: Midnight, woman in her late-20s, tall curvaceous build, long dark purple/indigo hair, voluminous, dark eyes with long lashes
+Character: Midnight, woman in her early 30s, tall curvaceous build, long voluminous spiky dark-indigo hair, sky-blue eyes, red-framed glasses
 Height (outside fence): tall
 Wardrobe: tight dark bodysuit with leather-inspired details, eye mask, boots, whip
 
@@ -36,9 +36,9 @@ Height (outside fence): average (stature not stated; height field describes buil
 Wardrobe: Pinky hero costume: revealing purple-and-lime acid-dancer suit, small horns
 
 ### Mirko (Rumi Usagiyama)
-Character: Mirko, woman in her early 20s, extremely muscular athletic dark-skinned, powerful build, long white hair, wild with rabbit-ear headgear, red eyes, rabbit ears
+Character: Mirko, woman in her mid-20s, muscular athletic build, dark tanned skin, long wild white hair, tall white rabbit ears, red eyes
 Height (outside fence): tall
-Wardrobe: white-and-purple leotard-style hero suit with rabbit motif, boots, ear headgear
+Wardrobe: white-and-purple sleeveless leotard hero suit with gold crescent trim, purple thigh-high boots, white gauntlets
 
 ### Momo Yaoyorozu (Creati)
 Character: Momo Yaoyorozu, woman in her early 20s, tall elegant, full bust, long-legged build, long straight black hair tied in a high ponytail, black eyes
@@ -46,7 +46,7 @@ Height (outside fence): tall
 Wardrobe: Creati hero costume: red-and-white open-chest book-motif leotard with utility belt, high black ponytail, creation quirk spark
 
 ### Mt. Lady (Yu Takeyama)
-Character: Mt. Lady, woman in her early 20s, tall athletic curvaceous build, blonde hair high side ponytail with horned hero mask, blue eyes
+Character: Mt. Lady, woman in her early 20s, tall curvaceous build, long blonde hair, purple-magenta eyes, horned hero mask
 Height (outside fence): giant-scale
 Wardrobe: orange bodysuit with cream accents, horned mask, gloves, boots
 
@@ -61,12 +61,12 @@ Height (outside fence): average
 Wardrobe: Uravity pink-black astronaut hero suit, short brown bob, gravity pads on fingertips | Ochaco in U.A. girls' uniform, short brown bob, proportions
 
 ### Pony Tsunotori
-Character: Pony Tsunotori, woman in her early 20s, athletic, modest-moderate curves build, blonde hair with horse-tail energy, two horns, brown eyes
+Character: Pony Tsunotori, woman in her early 20s, slim athletic build, wavy blonde hair, two pale curved horns, Prussian-blue eyes
 Height (outside fence): average (stature not stated; height field describes build)
 Wardrobe: two horns, horse tail, simple hero clothes
 
-### Ryukyu (Ryuuko Tsuchikawa)
-Character: Ryukyu, woman in her early 20s, tall elegant powerful build, long blonde hair, blue eyes
+### Ryukyu (Ryuko Tatsuma)
+Character: Ryukyu, woman in her mid-20s, tall graceful build, chin-length blonde hair covering right eye, yellow slit-pupil eyes
 Height (outside fence): tall
 Wardrobe: blue-and-white dragon-motif hero suit, cape accents
 

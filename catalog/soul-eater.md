@@ -11,12 +11,12 @@ Height (outside fence): tall
 Wardrobe: purple witch hat with cat ears, revealing purple outfit with pumpkin motifs, striped stockings
 
 ### Elizabeth Thompson
-Character: Elizabeth Thompson, woman in her early 20s, slim, modest-moderate curves build, long blonde hair, green eyes
+Character: Elizabeth Thompson, woman in her early 20s, tall slim build, long straight blonde hair, dark-blue eyes
 Height (outside fence): average-to-tall
 Wardrobe: black beret, dark street-DWMA clothes, form
 
 ### Kim Diehl
-Character: Kim Diehl, woman in her early 20s, slim, modest-moderate curves build, brown hair, brown eyes
+Character: Kim Diehl, woman in her early 20s, slim petite build, short fluffy pink-blonde hair with bangs, green eyes
 Height (outside fence): average (stature not stated; height field describes build)
 Wardrobe: witch hat, DWMA clothes, potion bottles
 
@@ -26,17 +26,17 @@ Height (outside fence): average (stature not stated; height field describes buil
 Wardrobe: blonde pigtails, black DWMA uniform with red tie, pleated skirt, loafers, huge | Maka in battle-worn DWMA clothes, pigtails flying, resonance
 
 ### Marie Mjolnir
-Character: Marie Mjolnir, woman in her early 20s, soft-curvy, full bust build, blonde hair, messy cut, black eyepatch, green eye
+Character: Marie Mjolnir, woman in her late 20s, curvaceous build, short messy blonde hair, black left eyepatch with lightning emblem, golden-yellow right eye
 Height (outside fence): average
 Wardrobe: black eyepatch, DWMA faculty clothes
 
 ### Medusa Gorgon
-Character: Medusa Gorgon, woman in her early 20s, slim elegant, modest-moderate curves build, long light-green hair, straight witch fall, yellow-gold snake eyes, glasses
+Character: Medusa Gorgon, woman in her late 20s, slim build, blonde hair with a single front braid, golden snake eyes, arrow arm tattoos
 Height (outside fence): tall
 Wardrobe: glasses, tight black witch dress, vector-arrow snakes
 
 ### Patricia Thompson
-Character: Patricia Thompson, woman in her early 20s, petite, modest curves build, short blonde hair, messy younger-sister cut, green eyes
+Character: Patricia Thompson, woman in her early 20s, petite slim build, short messy blonde bob, blue eyes
 Height (outside fence): petite
 Wardrobe: dark street clothes, huge cheerful grin
 

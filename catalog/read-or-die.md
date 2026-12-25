@@ -1,7 +1,7 @@
 # R.O.D - Read or Die
 
 ### Nancy Makuhari (Miss Deep)
-Character: Nancy Makuhari, woman in her early 20s, slim elegant build, long blonde hair, blue eyes
+Character: Nancy Makuhari, woman in her mid-20s, tall slim build, long straight dark-blue hair with bangs, blue eyes
 Height (outside fence): tall
 Wardrobe: stylish agent coats and formal spy attire
 

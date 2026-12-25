@@ -16,6 +16,6 @@ Height (outside fence): average (stature not stated; height field describes buil
 Wardrobe: light-blue S.T.A.R.S. uniform, beret, sidearm | Jill BSAA tactical gear
 
 ### Lady Dimitrescu (Alcina Dimitrescu)
-Character: Lady Dimitrescu, woman in her early 20s, imposing very-tall hourglass, full bust build, black hair in a 1950s updo, mostly hidden, pale gold-yellow eyes
+Character: Lady Dimitrescu, woman in her 40s, towering curvaceous build, pale skin, black hair in a 1950s updo, pale yellow eyes
 Height (outside fence): ~290 cm
-Wardrobe: wide-brim black hat with a white flower, black fitted Victorian dress, white opera-length gloves, black hair in a 1950s updo under the hat, official Capcom model
+Wardrobe: ivory-white fitted Victorian gown with floral brooch, wide-brimmed black hat, black opera-length gloves

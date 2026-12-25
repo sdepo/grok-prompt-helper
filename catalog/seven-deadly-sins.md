@@ -1,9 +1,9 @@
 # The Seven Deadly Sins
 
 ### Diane
-Character: Diane, woman in her early 20s, powerful curvaceous muscular-soft giant build, long orange hair in thick braids with flower accents, large green eyes
+Character: Diane, woman in her early 20s, tall powerful curvaceous build, long brown hair in twin pigtails, violet-purple eyes
 Height (outside fence): giant-scale
-Wardrobe: purple battle leotard with armor accents, boots
+Wardrobe: orange one-piece bodysuit, brown lace-up boots, single metallic left gauntlet
 
 ### Elizabeth Liones
 Character: Elizabeth Liones, woman in her early 20s, soft slender build, long silver-white hair, soft waves, blue eyes, goddess wings

@@ -6,7 +6,7 @@ Height (outside fence): tall
 Wardrobe: red jacket rebellion gear, She-Ra: white-gold armored dress, crown, sword
 
 ### Catra
-Character: Catra, woman in her early 20s, athletic lean build, long two-tone brown hair, cat ears, one blue eye
+Character: Catra, woman in her early 20s, lean athletic build, tanned skin, messy brown hair, cat ears, heterochromia with yellow and blue eyes
 Height (outside fence): average
 Wardrobe: Horde force captain armor, whip
 

@@ -6,7 +6,7 @@ Height (outside fence): very tall
 Wardrobe: red open coat over red-gold royal bikini-like outfit, gold jewelry, bare midriff
 
 ### Charlotte Smoothie
-Character: Charlotte Smoothie, woman in her early 20s, towering curvaceous, long limbs build, long pink hair, purple eyes
+Character: Charlotte Smoothie, woman in her mid-30s, towering curvaceous long-legged build, long wavy white hair covering right eye, blue eye
 Height (outside fence): very tall
 Wardrobe: revealing pirate fashion with fur accents
 
@@ -16,7 +16,7 @@ Height (outside fence): average (stature not stated; height field describes buil
 Wardrobe: green-and-white striped bikini top, low-rise blue jeans, orange high-heeled sandals | blue-and-white striped short-sleeve shirt, orange knee-length miniskirt, brown high-heeled boots
 
 ### Nefertari Vivi
-Character: Nefertari Vivi, woman in her early 20s, slim elegant build, long dark blue hair, half-up, blue eyes
+Character: Nefertari Vivi, woman in her early 20s, slim graceful build, long light-blue hair tied in a high ponytail, brown eyes
 Height (outside fence): average
 Wardrobe: Alabasta adventure travel clothes, blue-themed | Alabasta princess attire
 
@@ -41,6 +41,6 @@ Height (outside fence): average
 Wardrobe: Marine uniform with coat on shoulders, glasses, boots
 
 ### Yamato
-Character: Yamato, woman in her mid-20s, very tall powerful athletic, strong build, long white hair, wild and voluminous, dark eyes, horns
+Character: Yamato, woman in her late 20s, very tall athletic build, long wild white hair fading to teal, large orange eyes, curved red horns
 Height (outside fence): very tall
 Wardrobe: white fur-collared open coat, rope belts, armored pieces, boots, horns visible

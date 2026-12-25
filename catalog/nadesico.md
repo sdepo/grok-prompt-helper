@@ -11,17 +11,17 @@ Height (outside fence): average (stature not stated; height field describes buil
 Wardrobe: Nadesico officer uniform
 
 ### Megumi Reinard
-Character: Megumi Reinard, woman in her early 20s, slim, modest curves, soft build, brown hair, soft 90s comms-officer styling, brown eyes
+Character: Megumi Reinard, woman in her early 20s, slim graceful build, medium-length straight purple hair with bangs, brown eyes
 Height (outside fence): average
 Wardrobe: Nadesico comms uniform, headset
 
 ### Ruri Hoshino
-Character: Ruri Hoshino, woman in her early 20s, petite compact, modest small-bust build, short dark navy-blue hair, yellow-gold eyes
+Character: Ruri Hoshino, woman in her early 20s, petite slim build, long silver-white hair in twin tails, yellow-gold eyes
 Height (outside fence): petite
 Wardrobe: Nadesico yellow-navy operator jacket and skirt, laptop, deadpan | Ruri petite in 90s civilian clothes, laptop still nearby
 
 ### Ryoko Subaru
-Character: Ryoko Subaru, woman in her early 20s, slim build, short blue hair, dark eyes, mature facial structure
+Character: Ryoko Subaru, woman in her early 20s, slim athletic build, short spiky green hair, dark eyes
 Height (outside fence): average
 Wardrobe: pilot suit Nadesico uniform
 

@@ -6,6 +6,6 @@ Height (outside fence): petite
 Wardrobe: black and white mage outfit cape boots headband
 
 ### Naga the Serpent
-Character: Naga the Serpent, woman in her early 20s, tall very curvaceous build, long light blue pale hair, blue eyes
+Character: Naga the Serpent, woman in her early 20s, tall very curvaceous build, very long dark purple-black hair, blue eyes
 Height (outside fence): tall
 Wardrobe: armored bikini sorceress glam jewelry

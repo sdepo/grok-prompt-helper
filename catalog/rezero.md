@@ -6,7 +6,7 @@ Height (outside fence): average
 Wardrobe: black white-trimmed witch dress, large hat, tea set aesthetic
 
 ### Elsa Granhiert
-Character: Elsa Granhiert, woman in her early 20s, tall curvaceous build, long black hair with a white/silver streak, black eyes with red undertones
+Character: Elsa Granhiert, woman in her mid-20s, tall curvaceous build, long black hair in a low braid, purple eyes
 Height (outside fence): tall
 Wardrobe: black gothic dress with purple accents, thigh straps for blades, heels
 

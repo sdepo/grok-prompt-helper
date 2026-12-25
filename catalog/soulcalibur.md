@@ -1,7 +1,7 @@
 # Soulcalibur
 
 ### Ivy Valentine
-Character: Ivy Valentine, woman in her mid-20s, tall elegant build, long platinum-blonde hair, green eyes, mature facial structure
+Character: Ivy Valentine, woman in her late 20s, tall curvaceous build, short layered silver-white hair, green eyes
 Height (outside fence): tall
 Wardrobe: leather corset combat dress, snake sword
 

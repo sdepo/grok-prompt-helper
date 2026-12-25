@@ -1,7 +1,7 @@
 # Sailor Moon Crystal
 
 ### Ami Mizuno / Sailor Mercury
-Character: Ami Mizuno / Sailor Mercury, woman in her early 20s, slim, modest curves build, short blue hair, classic Mercury bob, blue eyes, glasses
+Character: Ami Mizuno, woman in her early 20s, slim graceful build, short layered dark-blue bob, blue eyes
 Height (outside fence): average (stature not stated; height field describes build)
 Wardrobe: light-blue sailor fuku, visor worn, white gloves, boots | school sailor, glasses
 
@@ -21,7 +21,7 @@ Height (outside fence): petite
 Wardrobe: maroon-purple sailor fuku
 
 ### Makoto Kino / Sailor Jupiter
-Character: Makoto Kino / Sailor Jupiter, woman in her early 20s, tall, full bust, strong legs build, long brown hair in a high ponytail, green-brown eyes
+Character: Makoto Kino, woman in her early 20s, tall athletic build, wavy brown hair in a high ponytail, emerald-green eyes
 Height (outside fence): tall
 Wardrobe: Sailor Jupiter : tall, brown high ponytail with rose, green sailor fuku
 

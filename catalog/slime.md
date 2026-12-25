@@ -1,7 +1,7 @@
 # That Time I Got Reincarnated as a Slime
 
 ### Hinata Sakaguchi
-Character: Hinata Sakaguchi, woman in her early 20s, slim athletic build, long dark purple hair, half-up, purple eyes
+Character: Hinata Sakaguchi, woman in her mid-20s, slim athletic build, short straight black hair, sharp blue eyes
 Height (outside fence): average-to-tall
 Wardrobe: white-and-gold holy knight uniform with cape, rapier at hip
 

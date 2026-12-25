@@ -6,7 +6,7 @@ Height (outside fence): average
 Wardrobe: red catsuit phantom thief uniform
 
 ### Futaba Sakura
-Character: Futaba Sakura, woman in her early 20s, slim build, long orange hair, brown eyes, mature facial structure
+Character: Futaba Sakura, woman in her early 20s, petite slim build, long straight bright-orange hair, dark brown eyes, large round black-framed glasses
 Height (outside fence): petite
 Wardrobe: phantom thief tech suit
 
