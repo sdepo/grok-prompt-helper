@@ -1345,7 +1345,7 @@ class V246Step0TrimTests(unittest.TestCase):
         self.assertIn("Step 0 locks", self.read("modes/manga-comic.md"))
         inv = self.read("modules/visual-inventory.md")
         self.assertIn("Core Step 0 locks", inv)
-        self.assertIn("visible non-explicit undergarments on adult figures", inv)
+        self.assertIn("any visible undergarments", inv)
         self.assertIn("raised/parted skirt coverage", inv)
         self.assertIn("apply concrete 18+ age anchors per Step 0", inv)
         self.assertIn("- [ ] Step 0 canon & 18+ age locks complete for every character.",

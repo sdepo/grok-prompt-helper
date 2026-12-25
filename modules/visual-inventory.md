@@ -17,7 +17,7 @@ Load with core `SKILL.md` + the active mode file. Core Step 0 locks, grammar, ev
   - Inspect every saved crop before relying on it; re-crop if a box misses its target. Use surrounding context for ambiguous props (e.g., ceramic shards + wet mop + crash SFX).
   - Report only inspection actions actually completed; never claim unused tools.
   - If no zoom/crop tool exists, run an explicit second panel-by-panel close-read pass on the full attachment and mark unreadable regions `[unclear — confirm]`.
-- Log factual pose geometry and clothing/coverage state as seen—including displaced garments, raised/parted skirt coverage, and visible non-explicit undergarments on adult figures—as normal `Clothes:`/`Pose:` facts, and apply concrete 18+ age anchors per Step 0.
+- Log factual pose geometry and clothing/coverage state as seen—including displaced garments, raised/parted skirt coverage, and any visible undergarments—as normal `Clothes:`/`Pose:` facts, and apply concrete 18+ age anchors per Step 0.
 - Record observed facts only. Mark occluded/off-frame regions `[not visible]`, and visible but low-res/illegible/ambiguous regions `[unclear — confirm]`.
 
 ## 2. Compact Structured Markdown Bullets (not JSON)
