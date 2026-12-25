@@ -1,7 +1,7 @@
 # Darker than Black
 
 ### Amber
-Character: Amber, woman in her early 20s, slim elegant build, long blonde hair, amber/golden eyes, mature facial structure
+Character: Amber, woman in her early 20s, slim graceful build, long straight pale-green hair with bangs, amber-gold eyes
 Height (outside fence): average
 Wardrobe: stylish coat and formal contractor attire
 

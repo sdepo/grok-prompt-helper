@@ -6,6 +6,6 @@ Height (outside fence): average
 Wardrobe: dark purple-black cropped netrunner jacket and shorts, stockings, boots
 
 ### Rebecca
-Character: Rebecca, woman in her early 20s, petite slim build, green hair in a messy short cut with longer side, large red-pink eyes
+Character: Rebecca, woman in her early 20s, petite slim build, chalk-white skin, cyan-green twin pigtails, red-and-green eyes, pink cybernetic tattoos
 Height (outside fence): short
 Wardrobe: revealing techwear with green accents, holsters, heavy

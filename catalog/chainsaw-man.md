@@ -6,7 +6,7 @@ Height (outside fence): average
 Wardrobe: casual dark clothes
 
 ### Fami
-Character: Fami, woman in her early 20s, slim lanky build, black hair with white streaks / devil hair, dark eyes with bags
+Character: Fami, woman in her early 20s, slim lanky build, neck-length grayish-pink hair, ringed eyes, small facial moles
 Height (outside fence): average
 Wardrobe: casual dark clothes and coat, Famine Devil human-form fashion
 
@@ -26,21 +26,21 @@ Height (outside fence): average-to-tall
 Wardrobe: white shirt, black tie, black tailored suit, heels, black choker
 
 ### Power
-Character: Power, woman in her early 20s, slim build, long blonde messy hair with red stains, yellow-red fiend eyes, horns
+Character: Power, woman in her early 20s, slim build, long messy strawberry-blonde hair, cross-shaped yellow-red fiend eyes, red blood horns
 Height (outside fence): average
 Wardrobe: messy white shirt, dark pants, boots, fiend horns fully visible
 
 ### Quanxi
-Character: Quanxi, woman in her mid-20s, tall lean athletic build, long blonde hair, messy-elegant, one eye covered by an eyepatch / bangs, eyepatch
+Character: Quanxi, woman in her late 20s, tall lean athletic build, long white hair tied in a ponytail, black right eyepatch, visible grey eye
 Height (outside fence): tall
 Wardrobe: black open shirt, dark pants, eyepatch, casual lethal fashion
 
 ### Reze (Bomb Girl)
-Character: Reze, woman in her early 20s, slim, agile build, short dark purple bob with bangs, large violet/purple eyes, choker
+Character: Reze, woman in her early 20s, slim agile build, short dark purple bob with bangs, emerald-green eyes, pin choker
 Height (outside fence): petite-to-average
 Wardrobe: white shirt, dark vest, short skirt, red bow, hybrid is black bomb form
 
 ### Yoru
-Character: Yoru, woman in her early 20s, slim build, black hair, dark eyes with devil intensity
+Character: Yoru, woman in her early 20s, slim build, long dark hair, yellow ringed eyes, prominent scars across face and left cheek
 Height (outside fence): average (stature not stated; height field describes build)
-Wardrobe: same clothes as Asa with devil motif
+Wardrobe: dark school uniform with white collared shirt and pleated skirt

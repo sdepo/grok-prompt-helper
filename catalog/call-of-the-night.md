@@ -6,6 +6,6 @@ Height (outside fence): average
 Wardrobe: jacket
 
 ### Seri Kikiyama
-Character: Seri Kikiyama, woman in her early 20s, slim build, dark hair, dark eyes, mature facial structure
+Character: Seri Kikiyama, woman in her early 20s, slim build, long blonde hair with dark brown roots, golden eyes
 Height (outside fence): average
 Wardrobe: coat and neat clothes

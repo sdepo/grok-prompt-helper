@@ -6,6 +6,6 @@ Height (outside fence): petite-to-average
 Wardrobe: yellow jacket, dark fitted top and pants, Watson apartment, official CDPR model
 
 ### Panam Palmer
-Character: Panam Palmer, woman in her mid-20s, athletic, moderate bust, strong shoulders build, dark brown hair in a high ponytail, shaved, brown eyes
+Character: Panam Palmer, woman in her mid-20s, athletic strong-shouldered build, dark brown hair in a high ponytail with braided sections, brown eyes
 Height (outside fence): average
 Wardrobe: worn brown nomad jacket over a tank top, jeans, holster, Aldecaldos camp, official CDPR model

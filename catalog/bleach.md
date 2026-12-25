@@ -1,7 +1,7 @@
 # Bleach
 
 ### Bambietta Basterbine
-Character: Bambietta Basterbine, woman in her early 20s, slim curvaceous build, short dark hair, Sternritter styling, dark eyes
+Character: Bambietta Basterbine, woman in her early 20s, slim curvaceous build, long straight dark-purple hair with bangs, dark brown eyes
 Height (outside fence): average
 Wardrobe: Sternritter white uniform
 
@@ -11,7 +11,7 @@ Height (outside fence): tall
 Wardrobe: Sternritter uniform
 
 ### Nelliel Tu Odelschwanck
-Character: Nelliel Tu Odelschwanck, woman in her early 20s, tall athletic curvaceous Arrancar build, long green-teal hair, green-teal eyes, skull fragment on forehead
+Character: Nelliel Tu Odelschwanck, woman in her early 20s, tall curvaceous build, long teal-green hair, brown eyes, skull mask fragment, forehead scar, magenta facial stripe
 Height (outside fence): tall
 Wardrobe: white Arrancar jacket and skirt with black accents, boots
 
@@ -31,12 +31,12 @@ Height (outside fence): tall
 Wardrobe: black shihakusho under white captain's haori, sash
 
 ### Soifon (Sui-Feng)
-Character: Soifon, woman in her early 20s, slim extremely athletic compact build, short black hair in a bob with spiked/side style, grey-black eyes
+Character: Soifon, woman in her early 20s, compact athletic build, short black hair with two long white-wrapped braids, grey-black eyes
 Height (outside fence): petite-to-average
-Wardrobe: black shihakusho with yellow captain's haori | stealth force uniform
+Wardrobe: black shihakusho with white captain's haori | sleeveless stealth force uniform
 
 ### Tier Harribel
-Character: Tier Harribel, woman in her early 20s, tall athletic powerful build, blonde short choppy hair with hollow jaw accent, teal eyes
+Character: Tier Harribel, woman in her early 20s, tall muscular curvaceous build, dark tanned skin, short choppy blonde hair, teal eyes
 Height (outside fence): very tall
 Wardrobe: white Espada coat, teal sash, hollow jaw piece
 

@@ -6,6 +6,6 @@ Height (outside fence): average
 Wardrobe: white ancient dress tech-magic marks
 
 ### Queen Rune Venus
-Character: Queen Rune Venus, woman in her early 20s, tall elegant build, long blonde royal hair, blue eyes
+Character: Queen Rune Venus, woman in her early 20s, tall graceful build, long light-brown ochre hair, blue eyes
 Height (outside fence): tall
 Wardrobe: royal blue and gold gowns

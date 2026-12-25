@@ -26,7 +26,7 @@ Height (outside fence): unspecified
 Wardrobe: green layered Kyoshi Warrior uniform with gold trim, structured shoulders and waist, bracers, green leg garments, boots
 
 ### Toph Beifong
-Character: Toph Beifong, woman in her early 20s, average build, black hair arranged in the Earth Kingdom cut, pale clouded green eyes
+Character: Toph Beifong, woman in her early 20s, petite short build, black hair in an Earth Kingdom bun with bangs, pale clouded green eyes
 Height (outside fence): short
 Wardrobe: green-and-cream Earth Kingdom tunic, wide belt, trousers, arm and wrist bands, ankle bands, bare feet
 

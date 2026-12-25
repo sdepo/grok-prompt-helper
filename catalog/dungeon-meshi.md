@@ -1,7 +1,7 @@
 # Delicious in Dungeon
 
 ### Falin Touden
-Character: Falin Touden, woman in her early 20s, tall soft-athletic build, short ash-blonde / light grey hair in a bob with soft bangs, large warm brown eyes
+Character: Falin Touden, woman in her early 20s, tall soft-athletic build, short blonde-to-light-brown bob with soft bangs, warm brown eyes
 Height (outside fence): tall
 Wardrobe: white-and-blue cleric robes with gold trim, practical boots
 

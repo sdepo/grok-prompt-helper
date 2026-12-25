@@ -1,7 +1,7 @@
 # Darkstalkers
 
 ### Felicia
-Character: Felicia, woman in her early 20s, athletic catlike build, blue-white hair/fur mane, blue eyes, mature facial structure
+Character: Felicia, woman in her early 20s, athletic build, long blue hair, green eyes, white cat ears, white fur on arms and legs, tail
 Height (outside fence): average (stature not stated; height field describes build)
 Wardrobe: blue bow accents
 

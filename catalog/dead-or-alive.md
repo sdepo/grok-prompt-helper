@@ -1,7 +1,7 @@
 # Dead or Alive
 
 ### Ayane
-Character: Ayane, woman in her early-20s, slim athletic build, purple hair short-to-mid cut, purple-brown eyes, mature facial structure
+Character: Ayane, woman in her early 20s, slim athletic build, short purple hair with side bangs, red eyes
 Height (outside fence): average (stature not stated; height field describes build)
 Wardrobe: dark purple kunoichi outfit
 

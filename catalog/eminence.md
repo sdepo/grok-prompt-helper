@@ -11,6 +11,6 @@ Height (outside fence): average-to-tall
 Wardrobe: black Shadow Garden suit, glasses
 
 ### Gamma
-Character: Gamma, woman in her early 20s, tall elegant slim build, long blonde hair, elegant styling, gold/amber eyes, glasses
+Character: Gamma, woman in her early 20s, tall slim build, long indigo-black hair, golden-amber eyes, glasses
 Height (outside fence): tall
 Wardrobe: black Shadow Garden gown with gold trim, gloves, glasses

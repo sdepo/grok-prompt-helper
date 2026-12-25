@@ -1,9 +1,9 @@
 # Dragon Ball
 
 ### Android 18
-Character: Android 18, woman in her early 20s, slim athletic powerful build, blonde hair bob, blue eyes
+Character: Android 18, woman in her early 20s, slim athletic build, shoulder-length blonde bob tucked behind left ear, blue eyes
 Height (outside fence): average
-Wardrobe: classic black denim jacket and pants, orange accents, blonde bob
+Wardrobe: blue denim vest and skirt over black striped long-sleeve shirt, brown belt, black tights, brown boots
 
 ### Bulma Briefs
 Character: Bulma Briefs, woman in her early 20s, relatively small, slim build, turquoise hair in the ponytail with a red ribbon, blue eyes

@@ -6,7 +6,7 @@ Height (outside fence): average
 Wardrobe: ANHS school uniform gyaru styling light hair
 
 ### Mio Ibuki
-Character: Mio Ibuki, woman in her early 20s, athletic build, short dark hair, dark eyes, mature facial structure
+Character: Mio Ibuki, woman in her early 20s, lean athletic build, short dark-blue hair, purple eyes
 Height (outside fence): average
 Wardrobe: ANHS uniform
 

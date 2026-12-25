@@ -5,11 +5,6 @@ Character: Annie Leonhart, woman in her early 20s, compact athletic, strong legs
 Height (outside fence): average
 Wardrobe: Military Police uniform with grey hoodie, white pants, boots
 
-### Hange Zoë (Hange Zoe)
-Character: Hange Zoë, woman in her early 20s, lean build, brown hair in a messy high ponytail, brown eyes, glasses
-Height (outside fence): average
-Wardrobe: Survey Corps uniform with green cloak, glasses, goggles worn on the head
-
 ### Historia Reiss (Krista Lenz, Queen Historia)
 Character: Historia Reiss, woman in her early 20s, small slender, soft feminine build, long blonde hair, royal styling, large blue eyes
 Height (outside fence): petite

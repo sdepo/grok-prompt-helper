@@ -6,6 +6,6 @@ Height (outside fence): average
 Wardrobe: Tokiwadai uniform
 
 ### Misaki Shokuhou
-Character: Misaki Shokuhou, woman in her early 20s, tall elegant build, long blonde wavy hair, gold eyes
+Character: Misaki Shokuhou, woman in her early 20s, tall curvaceous build, long wavy blonde hair, gold eyes with star-shaped pupils
 Height (outside fence): tall
 Wardrobe: Tokiwadai uniform with stockings, remote controllers, proportions

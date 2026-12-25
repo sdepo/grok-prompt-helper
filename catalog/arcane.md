@@ -1,7 +1,7 @@
 # Arcane
 
 ### Ambessa Medarda
-Character: Ambessa Medarda, woman in her early 20s, powerfully muscular build, pale platinum hair in cornrow braids gathered back, brown eyes, gold facial markings
+Character: Ambessa Medarda, woman in her early 50s, powerfully muscular build, dark brown skin, graying hair in cornrow braids, brown eyes, facial scars
 Height (outside fence): very tall
 Wardrobe: black Noxian diplomatic gown with gold trim, a structured gold collar, gold arm cuffs, dark heeled boots | black-and-gold Noxian battle plate, heavy gold spaulders, armored skirt, greaves, combat boots
 
@@ -21,7 +21,7 @@ Height (outside fence): tall
 Wardrobe: white-and-gold one-shoulder councilor gown with a draped neckline, structured bodice, long skirt, gold ornamentation, gold jewelry, heeled shoes
 
 ### Sevika
-Character: Sevika, woman in her early 20s, broad-shouldered, powerful build, dark hair in the Season 1 undercut, dark eyes, facial scar
+Character: Sevika, woman in her 30s, broad-shouldered powerful build, dark hair in an undercut, dark eyes, facial scar, mechanical left prosthetic arm
 Height (outside fence): tall
 Wardrobe: white sleeveless shirt, long dark coat, dark trousers, heavy boots | dark tailored coat, dark shirt, dark trousers, boots
 

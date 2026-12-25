@@ -11,7 +11,7 @@ Height (outside fence): petite-to-average
 Wardrobe: blue AD Police uniform jacket and skirt with ADP insignia | blue and pink Knight Saber powered armor, support configuration, full helmet | cute late-80s casual clothes
 
 ### Priss Asagiri
-Character: Priss Asagiri, woman in her mid-20s, athletic build, short red hair, spiky 80s cut, blue eyes
+Character: Priss Asagiri, woman in her early 20s, athletic build, long wavy dark-brown hair, red eyes
 Height (outside fence): average-to-tall
 Wardrobe: red and pink Knight Saber hardsuit, full powered armor, heeled armor boots | off-duty 80s rock fashion: cropped jacket, tight pants, boots
 
@@ -21,11 +21,11 @@ Height (outside fence): average-to-tall
 Wardrobe: glamorous 80s stage performance dress | Reika in dark blue hardsuit
 
 ### Sylia Stingray
-Character: Sylia Stingray, woman in her late-20s, tall elegant build, long indigo-blue hair, blue eyes, mature facial structure
+Character: Sylia Stingray, woman in her late 20s, tall elegant build, short sleek blue-black hair, blue eyes
 Height (outside fence): tall
 Wardrobe: blue Knight Saber hardsuit, full powered armor | elegant civilian clothes, tailored 80s dress and coat
 
 ### Sylvie
-Character: Sylvie, woman in her early 20s, slim feminine build, hair styled for classic OVA, large soft eyes
+Character: Sylvie, woman in her early 20s, slim feminine build, short lavender-grey hair, large yellow eyes
 Height (outside fence): average (stature not stated; height field describes build)
 Wardrobe: biker-girl civilian clothes

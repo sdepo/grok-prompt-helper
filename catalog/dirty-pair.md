@@ -6,6 +6,6 @@ Height (outside fence): average (stature not stated; height field describes buil
 Wardrobe: silver-white two-piece 1985 WWWA uniform, matching headband and boots, belt and holster
 
 ### Yuri
-Character: Yuri, woman in her early 20s, athletic curvaceous build, long blonde hair, blue eyes, mature facial structure
+Character: Yuri, woman in her early 20s, athletic curvaceous build, long voluminous dark-blue hair with bangs, green eyes
 Height (outside fence): average-to-tall
 Wardrobe: classic white and pink revealing armor suit with boots and weapons
