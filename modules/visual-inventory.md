@@ -1,6 +1,6 @@
 # Opt-in Module — Reference Remake Visual Inventory
 
-**Framework Version:** v2.4.6
+**Framework Version:** v2.4.7
 **Status:** opt-in. Load only when the user attaches an existing page, spread, or image **and** asks for a faithful remake or close reproduction (normal character-reference attachments stay on mode S Section 4).
 Load with core `SKILL.md` + the active mode file. Core Step 0 locks, grammar, evidence header, Rules 1–10, prompt-only default, and Surgical Fixes always apply.
 
@@ -8,21 +8,21 @@ Load with core `SKILL.md` + the active mode file. Core Step 0 locks, grammar, ev
 - Inventory directly from what is **visibly in the attached image**; never let a vague paraphrase replace looking.
 - Always inventory the user's **original attached image**—never an earlier generated draft unless the user explicitly asks to image-edit that draft. If unreachable, ask the user to reattach it.
 - **Hard Inspection Gate (before writing any inventory or fence):** the initial inline preview does not count as having inspected the image.
-  - If an image-inspection/zoom/crop tool is available (e.g., `view_image` or Python crop/zoom), run this bounded **Grid-First 2-Stage Crop Pass**:
+  - **Default (normal chat close-reading):** closely read the attached image panel by panel in reading order, then run an explicit second close-read pass focused on unresolved, narrative-critical regions—lower-body garments/props, every visible face, and every hand-to-prop contact. Mark unreadable regions `[unclear — confirm]`. Use the crop pass below only when a crop/zoom tool is actually available and a region stays unclear after the close-read.
+  - **Optional crop-tool escalation (only when needed and a crop/zoom tool is available, e.g., `view_image` or Python crop/zoom):** run this bounded **Grid-First 2-Stage Crop Pass**:
     - **Grid Pass (mandatory first read):** save and open 1 preview copy with a **100 px numbered coordinate grid** so every crop box is measured, not guessed.
     - **Stage 1 — Per-Panel / Inset Raw Crops (mandatory):** take individual padded (~10–20%) roughly square **`400–800 px`** raw crops of every primary panel and every overlapping inset (split/pad wide thin strips; never pack into a contact sheet; keep raw pixels untouched). Check exact panel count, borders, inset placement, bubble shapes/fills, and background props.
     - **Stage 2 — Bounded Tight Focal Crops:** cover at least **1 tight focal crop per active foreground figure** + **every hand-to-prop contact**, plus **lower-body pose/coverage edges** and **dense impact insets or small SFX/lettering**. Apply a **2× Lanczos upscale** to tiny crops under 300 px. Skip background figures unless plot-critical.
     - **Optional Dark-Scene Color Helper (0–1 read):** on dark-on-dark color scenes, inspect 1 read-only mildly **gamma-lifted copy (`gamma ≈ 1.8`)** strictly for hidden structure/seams; raw crops remain sole truth for palette, lighting, and mood.
-  - **Coverage & Soft Budget:** treat **~8–10 `read_file` calls total** (including grid and any gamma helper) as a soft budget. Prioritize **unresolved, narrative-critical regions first—lower-body garments/props and every visible face**—before revisiting already-clear panels, and reconcile inspected regions against the panel inventory before drafting.
+  - **Coverage & Soft Budget:** treat **~8–10 crop reads total** (including grid and any gamma helper) as a soft budget. Prioritize **unresolved, narrative-critical regions first—lower-body garments/props and every visible face**—before revisiting already-clear panels, and reconcile inspected regions against the panel inventory before drafting.
   - Inspect every saved crop before relying on it; re-crop if a box misses its target. Use surrounding context for ambiguous props (e.g., ceramic shards + wet mop + crash SFX).
   - Report only inspection actions actually completed; never claim unused tools.
-  - If no zoom/crop tool exists, run an explicit second panel-by-panel close-read pass on the full attachment and mark unreadable regions `[unclear — confirm]`.
 - Log factual pose geometry and clothing/coverage state as seen—including displaced garments, raised/parted skirt coverage, and any visible undergarments—as normal `Clothes:`/`Pose:` facts, and apply concrete 18+ age anchors per Step 0.
 - Record observed facts only. Mark occluded/off-frame regions `[not visible]`, and visible but low-res/illegible/ambiguous regions `[unclear — confirm]`.
 
 ## 2. Compact Structured Markdown Bullets (not JSON)
 Use short nested Markdown bullets (never JSON).
-- Start with one `Inspection:` proof line naming the **exact count and concrete names of only the crops actually opened** via `read_file` (e.g., `Inspection: 9 reads: grid, P1_inset, P2_main, P3_bottom, P1_impact_2x, P2_center_face, P2_center_lower, P2_man_face, P2_hands_2x`), or stating that no zoom tool was available and a 2nd close-read pass was run.
+- Start with one `Inspection:` proof line naming the **exact count and concrete names of only the crops actually opened** (e.g., `Inspection: 9 reads: grid, P1_inset, P2_main, P3_bottom, P1_impact_2x, P2_center_face, P2_center_lower, P2_man_face, P2_hands_2x`), or stating that no zoom tool was available and a 2nd close-read pass was run.
 - Directly below it, add one mandatory `Panel count & layout:` line locking exact panel count and border geometry, distinguishing primary panels from small overlapping insets with each inset's relative size and position (e.g., `Panel count & layout: 3 primary panels + 1 small overlapping inset (~20% wide) over the upper-right corner of the top panel`).
 - **Single page/image:** one block per panel in reading order (`Panel 1`, `Panel 2`, ...).
 - **Two-page spread:** inventory **Left Page** and **Right Page** separately plus one **Spine/gutter** note (spine position, art crossing gutter, reading direction).

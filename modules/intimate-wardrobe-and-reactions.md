@@ -1,16 +1,15 @@
 # Opt-in Module — Intimate Wardrobe & Reactions
 
-**Framework Version:** v2.3.2
+**Framework Version:** v2.4.7
 **Status:** opt-in. Load this module only when the user requests intimate, reaction-heavy, or restraint content. Ordinary action, comedy, or drama projects use the core files without these fields.
-**Owners:** Storyboard & Continuity (SB) records the state; Visual Director (VD) approves visibility/intent; Prompt-Format (PF) places it in the fence.
 
 ## Storage rule — reusable schema only
 
-This file holds **reusable instructions and blank schema only**. Populated module state (blush/tears, skin marks, anatomy visibility, undergarment progression) is stored inside **each project's own `continuity-locks.md`** (in the Active Project Root), never edited into this shared repo-root `modules/` file, so projects never contaminate one another. The tables below are blank forms to copy into the project's locks file.
+This file holds **reusable instructions and blank schema only**. Track populated module state (blush/tears, skin marks, anatomy visibility, undergarment progression) per character and panel outside the fence in the chat's working notes (or in a project's `continuity-locks.md` when one exists), never by editing this shared `modules/` file. The tables below are blank forms for that tracking.
 
 ## Prerequisite — mandatory adult framing
 
-Every character referenced by this module must carry explicit adult-status framing in the project's `visual-bible.md` (e.g., "adult woman, late 20s"), and that adult status is repeated in every prompt that shows the character, including inserts. If adult status is missing, stop and ask the user before using this module. Builds and proportions are phrased as adult builds.
+The first time a character referenced by this module is named, its Step 0 `Character:` lock must carry `18+` or a concrete adult age (e.g., "18+ woman" or "26-year-old woman"; this prevents multiple false positives, and bare "adult" alone drifts younger), and that anchor is repeated in every prompt that shows the character, including inserts. If adult status is missing or unclear, stop and ask the user before using this module. Builds and proportions are phrased as mature adult builds.
 
 ## 1. Blush / Tears Scales (SB)
 
@@ -31,7 +30,7 @@ Describe marks as present visible state: location, intensity, shape. E.g., "fain
 | --- | --- | --- | --- |
 | | | | |
 
-Fence placement: visible skin in `Character:`, or `Clothes:` only when the mark is on a garment.
+Fence placement: temporary skin marks, redness, and imprints are transient state, so they go in `Pose:` (body marks) or `Expression:` (facial blush/marks), never in `Character:`, which stays the verbatim permanent identity lock; use `Clothes:` only when the mark is on a garment. Permanent identifying marks (scars, birthmarks) stay in the Step 0 `Character:` lock.
 
 ## 3. Anatomy Visibility Flags (SB)
 
@@ -65,15 +64,15 @@ Fence placement: `Clothes:`, sourced from the populated undergarment table in th
 
 Static geometry participles (`cuffed`, `tucked`, `folded`, `fastened`, `bunched`, `gathered`) are fine; only transition/process wording is rewritten.
 
-## 5. T12 — Restraint / Capture Checks
+## 5. Restraint / Capture Checks
 
-When using T12 from the reference pack:
+Restraint wrist geometry is owned by core `SKILL.md` Rule 7; apply it here:
 - [ ] Every restraint is a visible contact: whose + body part/object + contacts + location (e.g., "the metal cuff encircling her left wrist").
-- [ ] **Cuffed / bound wrists rule:** whenever wrists are cuffed, tied, or restrained, `Hands:` describes **both wrists AND both visible hands/fingers** — position, palm direction, finger curl/grip — so Grok Imagine never drops or hides the hands. Post-Gen QC checks "Missing hands on cuffed/bound wrists".
+- [ ] **Cuffed / bound wrists rule (Rule 7):** track both wrists, describe both visible hands/fingers in `Hands:`, and reframe if both wrists must read. Post-Gen QC checks "Missing hands on cuffed/bound wrists".
 - [ ] Support and weight are explicit; no floating bodies.
 - [ ] Limb count verified (2/2/2 unless the story says otherwise).
 - [ ] Adult status explicit for every character.
-- [ ] T12 output compiled into the authoritative v2 field order (`Style → Camera → Scene → Characters → Location → Atmosphere`).
+- [ ] Restraint output compiled into the core field order (`Style:` → `Camera:` → `Scene:` → character blocks → `Location:` → `Atmosphere:`).
 
 ## QC additions (non-numeric)
 Add to the page spec's Pre-Gen and Post-Gen QC tables when this module is enabled: blush/tears visible geometry matches lock; skin marks match lock; visible undergarment state matches lock; anatomy visibility matches crop; apparent age reads clearly adult.

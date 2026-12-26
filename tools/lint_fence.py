@@ -75,10 +75,10 @@ FOOTWEAR = re.compile(r"\b(boots|ankle boots|shoes|heels|sandals|sneakers)\b", r
 CROP_ABOVE_LOWER = re.compile(
     r"(\b(?:close[- ]up\s+)?headshots?\b|\bneck\s+(?:and|&)\s+shoulders\b|\bshoulders[- ]up\b|"
     r"\b(?:chest|waist|bust)[- ]up\b|"
-    r"\b(?:head|heads)\s+to\s+(?:the\s+)?(?:shoulders?|chest|chests|waist|waists|hips?|mid[- ]thighs?|thighs?|knees?)\b)",
+    r"\b(?:head|heads|shoulders?|chest|bust|waist|hips?)\s+to\s+(?:the\s+)?(?:shoulders?|chest|chests|waist|waists|hips?|mid[- ]thighs?|thighs?|knees?)\b)",
     re.I)
 LOWER_BODY_ITEM = re.compile(
-    r"\b(boots?|shoes?|heels|socks?|ankles?|calf|calves|cuffed hem|cuffed hems|cuffs? bunched|bunched cuffs?)\b", re.I)
+    r"\b(boots?|shoes?|sneakers|heels|socks?|ankles?|calf|calves|feet|foot|cuffed hem|cuffed hems|cuffs? bunched|bunched cuffs?)\b", re.I)
 
 FRONT_CUE = re.compile(r"(straight[- ]on|front[- ]facing|front view|frontal|facing the (camera|viewer)|face[- ]on|head[- ]on)", re.I)
 NOT_FRONT = re.compile(r"(rear|from behind|back view|\bback\b|over[- ]the[- ]shoulder|over[- ]shoulder|three[- ]quarter|3/4|profile|side view|from the side)", re.I)
@@ -262,8 +262,8 @@ SPATIAL_LOCK = re.compile(r"^Spatial lock:", re.I)
 # gives Imagine conflicting state priors and can duplicate garments. Static geometry participles
 # ("cuffed", "tucked", "folded", "fastened", "bunched", "gathered", "resting", "hanging") are fine.
 CLOTHES_PROCESS = re.compile(
-    r"\b(?:pulled\s+down|being\s+pulled|yanked|sliding\s+down|sliding\s+off|slipped\s+off|pushed\s+aside|"
-    r"being\s+unzipped|removing|lowering)\b", re.I)
+    r"\b(?:pulled\s+down|being\s+pulled|just\s+pulled|yanked|sliding\s+down|sliding\s+off|slipped\s+off|pushed\s+aside|"
+    r"being\s+unzipped|removing|lowering|now\s+wearing|no\s+longer\s+wearing|from\s+a\s+recent)\b", re.I)
 # CHARACTER_GENDER_CUE (advisory WARNING only, scoped to Character: lines): a Character: line needs a
 # concrete 18+ age / adult bracket AND a gender cue (e.g., "25-year-old woman", "woman in her mid-20s",
 # "18+ man"). "young woman" / "young man" and "mature" alone are NOT adult cues.
@@ -617,14 +617,14 @@ def lint_text(text, name="<stdin>"):
                                            f"non-visibility placeholder in '{lab_key}' ('{val}'); omit the entire line per Rule 4"))
                     if lab_key not in VISUAL_FIELDS:
                         continue
-                for mh in VISUAL_HEDGE.finditer(val_no_quotes):
-                    out.append(Finding("WARNING", "NO_VISUAL_HEDGING", k + 1,
-                                       f"visual hedging '{mh.group(0)}' in '{s.split(":", 1)[0]}:'; commit to one concrete visual choice inside the fence"))
-                for mvc in VAGUE_CROWD.finditer(val_no_quotes):
-                    before = val_no_quotes[max(0, mvc.start() - 12):mvc.start()]
-                    if not re.search(r"\d", before):
-                        out.append(Finding("WARNING", "NO_VAGUE_CROWD_COUNT", k + 1,
-                                           f"vague uncounted crowd phrase '{mvc.group(0)}'; specify a concrete headcount or tight range (e.g., '~10–12 seated adult women')"))
+                    for mh in VISUAL_HEDGE.finditer(val_no_quotes):
+                        out.append(Finding("WARNING", "NO_VISUAL_HEDGING", k + 1,
+                                           f"visual hedging '{mh.group(0)}' in '{s.split(":", 1)[0]}:'; commit to one concrete visual choice inside the fence"))
+                    for mvc in VAGUE_CROWD.finditer(val_no_quotes):
+                        before = val_no_quotes[max(0, mvc.start() - 12):mvc.start()]
+                        if not re.search(r"\d", before):
+                            out.append(Finding("WARNING", "NO_VAGUE_CROWD_COUNT", k + 1,
+                                               f"vague uncounted crowd phrase '{mvc.group(0)}'; specify a concrete headcount or tight range (e.g., '~10–12 seated adult women')"))
 
         # v2.4.4 CAMERA_SIGHTLINE_MISMATCH / NON_FRONTAL_MISSING_FACING_ANCHOR (advisory warnings)
         block_of_line = {}
@@ -717,9 +717,10 @@ def lint_text(text, name="<stdin>"):
                                        f"Character: for '{name}' differs from its first appearance on line {seen_chars[name][1] + 1}; "
                                        f"copy the Step 0 anchor verbatim into every panel"))
 
-        # SHOT_VARIETY (4-panel pages)
+        # SHOT_VARIETY: duplicate Camera: cues are checked on every multi-panel page;
+        # the max-1 medium front-facing cap stays scoped to 4-panel pages (Rule 3).
         n_panels = declared if declared is not None else actual
-        if n_panels == 4 or actual == 4:
+        if actual >= 2:
             seen = {}
             for pno, k, cue, b in cams:
                 key = re.sub(r"\s+", " ", cue.lower())
@@ -728,6 +729,7 @@ def lint_text(text, name="<stdin>"):
                                        f"panel {pno}: Camera: cue duplicates panel {seen[key]}"))
                 else:
                     seen[key] = pno
+        if n_panels == 4 or actual == 4:
             front = [(pno, k) for pno, k, cue, b in cams if is_medium_front(cue)]
             if len(front) > 1 and not repeat_ok:
                 for pno, k in front[1:]:

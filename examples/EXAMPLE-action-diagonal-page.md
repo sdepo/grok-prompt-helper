@@ -1,11 +1,9 @@
-# Example — 6-Panel Diagonal + Inset Action Page (v2.4.6)
+# Example — 6-Panel Diagonal Action Page (v2.4.7)
 
-**Framework Version:** v2.4.6 · **Project Version:** v0.1 (example)
-**Purpose:** demonstrate the plain-language `M4-DIAGONAL` / `M5-KINETIC` layout with `slanted-cut`, `border-break`, and `overlapping-inset`,
-page-level shared `Style:` / `Scene:` / `Atmosphere:`, a panel-scoped speed-line `Atmosphere:` override, and an intentional mid-air leap
-with no support under it. Text example only; not yet generated in Grok Imagine.
-**Layout note (outside the fence):** this test page deliberately combines three layout features. The mode file caps modifiers at 1 on 6–7 panel pages,
-so watch whether the gutters hold in the live render.
+**Framework Version:** v2.4.7 · **Project Version:** v0.1 (example)
+**Purpose:** demonstrate the plain-language `M4-DIAGONAL` layout with its one allowed modifier on a 6-panel page (`slanted-cut`;
+6–7 panel pages cap modifiers at 1), page-level shared `Style:` / `Scene:` / `Atmosphere:`, a panel-scoped speed-line `Atmosphere:` override,
+an intentional mid-air leap with no support under it, and a detail panel that keeps only its crop-visible identity. Text example only.
 
 **Manuscript excerpt (source for the `Beats:` quotes):**
 
@@ -19,7 +17,7 @@ Character: Voss, man in his late 30s, buzz-cut black hair, scar across the left 
 ```
 
 **Panel IDs (planning only, never printed in the fence):** P01-A top establisher · P01-B slanted left sprint · P01-C slanted right mid-air leap ·
-P01-D lower-left guard · P01-E lower-right dominant impact + border-break · P01-F tiny overlapping inset (Voss's eye).
+P01-D lower-left guard · P01-E lower-middle dominant impact · P01-F lower-right detail panel (Voss's eye).
 
 ---
 
@@ -30,20 +28,20 @@ Pre-Fence Evidence Header (outside the fence, printed first):
 ```text
 Mode: Multi-Panel | Panels: 6/6 (6 distinct Camera: blocks)
 Beats: P1 "squares off against adult enforcer Voss" → both face off across the rooftop · P2 "Ren sprints across the wet concrete" → Ren mid-stride · P3 "Ren leaps over Voss's swing" → Ren airborne over the swing · P4 "Voss shouts" → Voss braces, mouth open · P5 "Ren's boot slams into Voss's guard" → boot against crossed forearms · P6 "Voss staggers back, eyes wide" → Voss's eye close-up
-Shots: P1 eye-level wide shot, 24mm, framed from heads to boots · P2 low-angle side-tracking medium-wide shot, 28mm, framed from head to boots · P3 moderate low-angle medium shot, 24mm, framed full body against the sky · P4 eye-level over-the-shoulder medium shot from behind Ren, 50mm, framed from heads to waists · P5 dynamic low-angle close shot from the side, 35mm, framed from shoulders to knees · P6 extreme close-up, 85mm, tight crop on Voss's left eye
-Omitted (crop/angle/occlusion): P4 Ren's face (back of head, over-the-shoulder); P6 Voss's jacket body (crop) | Scales: Voss's forearm guard = forearm length
+Shots: P1 eye-level wide shot, framed from heads to boots · P2 low-angle side-tracking medium-wide shot, framed from head to boots · P3 moderate low-angle full-body shot, framed full body against the sky · P4 eye-level over-the-shoulder medium shot from behind Ren, framed from heads to waists · P5 dynamic low-angle full-body shot from the side, framed from heads to boots · P6 extreme close-up, tight crop on Voss's left eye
+Omitted (crop/angle/occlusion): P4 Ren's face (back of head, over-the-shoulder); P6 Voss's jacket body, hair, and build (crop) | Scales: Voss's forearm guard = forearm length
 ```
 
 ```text
 Style: clean manga linework, black ink, screentone shading, high-contrast night palette with cold blue-gray tones
 Scene: flat concrete rooftop, rain-slick surface with shallow puddles, low parapet wall along the back edge, dark city skyline with lit windows beyond
 Atmosphere: heavy rain streaks, cold blue night light, wet reflections on the concrete
-Portrait page, 6 panels including 1 tiny overlapping inset | Reading order: left-to-right | clean white gutters, thick black borders, no blending between panels | top tier: one wide establishing panel | middle tier: two slanted wedge panels divided by a diagonal white cut running from upper left to lower right | bottom tier: narrow left panel and dominant right impact panel | tiny overlapping inset on the lower-right corner of the impact panel
+Portrait page, 6 panels (no insets) | Reading order: left-to-right | clean white gutters, thick black borders, no blending between panels | top tier: one full-width establishing panel | middle tier: two slanted wedge panels divided by a diagonal white cut running from upper left to lower right | bottom tier: narrow left panel, dominant middle impact panel, and small right detail panel, separated by straight vertical borders; straight horizontal tier borders throughout
 
-Top tier, wide panel:
-Camera: eye-level wide shot, 24mm, framed from heads to boots
+Top tier, full-width panel:
+Camera: eye-level wide shot, framed from heads to boots
 Character: Ren, woman in her mid-20s, short tousled auburn hair, amber eyes, lean athletic adult build
-Clothes: charcoal hooded jacket zipped halfway, hood down, black fitted pants, white high-top sneakers
+Clothes: charcoal hooded jacket zipped halfway, hood down, black fitted pants, black lace-up boots
 Hands: both hands loose at her sides, fingers slightly curled
 Expression: brows lowered, eyes narrowed and steady, lips pressed, gaze straight across at Voss
 Pose: standing on the left third of the rooftop, torso angled three-quarters toward the right, knees slightly bent, weight on the balls of her feet
@@ -54,58 +52,58 @@ Expression: brows drawn down, eyes narrowed, mouth set in a flat line, gaze fixe
 Pose: standing on the right third of the rooftop, torso squared toward the left, feet planted wide apart
 
 Middle tier, slanted left:
-Camera: low-angle side-tracking medium-wide shot, 28mm, framed from head to boots
+Camera: low-angle side-tracking medium-wide shot, framed from head to boots
 Character: Ren, woman in her mid-20s, short tousled auburn hair, amber eyes, lean athletic adult build
-Clothes: charcoal hooded jacket zipped halfway, hood down, black fitted pants, white high-top sneakers
-Hands: both hands clenched into fists, left arm swung forward, right arm swung back
+Clothes: charcoal hooded jacket zipped halfway, hood down, black fitted pants, black lace-up boots
+Hands: both hands clenched into fists, right arm swung forward, left arm swung back
 Expression: brows pulled down hard, eyes wide and focused, teeth clenched, gaze forward to the right
 Pose: running toward the right in mid-stride, torso leaning forward, left leg extended ahead, right leg pushing off the wet concrete behind, jacket hem trailing back
 
 Middle tier, slanted right:
-Camera: moderate low-angle medium shot, 24mm, framed full body against the sky
+Camera: moderate low-angle full-body shot, framed full body against the sky
 Character: Voss, man in his late 30s, buzz-cut black hair, scar across the left eyebrow, heavy muscular adult build
 Clothes: dark olive tactical jacket, black cargo pants, black combat boots
 Hands: right hand open, right arm swung across in front of his body at waist height; left hand clenched near his hip
+Expression: brows drawn down, eyes narrowed, teeth bared, gaze up toward Ren
 Pose: crouched low in the lower left of the frame, torso twisted toward the right, knees deeply bent, right arm extended in a horizontal swing below the airborne figure
 Character: Ren, woman in her mid-20s, short tousled auburn hair, amber eyes, lean athletic adult build
-Clothes: charcoal hooded jacket zipped halfway, hood down, black fitted pants, white high-top sneakers
+Clothes: charcoal hooded jacket zipped halfway, hood down, black fitted pants, black lace-up boots
 Hands: both hands clenched into fists, arms tucked close to her sides
 Expression: brows lowered, eyes narrowed, mouth open in a shout, gaze down toward Voss
 Pose: airborne in the upper center of the frame above Voss's swinging arm, body fully off the ground, torso tilted forward, knees drawn up toward her chest, feet clear of Voss's arm
 
-Lower tier, narrow left:
-Camera: eye-level over-the-shoulder medium shot from behind Ren, 50mm, framed from heads to waists
+Bottom tier, narrow left:
+Camera: eye-level over-the-shoulder medium shot from behind Ren, framed from heads to waists
 Character: Voss, man in his late 30s, buzz-cut black hair, scar across the left eyebrow, heavy muscular adult build
 Clothes: dark olive tactical jacket
 Hands: both forearms crossed in front of his chest, hands open with fingers spread
 Expression: brows raised and pinched together, eyes wide, mouth open shouting, gaze toward Ren in the foreground
-Dialogue: "You're too slow!" — tail to Voss, upper left, clear of faces
+Dialogue: "You're too slow!" — bubble on Voss's side of the frame, upper left, tail ending at Voss's mouth, clear of faces
 Pose: standing center frame facing the camera, torso leaning back slightly, shoulders hunched behind his crossed forearms
 
-Lower tier, dominant right impact panel, boot breaking the top border into the white gutter:
-Camera: dynamic low-angle close shot from the side, 35mm, framed from shoulders to knees
+Bottom tier, dominant middle impact panel:
+Camera: dynamic low-angle full-body shot from the side, framed from heads to boots
 Character: Ren, woman in her mid-20s, short tousled auburn hair, amber eyes, lean athletic adult build
-Clothes: charcoal hooded jacket zipped halfway, black fitted pants, white high-top sneakers
+Clothes: charcoal hooded jacket zipped halfway, black fitted pants, black lace-up boots
 Hands: both hands clenched into fists, left arm pulled back, right arm extended forward for balance
 Expression: brows pulled down hard, eyes narrowed, teeth bared, gaze on Voss's crossed forearms
-Pose: left side of the frame, body angled toward the right, right leg fully extended in a forward kick, right sneaker pressed against Voss's crossed forearms, left leg bent beneath her
+Pose: left side of the frame, body angled toward the right, right leg fully extended in a forward kick, right boot pressed against Voss's crossed forearms, left boot planted on the wet concrete
 Character: Voss, man in his late 30s, buzz-cut black hair, scar across the left eyebrow, heavy muscular adult build
-Clothes: dark olive tactical jacket
-Hands: both forearms crossed in an X in front of his chest, hands clenched into fists, the right sneaker pressed against the crossed forearms
+Clothes: dark olive tactical jacket, black cargo pants, black combat boots
+Hands: both forearms crossed in an X in front of his chest, hands clenched into fists, Ren's right boot pressed against the crossed forearms
 Expression: brows drawn together, eyes squeezed shut, teeth gritted, head turned slightly aside
-Pose: right side of the frame, torso arched backward from the kick, shoulders driven back, feet sliding on the wet concrete
-Atmosphere: black-and-white radial impact burst exploding outward from the sneaker and crossed forearms, heavy rain streaks, cold blue night light
+Pose: right side of the frame, torso arched backward from the kick, shoulders driven back, both boots sliding backward on the wet concrete, Ren's silhouette in front where their bodies overlap
+Atmosphere: black-and-white radial impact burst exploding outward from the boot and crossed forearms, heavy rain streaks, cold blue night light
 
-Tiny overlapping lower-right inset:
-Camera: extreme close-up, 85mm, tight crop on Voss's left eye
+Bottom tier, small right detail panel:
+Camera: extreme close-up, tight crop on Voss's left eye
 Scene: plain white background with short black radial lines around the eye
-Character: Voss, man in his late 30s, buzz-cut black hair, scar across the left eyebrow, heavy muscular adult build
-Clothes: bare skin around the eye, rain droplets on the brow
-Expression: eye wide open, pupil small, brow pulled up, rain droplets on the lashes, gaze toward the left
+Expression: Voss's left eye wide open, pupil small, scar across the left eyebrow pulled up, rain droplets on the lashes, gaze toward the left
 ```
 
 ## Outside-fence notes
 
 - `[Assumed — confirm]` Ren's jacket is charcoal and Voss's jacket is dark olive (colors not specified in the manuscript).
-- `[Suggested dialogue — revise/drop?]` "You're too slow!" for Voss (manuscript says he shouts, but gives no line).
+- `[Assumed — confirm]` Ren's footwear is black lace-up boots, matching the manuscript's "Ren's boot slams".
+- Source dialogue (faithful transcription, no suggestion flag needed): "You're too slow!" is Voss's line, quoted in the manuscript.
 - Delivery: Grok Imagine Quality mode (Image 2.0), 2:3 (Poster).

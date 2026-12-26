@@ -36,15 +36,16 @@ modules/
   intimate-wardrobe-and-reactions.md     Opt-in: blush/tears, undergarments, restraints
 examples/
   EXAMPLE-page-01-spec-and-prompt.md     4-panel M2-DOM-BOT example + surgical fix
-  EXAMPLE-action-diagonal-page.md        6-panel M4-DIAGONAL / M5-KINETIC action example
+  EXAMPLE-action-diagonal-page.md        6-panel M4-DIAGONAL action example
 project/
   visual-bible.md                        Starter template: cast & style locks
   continuity-locks.md                    Starter template: clothing/prop state per panel
   panel-specs/TEMPLATE-page-01.md        Starter template: page panel spec
   prompts/TEMPLATE-page-01-prompt.md     Starter template: multi-panel prompt assembly
 reference/
-  framework-reference.md                 Deep reference (roles, routing, QC) on demand
   visual-director-template-pack.md       Planning templates on demand
+archive/
+  framework-reference-v2.2.md          Archived v2.2 deep reference (history only; not routed)
 catalog/
   INDEX.md                               Curated canon female catalog index (series -> slug)
   <slug>.md                              Curated Step 0 locks per series
