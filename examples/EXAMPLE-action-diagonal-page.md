@@ -25,12 +25,10 @@ P01-D lower-left guard · P01-E lower-middle dominant impact · P01-F lower-righ
 
 Pre-Fence Evidence Header (outside the fence, printed first):
 
-```text
-Mode: Multi-Panel | Panels: 6/6 (6 distinct Camera: blocks)
-Beats: P1 "squares off against adult enforcer Voss" → both face off across the rooftop · P2 "Ren sprints across the wet concrete" → Ren mid-stride · P3 "Ren leaps over Voss's swing" → Ren airborne over the swing · P4 "Voss shouts" → Voss braces, mouth open · P5 "Ren's boot slams into Voss's guard" → boot against crossed forearms · P6 "Voss staggers back, eyes wide" → Voss's eye close-up
-Shots: P1 eye-level wide shot, framed from heads to boots · P2 low-angle side-tracking medium-wide shot, framed from head to boots · P3 moderate low-angle full-body shot, framed full body against the sky · P4 eye-level over-the-shoulder medium shot from behind Ren, framed from heads to waists · P5 dynamic low-angle full-body shot from the side, framed from heads to boots · P6 extreme close-up, tight crop on Voss's left eye
+Mode: Multi-Panel | Panels: 6/6 (6 distinct Camera: blocks)  
+Beats: P1 "squares off against adult enforcer Voss" → both face off across the rooftop · P2 "Ren sprints across the wet concrete" → Ren mid-stride · P3 "Ren leaps over Voss's swing" → Ren airborne over the swing · P4 "Voss shouts" → Voss braces, mouth open · P5 "Ren's boot slams into Voss's guard" → boot against crossed forearms · P6 "Voss staggers back, eyes wide" → Voss's eye close-up  
+Shots: P1 eye-level wide shot, framed from heads to boots · P2 low-angle side-tracking medium-wide shot, framed from head to boots · P3 moderate low-angle full-body shot, framed full body against the sky · P4 eye-level over-the-shoulder medium shot from behind Ren, framed from heads to waists · P5 dynamic low-angle full-body shot from the side, framed from heads to boots · P6 extreme close-up, tight crop on Voss's left eye  
 Omitted (crop/angle/occlusion): P4 Ren's face (back of head, over-the-shoulder); P6 Voss's jacket body, hair, and build (crop) | Scales: Voss's forearm guard = forearm length
-```
 
 ```text
 Style: clean manga linework, black ink, screentone shading, high-contrast night palette with cold blue-gray tones

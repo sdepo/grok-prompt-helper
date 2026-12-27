@@ -6,7 +6,17 @@ Pure Python 3 standard library. Usage:
     cat FILE | python3 tools/lint_fence.py -
 
 A "prompt fence" is a fenced code block that contains a `Style:` line and at least one
-`Camera:` line. Each prompt fence must be preceded by the 4-line Pre-Fence Evidence Header.
+`Camera:` line. Each prompt fence must be preceded by the 4-line Pre-Fence Evidence Header,
+printed as plain text (never inside its own code fence).
+
+v2.4.7 boundary checks (hard ERROR, rule PROMPT_FENCE_BOUNDARY):
+  - a prompt fence must be closed;
+  - `Style:` must be the first non-blank line of a prompt fence and appear exactly once;
+  - a fence that opens with `Style:` but has no `Camera:` line (e.g. a dropped second prompt in a
+    batch) is an incomplete prompt fence;
+  - a fence directly below a plain-text 4-line evidence header is a prompt fence even if it lacks
+    `Style:` / `Camera:`.
+Image-Edit Mode fences (opening with `Edit the attached image.`) are not prompt fences.
 
 Exit code: 0 = PASS (no errors), 1 = FAIL (one or more errors), 2 = usage / read error.
 """
@@ -45,6 +55,7 @@ RULES = [
     "NEGATIVE_FACING_CUE (advisory warning)",
     "SCENE_HELD_PROP",
     "SCENE_HANDS_DUPLICATE_PROP (advisory warning)",
+    "PROMPT_FENCE_BOUNDARY",
 ]
 
 FENCE_RE = re.compile(r"^\s*(```|~~~)")
@@ -123,7 +134,14 @@ class Finding:
 
 
 def split_fences(lines):
-    """Return list of (open_idx, close_idx, body_lines_with_indices) for fenced blocks."""
+    """Return list of (open_idx, close_idx, body_lines_with_indices) for fenced blocks.
+
+    An unclosed fence runs to EOF; use split_fences_ex() to learn whether it was closed."""
+    return [(o, c, b) for o, c, b, _closed in split_fences_ex(lines)]
+
+
+def split_fences_ex(lines):
+    """Return list of (open_idx, close_idx, body_lines_with_indices, closed) for fenced blocks."""
     fences, i = [], 0
     while i < len(lines):
         m = FENCE_RE.match(lines[i])
@@ -132,7 +150,7 @@ def split_fences(lines):
             j = i + 1
             while j < len(lines) and not lines[j].strip().startswith(marker):
                 j += 1
-            fences.append((i, j, list(range(i + 1, min(j, len(lines))))))
+            fences.append((i, j, list(range(i + 1, min(j, len(lines)))), j < len(lines)))
             i = j + 1
         else:
             i += 1
@@ -199,29 +217,32 @@ def is_prompt_fence(lines, body):
 
 
 def header_above(lines, open_idx):
-    """Collect the non-blank lines directly above the fence (stop at a blank line or fence)."""
+    """Collect the plain-text non-blank lines directly above the fence (stop at a blank line or fence).
+
+    v2.4.7: the 4-line evidence header must be plain text. A header wrapped in its own preceding
+    code fence is no longer accepted (the closing fence line stops the scan, leaving an empty block)."""
     k = open_idx - 1
     while k >= 0 and lines[k].strip() == "":
         # allow blank lines between header and fence only if nothing else intervenes
         k -= 1
     block = []
-    if k >= 0 and FENCE_RE.match(lines[k]):
-        # header may be wrapped in its own text fence: use the lines inside the preceding fence
-        j = k - 1
-        inner = []
-        while j >= 0 and not FENCE_RE.match(lines[j]):
-            if lines[j].strip():
-                inner.append(j)
-            j -= 1
-        if j >= 0:
-            inner.reverse()
-            return inner
-        return block
     while k >= 0 and lines[k].strip() != "" and not FENCE_RE.match(lines[k]):
         block.append(k)
         k -= 1
     block.reverse()
     return block
+
+
+def plain_header_above(lines, open_idx):
+    """True when the 4 plain-text lines directly above the fence form a valid evidence header."""
+    block = header_above(lines, open_idx)
+    if len(block) < 4:
+        return False
+    tail = block[-4:]
+    for idx, lab in zip(tail, ["Mode:", "Beats:", "Shots:", "Omitted"]):
+        if not lines[idx].strip().startswith(lab):
+            return False
+    return "Scales:" in lines[tail[3]]
 
 
 def check_header(lines, open_idx, out):
@@ -309,7 +330,42 @@ HUMANOID_CUE = re.compile(
 # v2.4.2 METADATA_INSIDE_FENCE (hard ERROR): Intent: / Aspect ratio: (mode S creative intent anchor) belong
 # OUTSIDE the copy-paste fence; inside it, Grok Imagine reads them as image text.
 HEADER_INSIDE = re.compile(r"^(Mode|Beats|Shots)\s*:|^Omitted\s*(?:\([^)]*\))?\s*:", re.I)
-METADATA_INSIDE = re.compile(r"^(?:Intent|Aspect\s+ratio)\s*:", re.I)
+# v2.4.7: outside-fence operational / planning metadata that must never leak into a prompt fence.
+# PRESERVE: / CHANGE: stay legal (remix fences carry them inside, per mode S fence order).
+METADATA_INSIDE = re.compile(
+    r"^(?:(?:Intent(?:\s+anchor)?|Aspect\s+ratio|Loaded|Assuming|Delivered|Recommended|Quality\s+mode|"
+    r"Fix\s+target|Locked|Pages|Kept|Skipped|Locks|Format|Sub-mode|Observed|Hidden/occluded|Inspection|"
+    r"Panel\s+count\s*&\s*layout)\s*:|\[(?:Assumed|Suggested\s+dialogue|Advisory)\b)",
+    re.I)
+# Leading Markdown decoration that can hide a leaked label: list bullets, numbering, quotes, headings,
+# bold/italic markers and backticks.
+MD_LEAD = re.compile(r"^(?:(?:[-*+>]|#{1,6}|\d+[.)])\s+|[\*_``]+\s*)+")
+IMAGE_EDIT_OPEN = re.compile(r"^Edit the attached image\b", re.I)
+
+
+def strip_md_lead(s):
+    """Strip leading Markdown formatting so '**Mode:**', '- Beats:', '> Shots:' match like 'Mode:'."""
+    prev = None
+    s = s.strip()
+    while prev != s:
+        prev = s
+        s = MD_LEAD.sub("", s).strip()
+    return s
+
+
+def fence_has_camera(lines, body):
+    if any(lines[k].lstrip().startswith("Camera:") for k in body):
+        return True
+    return any(len(compressed_labels(lines[k])) >= 2 and "Camera:" in compressed_labels(lines[k])
+               for k in body)
+
+
+def first_nonblank(lines, body):
+    for k in body:
+        if lines[k].strip():
+            return k
+    return None
+
 # v2.4.2 CHARACTER_METRIC_MATH (advisory WARNING, scoped to Character: lines): canon cm/kg/cup math stays
 # outside the fence (Step 0); e.g., "168 cm", "55kg".
 CHARACTER_METRIC = re.compile(r"\b\d+(?:\.\d+)?\s*(?:cm|kg)\b", re.I)
@@ -506,11 +562,48 @@ def panel_blocks(lines, body):
 def lint_text(text, name="<stdin>"):
     lines = text.splitlines()
     out = []
-    fences = [f for f in split_fences(lines) if is_prompt_fence(lines, f[2])]
+    fences = []
+    boundary = []  # (line, msg) PROMPT_FENCE_BOUNDARY findings
+    all_fences = split_fences_ex(lines)
+    has_prompt = any(is_prompt_fence(lines, b) for _o, _c, b, _cl in all_fences)
+    for open_idx, close_idx, body, closed in all_fences:
+        prompt = is_prompt_fence(lines, body)
+        first = first_nonblank(lines, body)
+        opens_style = first is not None and strip_md_lead(lines[first]).startswith("Style:")
+        image_edit = first is not None and IMAGE_EDIT_OPEN.match(lines[first].strip())
+        headed = (not prompt) and (not image_edit) and plain_header_above(lines, open_idx)
+        # A Style:-only template fence in a plain doc (e.g. project/visual-bible.md style lock) is not a
+        # prompt; flag it only when it follows an evidence header or sits beside a real prompt (batch).
+        incomplete = ((not prompt) and (not image_edit) and opens_style and not fence_has_camera(lines, body)
+                      and (headed or has_prompt))
+        if not (prompt or headed or incomplete):
+            if not closed and opens_style:
+                boundary.append((open_idx + 1, "unclosed prompt fence; close it with a matching fence line"))
+            continue
+        if not closed:
+            boundary.append((open_idx + 1, "unclosed prompt fence; close it with a matching fence line"))
+        if headed and not opens_style:
+            boundary.append(((first if first is not None else open_idx) + 1,
+                             "fence below the 4-line evidence header is missing Style: as its first line"))
+        if incomplete:
+            boundary.append((first + 1,
+                             "incomplete prompt fence: opens with Style: but has no Camera: line"))
+        if prompt or headed:
+            fences.append((open_idx, close_idx, body))
+    for line, msg in boundary:
+        out.append(Finding("ERROR", "PROMPT_FENCE_BOUNDARY", line, msg))
     if not fences:
         out.append(Finding("ERROR", "HEADER_PRESENT", 1, "no prompt fence (Style: + Camera:) found"))
         return out, 0
     for open_idx, close_idx, body in fences:
+        style_lines = [k for k in body if strip_md_lead(lines[k]).startswith("Style:")]
+        first = first_nonblank(lines, body)
+        if style_lines and (first is None or not strip_md_lead(lines[first]).startswith("Style:")):
+            out.append(Finding("ERROR", "PROMPT_FENCE_BOUNDARY", (first if first is not None else open_idx) + 1,
+                               "prompt fence must start at Style:; its first non-blank line is not Style:"))
+        if len(style_lines) > 1:
+            out.append(Finding("ERROR", "PROMPT_FENCE_BOUNDARY", style_lines[1] + 1,
+                               f"Style: appears {len(style_lines)} times inside one prompt fence; use exactly one Style: line"))
         for k in body:
             labs = compressed_labels(lines[k])
             if len(labs) >= 2:
@@ -625,19 +718,20 @@ def lint_text(text, name="<stdin>"):
             s = lines[k].strip()
             if not s:
                 continue
+            md = strip_md_lead(s)
             if not is_field(s) and PANEL_LABEL.match(s):
                 out.append(Finding("ERROR", "LITERAL_PANEL_LABEL", k + 1,
                                    f"literal panel/insert label '{s}' inside the fence; Imagine prints it as text. Use a plain tier/position cue."))
-            hm = HEADER_INSIDE.match(s)
+            hm = HEADER_INSIDE.match(md)
             if hm:
                 label = hm.group(0)
                 out.append(Finding("ERROR", "HEADER_INSIDE_FENCE", k + 1,
                                    f"evidence header line '{label}' is inside the prompt fence; print the 4-line header as plain text directly above the fence and start the fence at Style:"))
-            mm = METADATA_INSIDE.match(s)
+            mm = METADATA_INSIDE.match(md)
             if mm:
                 out.append(Finding("ERROR", "METADATA_INSIDE_FENCE", k + 1,
-                                   f"'{mm.group(0)}' metadata inside the copy-paste prompt fence; keep Intent: / Aspect ratio: "
-                                   f"OUTSIDE the fence, above the 4-line evidence header"))
+                                   f"'{mm.group(0)}' metadata inside the copy-paste prompt fence; keep outside-fence notes "
+                                   f"(Intent:, Aspect ratio:, Loaded:, Delivered:, Fix target:, ...) OUTSIDE the fence"))
             if SPATIAL_LOCK.match(s):
                 out.append(Finding("ERROR", "NO_SPATIAL_LOCK_LABEL", k + 1,
                                    "Spatial lock: is a planning label; keep spatial tracking internal and out of the prompt"))

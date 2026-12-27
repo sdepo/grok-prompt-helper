@@ -51,7 +51,7 @@ Scene: dark foam lining, a palm-sized round brass compass
 def doc(header, fence):
     parts = []
     if header is not None:
-        parts.append(F + "text\n" + header + "\n" + F + "\n\n")
+        parts.append(header + "\n\n")
     parts.append(F + "text\n" + fence + F + "\n")
     return "# fixture\n\n" + "".join(parts)
 
@@ -908,7 +908,7 @@ class V242LintTests(unittest.TestCase):
 
     def test_84_intent_and_aspect_outside_fence_pass(self):
         outside = F + "text\nIntent: focal point = Rina | mood = calm\nAspect ratio: 2:3 portrait\n" + F + "\n\n"
-        text = "# fixture\n\n" + outside + F + "text\n" + self.H + "\n" + F + "\n\n" + F + "text\n" + self.BODY + F + "\n"
+        text = "# fixture\n\n" + outside + self.H + "\n\n" + F + "text\n" + self.BODY + F + "\n"
         self.assertEqual(self.lint(text), [])
         code, out = run_file(os.path.join(ROOT, "modes", "single-image.md"))
         self.assertEqual(code, 0, out)
@@ -1516,7 +1516,7 @@ class V247PropOwnershipTests(unittest.TestCase):
             "Character: Mirabelle, 40-year-old woman, long dark hair, tall adult build",
             "Hands: " + hands,
             "Pose: standing center frame, torso facing the camera",
-        ])
+        ]) + "\n"
         return doc(header, body)
 
     def page(self, shared_scene, panel_scenes, hands_list):
@@ -1652,6 +1652,119 @@ class HeaderInsideFenceTests(unittest.TestCase):
             "Scene: dark foam lining, a palm-sized brass compass",
             "Scene: dark foam lining, a palm-sized brass compass\nModel: not a header")
         self.assertEqual(self.header_findings(self.plain_doc(fence)), [])
+
+
+# --- v2.4.7: soft-formatting / boundary fixes (plain-text header, fence boundaries, Markdown-decorated leaks) ---
+class BoundaryFixTests(unittest.TestCase):
+    H = ("Mode: Single-Panel | Panels: 1/1 (1 distinct Camera: block)\n"
+         "Beats: P1 \"a\" -> b\nShots: P1 eye-level medium shot\n"
+         "Omitted (crop/angle/occlusion): none | Scales: none")
+    B = ("Style: clean anime linework\n"
+         "Camera: eye-level three-quarter medium shot, framed from head to knees\n"
+         "Scene: quiet kitchen\n"
+         "Character: Rina, 25-year-old woman, short black hair, gray eyes, petite adult build\n"
+         "Pose: standing beside the counter, shoulders level\n")
+
+    def fence(self, body, close=True):
+        return F + "text\n" + body + (F + "\n" if close else "")
+
+    def plain(self, body=None, close=True):
+        return "# fixture\n\n" + self.H + "\n\n" + self.fence(self.B if body is None else body, close)
+
+    def rules(self, text, level="ERROR"):
+        return [x.rule for x in lint.lint_text(text)[0] if x.level == level]
+
+    def read(self, rel):
+        with open(os.path.join(ROOT, rel), encoding="utf-8") as fh:
+            return fh.read()
+
+    def test_b00_plain_control_passes_clean(self):
+        self.assertEqual(lint.lint_text(self.plain())[0], [])
+
+    def test_b01_separately_fenced_header_fails_header_present(self):
+        text = "# fixture\n\n" + F + "text\n" + self.H + "\n" + F + "\n\n" + self.fence(self.B)
+        self.assertIn("HEADER_PRESENT", self.rules(text))
+        code, out = run(text)
+        self.assertEqual(code, 1, out)
+
+    def test_b02_style_not_first_line_fails(self):
+        body = "Camera: eye-level three-quarter medium shot, framed from head to knees\n" + self.B
+        self.assertIn("PROMPT_FENCE_BOUNDARY", self.rules(self.plain(body)))
+
+    def test_b03_duplicate_style_fails(self):
+        self.assertIn("PROMPT_FENCE_BOUNDARY", self.rules(self.plain(self.B + "Style: second style line\n")))
+
+    def test_b04_leading_blank_line_before_style_ok(self):
+        self.assertEqual(lint.lint_text(self.plain("\n" + self.B))[0], [])
+
+    def test_b05_unclosed_prompt_fence_fails(self):
+        self.assertIn("PROMPT_FENCE_BOUNDARY", self.rules(self.plain(close=False)))
+
+    def test_b06_batch_second_prompt_missing_camera_fails(self):
+        text = self.plain() + "\n" + self.H + "\n\n" + self.fence("Style: clean anime linework\nScene: quiet kitchen\n")
+        self.assertIn("PROMPT_FENCE_BOUNDARY", self.rules(text))
+        text2 = self.plain() + "\n" + self.fence("Style: clean anime linework\nScene: quiet kitchen\n")
+        self.assertIn("PROMPT_FENCE_BOUNDARY", self.rules(text2))
+
+    def test_b07_headed_fence_missing_style_fails(self):
+        body = "Camera: eye-level three-quarter medium shot, framed from head to knees\nScene: quiet kitchen\n"
+        self.assertIn("PROMPT_FENCE_BOUNDARY", self.rules(self.plain(body)))
+
+    def test_b08_style_only_template_in_plain_doc_not_flagged(self):
+        text = "# Visual Bible\n\n" + self.fence("Style: <medium, linework, palette>\n")
+        self.assertNotIn("PROMPT_FENCE_BOUNDARY", self.rules(text))
+        self.assertNotIn("PROMPT_FENCE_BOUNDARY", self.rules(self.read("project/visual-bible.md")))
+
+    def test_b09_image_edit_fence_beside_prompt_not_flagged(self):
+        text = self.plain() + "\n" + self.fence("Edit the attached image. Keep faces unchanged.\nChange only: her right hand.\n")
+        self.assertEqual(lint.lint_text(text)[0], [])
+
+    def test_b10_markdown_decorated_header_inside_fence_fails(self):
+        for v in ("**Mode:** Single-Panel | Panels: 1/1", "- Beats: P1 x", "> Shots: P1 x",
+                  "# Omitted (crop/angle/occlusion): none", "*Mode:* x", "__Beats:__ x", "1. Shots: x"):
+            with self.subTest(v=v):
+                self.assertIn("HEADER_INSIDE_FENCE", self.rules(self.plain(self.B + v + "\n")))
+
+    def test_b11_operational_metadata_inside_fence_fails(self):
+        for v in ("Loaded: modes/single-image.md | Code: S1-HERO", "Assuming: 3-page mini-comic",
+                  "Delivered: Page 1 of 3 | Next: Page 2", "Recommended: Quality mode", "Quality mode: Image 2.0",
+                  "Fix target: hand | Locked: face", "Locked: faces", "Sub-mode: Same composition, change X",
+                  "Observed: traits", "Hidden/occluded: back", "Intent anchor: x", "Pages: 2",
+                  "[Assumed \u2014 confirm] jacket color", "**Delivered:** x", "- Loaded: x"):
+            with self.subTest(v=v):
+                self.assertIn("METADATA_INSIDE_FENCE", self.rules(self.plain(self.B + v + "\n")))
+
+    def test_b12_remix_preserve_change_and_prompt_fields_stay_legal(self):
+        body = self.B.replace("Camera:", "PRESERVE: face and outfit | CHANGE: background to a beach\nCamera:", 1)
+        body = body.replace("Scene: quiet kitchen", "Scene: quiet kitchen\nLocation: a house in the hills")
+        self.assertEqual(lint.lint_text(self.plain(body))[0], [])
+
+    def test_b13_docs_unwrap_headers_and_hard_breaks(self):
+        for rel in ("SKILL.md", "modes/single-image.md", "examples/EXAMPLE-page-01-spec-and-prompt.md",
+                    "examples/EXAMPLE-action-diagonal-page.md", "project/prompts/TEMPLATE-page-01-prompt.md"):
+            lines = self.read(rel).split("\n")
+            idx = [i for i, l in enumerate(lines) if l.startswith("Mode: ") and "Panels:" in l]
+            self.assertTrue(idx, rel)
+            for i in idx:
+                with self.subTest(rel=rel, line=i + 1):
+                    self.assertFalse(lines[i - 1].lstrip().startswith(F), rel + ": header still fenced")
+                    for j in (i, i + 1, i + 2):
+                        self.assertTrue(lines[j].endswith("  "), f"{rel}:{j + 1} lacks Markdown hard break")
+                    self.assertTrue(lines[i + 3].startswith("Omitted"), rel)
+        skill = self.read("SKILL.md")
+        self.assertIn("Image-Edit Mode is exempt", skill)
+        self.assertIn("a full prompt fence starts at " + F[:1] + "Style:" + F[:1], skill)
+
+    def test_b14_mode_files_reserve_fences_for_prompts(self):
+        single = self.read("modes/single-image.md")
+        manga = self.read("modes/manga-comic.md")
+        self.assertEqual(single.count(F), 2, "mode S should keep only the one prompt fence")
+        self.assertEqual(manga.count(F), 0, "mode M planning outlines should be plain text")
+        self.assertNotIn("PRESERVE: <brief kept traits>", single)
+        self.assertIn("Story beats: 1 <beat>", manga)
+        self.assertNotIn("\nBeats: 1 <beat>", manga)
+        self.assertIn("Layouts: Page 1 <code>", manga)
+        self.assertIn("omitting the Turn-1 outline", manga)
 
 
 if __name__ == "__main__":
