@@ -1496,5 +1496,109 @@ class V247LinterBugFixTests(unittest.TestCase):
         self.assertEqual(self.rules(text, "CLOTHES_PRESENT_STATE"), [])
 
 
+# --- v2.4.7 prop ownership: SCENE_HELD_PROP (error) + SCENE_HANDS_DUPLICATE_PROP (advisory) ---
+class V247PropOwnershipTests(unittest.TestCase):
+    BEDROOM = 'mother\'s bedroom on Christmas morning, wooden chair beside the bed, snow falling past the window'
+    BRUSH = 'dark wooden hairbrush with gold "Tori" lettering'
+
+    def prop_findings(self, text):
+        findings, _ = lint.lint_text(text)
+        return [f for f in findings if f.rule in ("SCENE_HELD_PROP", "SCENE_HANDS_DUPLICATE_PROP")]
+
+    def standalone(self, scene, hands):
+        header = ("Mode: Single-Panel | Panels: 1/1 (1 distinct Camera: block)\n"
+                  "Beats: P1 \"a\" -> b\nShots: P1 eye-level medium shot\n"
+                  "Omitted (crop/angle/occlusion): none | Scales: none")
+        body = "\n".join([
+            "Style: clean anime linework",
+            "Camera: eye-level three-quarter medium shot, framed from head to knees",
+            "Scene: " + scene,
+            "Character: Mirabelle, 40-year-old woman, long dark hair, tall adult build",
+            "Hands: " + hands,
+            "Pose: standing center frame, torso facing the camera",
+        ])
+        return doc(header, body)
+
+    def page(self, shared_scene, panel_scenes, hands_list):
+        n = len(hands_list)
+        header = (f"Mode: Multi-Panel | Panels: {n}/{n} ({n} distinct Camera: blocks)\n"
+                  "Beats: x\nShots: x\nOmitted (crop/angle/occlusion): none | Scales: none")
+        cams = ["eye-level medium shot from the side", "high-angle wide shot from above", "low-angle close-up from the left"]
+        parts = ["Style: clean manga linework", "Scene: " + shared_scene, ""]
+        for i, hands in enumerate(hands_list):
+            parts.append(f"Panel {i + 1} position cue:")
+            parts.append("Camera: " + cams[i])
+            if panel_scenes[i]:
+                parts.append("Scene: " + panel_scenes[i])
+            parts += ["Character: Mirabelle, 40-year-old woman, long dark hair, tall adult build",
+                      "Hands: " + hands,
+                      "Pose: seated on frame-right, knees pointing frame-left, torso facing frame-left", ""]
+        return doc(header, "\n".join(parts))
+
+    # 1. explicit held-prop wording inside Scene: is a hard error
+    def test_104a_held_in_hand_inside_scene_is_error(self):
+        for phrase in ("held in hand", "held in the raised hand", "gripped in her right hand",
+                       "clutched in both hands", "carried in one hand"):
+            text = self.standalone(self.BEDROOM + ", single " + self.BRUSH + " " + phrase,
+                                   "left hand gripping the single " + self.BRUSH)
+            hits = [f for f in self.prop_findings(text) if f.rule == "SCENE_HELD_PROP"]
+            self.assertTrue(hits, phrase)
+            self.assertEqual(hits[0].level, "ERROR", phrase)
+            code, out = run(text)
+            self.assertEqual(code, 1, out)
+
+    # 2. duplicate multi-word prop (and quoted lettering) in both Scene: and Hands:
+    def test_104b_duplicate_hairbrush_in_scene_and_hands_warns(self):
+        text = self.standalone(self.BEDROOM + ", " + self.BRUSH + " resting on the bed edge",
+                               "right hand gripping the " + self.BRUSH + ", raised mid-swing")
+        hits = [f for f in self.prop_findings(text) if f.rule == "SCENE_HANDS_DUPLICATE_PROP"]
+        self.assertEqual(len(hits), 1, [(f.rule, f.msg) for f in self.prop_findings(text)])
+        self.assertEqual(hits[0].level, "WARNING")
+        self.assertIn("hairbrush", hits[0].msg)
+
+    def test_104c_shared_page_scene_duplicate_warns_on_holding_panel_only(self):
+        text = self.page(self.BEDROOM + ", " + self.BRUSH + " resting on the bed edge", [None, None], [
+            "both hands braced on the bed edge, fingers curled for support",
+            "right hand resting firmly on Tori's lower back, left hand gripping the " + self.BRUSH,
+        ])
+        hits = [f for f in self.prop_findings(text) if f.rule == "SCENE_HANDS_DUPLICATE_PROP"]
+        self.assertEqual(len(hits), 1, [(f.rule, f.msg) for f in hits])
+        self.assertIn("panel 2", hits[0].msg)
+
+    def test_104d_panel_local_scene_override_replaces_shared_scene(self):
+        # local override drops the brush -> shared Scene: is not the effective Scene: for that panel
+        text = self.page(self.BEDROOM + ", " + self.BRUSH + " resting on the bed edge",
+                         [None, self.BEDROOM], [
+            "both hands braced on the bed edge",
+            "left hand gripping the " + self.BRUSH,
+        ])
+        self.assertEqual(self.prop_findings(text), [])
+
+    # 3. normal resting contact on furniture: no false positive
+    def test_104e_resting_contact_on_furniture_no_false_positive(self):
+        cases = [
+            ("wooden chair beside the bed, oak table near the window", "both hands resting on the wooden chair; left hand flat on the oak table"),
+            (self.BEDROOM, "both hands braced on the bed edge, fingers curled for support"),
+            ("steel workbench, closed dented metal case resting on it", "left hand resting flat on the metal case lid"),
+            ("open dented metal case on the steel workbench", "both hands resting on the near edge of the open metal case"),
+            ("wooden desk with a brass desk lamp", "right hand gripping the edge of the wooden desk"),
+        ]
+        for scene, hands in cases:
+            self.assertEqual(self.prop_findings(self.standalone(scene, hands)), [], (scene, hands))
+
+    # 4. clean single-owner prop (only in Hands:) passes cleanly
+    def test_104f_clean_single_owner_prop_passes(self):
+        text = self.standalone(self.BEDROOM, "left hand gripping the single " + self.BRUSH + ", raised high")
+        self.assertEqual(self.prop_findings(text), [])
+        code, out = run(text)
+        self.assertEqual(code, 0, out)
+        self.assertIn("0 error(s), 0 warning(s)", out)
+
+    def test_104g_shipped_examples_have_no_prop_findings(self):
+        for name in ("EXAMPLE-page-01-spec-and-prompt.md", "EXAMPLE-action-diagonal-page.md"):
+            with open(os.path.join(ROOT, "examples", name), encoding="utf-8") as fh:
+                self.assertEqual(self.prop_findings(fh.read()), [], name)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
