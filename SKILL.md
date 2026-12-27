@@ -40,13 +40,12 @@ Fetch this `SKILL.md` on load/reload, pick the scope, and **eagerly fetch the ma
 - **Revision persistence:** all rules, inline constraints and the 4-line header apply on **Turn 1 and every revision turn**. When camera, facing, action roles or target direction change, recompute torso, head and gaze. Replace affected `Pose:` and `Expression:` clauses in full. Never append corrections to old cues. Surgical fixes redo only the affected image/page.
 
 ## Mandatory Pre-Fence Evidence Header
-Print these 4 checkable lines directly above every full prompt fence (no `✓` checkmarks):
-```text
+Print these 4 checkable lines as plain text directly above every full prompt fence—never inside the fence (the prompt fence must start at `Style:` and contain only prompt grammar; no `✓` checkmarks):
+
 Mode: <Single-Panel | Multi-Panel> | Panels: N/N (N distinct Camera: blocks)
 Beats: P1 "[≤8-word quote]" → [frozen instant] · P2 ...
 Shots: P1 [verbatim Camera: cue] → [visible sides by subject for multi-character or directional beats] · P2 ...
 Omitted (crop/angle/occlusion): [P# subject — hidden item or surface (reason), or none] | Scales: [anchored prop/damage sizes or none]
-```
 
 ## Prompt Grammar (single statement)
 - `Style:` medium, linework, rendering, shading, palette (verbatim style lock).
