@@ -1600,5 +1600,59 @@ class V247PropOwnershipTests(unittest.TestCase):
                 self.assertEqual(self.prop_findings(fh.read()), [], name)
 
 
+class HeaderInsideFenceTests(unittest.TestCase):
+    def plain_doc(self, fence=GOOD_FENCE):
+        return "# fixture\n\n" + HEADER + "\n" + F + "text\n" + fence + F + "\n"
+
+    def header_findings(self, text):
+        return [x for x in lint.lint_text(text)[0] if x.rule == "HEADER_INSIDE_FENCE"]
+
+    def test_header_entirely_inside_fence(self):
+        text = doc(None, HEADER + "\n" + GOOD_FENCE)
+        self.assertEqual([x.level for x in self.header_findings(text)], ["ERROR"] * 4)
+        code, output = run(text)
+        self.assertEqual(code, 1, output)
+        self.assertIn("[HEADER_INSIDE_FENCE]", output)
+        self.assertIn("[HEADER_PRESENT]", output)
+
+    def test_repeated_header_line_inside_fence_with_valid_header_above(self):
+        variants = HEADER.splitlines() + [
+            "Omitted: none | Scales: none",
+            "  mode: Multi-Panel | Panels: 4/4 (4 distinct Camera: blocks)",
+            "BEATS: P1 doorway",
+            "shots : P1 wide shot",
+            "omitted (crop/angle/occlusion) : none",
+        ]
+        for line in variants:
+            for position in ("start", "end"):
+                with self.subTest(line=line, position=position):
+                    fence = line + "\n" + GOOD_FENCE if position == "start" else GOOD_FENCE + line + "\n"
+                    text = self.plain_doc(fence)
+                    findings = self.header_findings(text)
+                    self.assertEqual(len(findings), 1, text)
+                    self.assertEqual(findings[0].level, "ERROR")
+                    self.assertEqual(text.splitlines()[findings[0].line - 1], line)
+                    self.assertNotIn("HEADER_PRESENT", [x.rule for x in lint.lint_text(text)[0]])
+                    code, output = run(text)
+                    self.assertEqual(code, 1, output)
+                    self.assertIn("[HEADER_INSIDE_FENCE]", output)
+
+    def test_plain_header_above_style_fence_passes(self):
+        text = self.plain_doc()
+        self.assertEqual(lint.lint_text(text)[0], [])
+        code, output = run(text)
+        self.assertEqual(code, 0, output)
+        self.assertIn("0 error(s), 0 warning(s)", output)
+
+    def test_header_words_within_prompt_fields_are_not_flagged(self):
+        fence = GOOD_FENCE.replace(
+            "Scene: open garage doorway, rain streaks falling outside",
+            "Scene: open garage doorway, rain streaks falling outside, sign reading Mode: Auto")
+        fence = fence.replace(
+            "Scene: dark foam lining, a palm-sized brass compass",
+            "Scene: dark foam lining, a palm-sized brass compass\nModel: not a header")
+        self.assertEqual(self.header_findings(self.plain_doc(fence)), [])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

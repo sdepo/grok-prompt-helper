@@ -15,6 +15,7 @@ import sys
 
 RULES = [
     "HEADER_PRESENT",
+    "HEADER_INSIDE_FENCE",
     "PANEL_COUNT_MATCH",
     "CAMERA_BEFORE_SCENE",
     "SHOT_VARIETY",
@@ -307,6 +308,7 @@ HUMANOID_CUE = re.compile(
     r"|\b(?:kemonomimi|demi[- ]?human)\b)", re.I)
 # v2.4.2 METADATA_INSIDE_FENCE (hard ERROR): Intent: / Aspect ratio: (mode S creative intent anchor) belong
 # OUTSIDE the copy-paste fence; inside it, Grok Imagine reads them as image text.
+HEADER_INSIDE = re.compile(r"^(Mode|Beats|Shots)\s*:|^Omitted\s*(?:\([^)]*\))?\s*:", re.I)
 METADATA_INSIDE = re.compile(r"^(?:Intent|Aspect\s+ratio)\s*:", re.I)
 # v2.4.2 CHARACTER_METRIC_MATH (advisory WARNING, scoped to Character: lines): canon cm/kg/cup math stays
 # outside the fence (Step 0); e.g., "168 cm", "55kg".
@@ -626,6 +628,11 @@ def lint_text(text, name="<stdin>"):
             if not is_field(s) and PANEL_LABEL.match(s):
                 out.append(Finding("ERROR", "LITERAL_PANEL_LABEL", k + 1,
                                    f"literal panel/insert label '{s}' inside the fence; Imagine prints it as text. Use a plain tier/position cue."))
+            hm = HEADER_INSIDE.match(s)
+            if hm:
+                label = hm.group(0)
+                out.append(Finding("ERROR", "HEADER_INSIDE_FENCE", k + 1,
+                                   f"evidence header line '{label}' is inside the prompt fence; print the 4-line header as plain text directly above the fence and start the fence at Style:"))
             mm = METADATA_INSIDE.match(s)
             if mm:
                 out.append(Finding("ERROR", "METADATA_INSIDE_FENCE", k + 1,
