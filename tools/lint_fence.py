@@ -42,6 +42,8 @@ RULES = [
     "CAMERA_SIGHTLINE_MISMATCH (advisory warning)",
     "NON_FRONTAL_MISSING_FACING_ANCHOR (advisory warning)",
     "NEGATIVE_FACING_CUE (advisory warning)",
+    "SCENE_HELD_PROP",
+    "SCENE_HANDS_DUPLICATE_PROP (advisory warning)",
 ]
 
 FENCE_RE = re.compile(r"^\s*(```|~~~)")
@@ -75,10 +77,10 @@ FOOTWEAR = re.compile(r"\b(boots|ankle boots|shoes|heels|sandals|sneakers)\b", r
 CROP_ABOVE_LOWER = re.compile(
     r"(\b(?:close[- ]up\s+)?headshots?\b|\bneck\s+(?:and|&)\s+shoulders\b|\bshoulders[- ]up\b|"
     r"\b(?:chest|waist|bust)[- ]up\b|"
-    r"\b(?:head|heads)\s+to\s+(?:the\s+)?(?:shoulders?|chest|chests|waist|waists|hips?|mid[- ]thighs?|thighs?|knees?)\b)",
+    r"\b(?:head|heads|shoulders?|chest|bust|waist|hips?)\s+to\s+(?:the\s+)?(?:shoulders?|chest|chests|waist|waists|hips?|mid[- ]thighs?|thighs?|knees?)\b)",
     re.I)
 LOWER_BODY_ITEM = re.compile(
-    r"\b(boots?|shoes?|heels|socks?|ankles?|calf|calves|cuffed hem|cuffed hems|cuffs? bunched|bunched cuffs?)\b", re.I)
+    r"\b(boots?|shoes?|sneakers|heels|socks?|ankles?|calf|calves|feet|foot|cuffed hem|cuffed hems|cuffs? bunched|bunched cuffs?)\b", re.I)
 
 FRONT_CUE = re.compile(r"(straight[- ]on|front[- ]facing|front view|frontal|facing the (camera|viewer)|face[- ]on|head[- ]on)", re.I)
 NOT_FRONT = re.compile(r"(rear|from behind|back view|\bback\b|over[- ]the[- ]shoulder|over[- ]shoulder|three[- ]quarter|3/4|profile|side view|from the side)", re.I)
@@ -262,8 +264,8 @@ SPATIAL_LOCK = re.compile(r"^Spatial lock:", re.I)
 # gives Imagine conflicting state priors and can duplicate garments. Static geometry participles
 # ("cuffed", "tucked", "folded", "fastened", "bunched", "gathered", "resting", "hanging") are fine.
 CLOTHES_PROCESS = re.compile(
-    r"\b(?:pulled\s+down|being\s+pulled|yanked|sliding\s+down|sliding\s+off|slipped\s+off|pushed\s+aside|"
-    r"being\s+unzipped|removing|lowering)\b", re.I)
+    r"\b(?:pulled\s+down|being\s+pulled|just\s+pulled|yanked|sliding\s+down|sliding\s+off|slipped\s+off|pushed\s+aside|"
+    r"being\s+unzipped|removing|lowering|now\s+wearing|no\s+longer\s+wearing|from\s+a\s+recent)\b", re.I)
 # CHARACTER_GENDER_CUE (advisory WARNING only, scoped to Character: lines): a Character: line needs a
 # concrete 18+ age / adult bracket AND a gender cue (e.g., "25-year-old woman", "woman in her mid-20s",
 # "18+ man"). "young woman" / "young man" and "mature" alone are NOT adult cues.
@@ -343,6 +345,63 @@ HIDDEN_FACE_TRAIT = re.compile(
 
 # v2.4.5 NEGATIVE_FACING_CUE (advisory WARNING): negative facing phrasing in Pose: pulls the head toward the lens.
 NEGATIVE_FACING_CUE = re.compile(r"\b(?:without|not|never|avoid)\s+facing\b", re.I)
+
+
+# v2.4.7 SCENE_HELD_PROP (hard ERROR): explicit hand-possession wording inside Scene:.
+# Scene: is static unworn/unheld environment, so "held in hand", "gripped in her right hand",
+# "held in the raised hand", or "her left hand holding" there duplicates a held prop.
+SCENE_HELD_PROP = re.compile(
+    r"\b(?:held|gripped|clutched|grasped|carried)\s+in\s+"
+    r"(?:(?:her|his|their|a|one|both|the)\s+)?(?:raised\s+|left\s+|right\s+)?(?:left\s+|right\s+)?hands?\b"
+    r"|\b(?:her|his|their)\s+(?:left\s+|right\s+)?hands?\s+(?:holding|gripping|clutching|grasping)\b",
+    re.I)
+# v2.4.7 SCENE_HANDS_DUPLICATE_PROP (advisory WARNING): the same distinctive prop described in both a
+# panel's effective Scene: (panel-local override if present, else the shared page-level Scene:) and Hands:.
+PROP_QUOTE = re.compile(r'"([^"]{2,40})"|“([^”]{2,40})”')
+PROP_WORD = re.compile(r"[A-Za-z][A-Za-z'-]*")
+PROP_STOP = {
+    "a", "an", "the", "of", "on", "in", "at", "to", "for", "with", "and", "or", "beside", "by", "from",
+    "into", "onto", "over", "under", "near", "past", "as", "its", "their", "her", "his", "both", "left",
+    "right", "is", "are", "one", "single", "two", "against", "behind", "above", "below", "across", "along",
+    "next", "toward", "towards", "between", "around", "through", "up", "down", "off", "out", "each",
+}
+# Fixed furniture / architectural surfaces: resting contact on these is legitimate, never a duplicate prop.
+PROP_SURFACES = {
+    "bed", "beds", "chair", "chairs", "table", "tables", "desk", "desks", "edge", "edges", "bench", "benches",
+    "workbench", "floor", "wall", "walls", "door", "doors", "doorway", "window", "windows", "windowsill",
+    "railing", "rail", "rails", "ledge", "counter", "stool", "stools", "couch", "sofa", "armrest", "armrests",
+    "backrest", "slat", "slats", "shelf", "ground", "concrete", "frame", "handle", "surface", "seat",
+    "mattress", "pillow", "headboard", "step", "steps", "stairs", "lap", "knee", "knees", "shoulder",
+}
+
+
+PROP_POSSESSION = re.compile(
+    r"\b(?:hold|holds|holding|held|grip|grips|gripping|gripped|clutch|clutches|clutching|clutched|"
+    r"grasp|grasps|grasping|grasped|carry|carries|carrying|carried|cradle|cradles|cradling|cradled|"
+    r"clasp|clasps|clasping|clasped|clench|clenches|clenched|clenching|raise|raises|raised|raising|"
+    r"lift|lifts|lifting|lifted|swing|swings|swinging|swung|brandish\w*|wield\w*|in\s+(?:her|his|their)\s+hands?)\b",
+    re.I)
+
+
+def _prop_quotes(text):
+    return {(a or b).strip().lower() for a, b in PROP_QUOTE.findall(text)}
+
+
+def _prop_phrases(text):
+    """Distinctive 2-4 word noun phrases (no stopword edges, >=2 content words, head noun not a surface)."""
+    phrases = set()
+    for clause in re.split(r"[,;:.()]", PROP_QUOTE.sub(" ", text).lower()):
+        toks = PROP_WORD.findall(clause)
+        for n in (2, 3, 4):
+            for i in range(len(toks) - n + 1):
+                ng = toks[i:i + n]
+                if ng[0] in PROP_STOP or ng[-1] in PROP_STOP:
+                    continue
+                content = [t for t in ng if t not in PROP_STOP]
+                if len(content) < 2 or content[-1] in PROP_SURFACES:
+                    continue
+                phrases.add(" ".join(ng))
+    return phrases
 
 
 def panel_fields(lines, block):
@@ -617,14 +676,14 @@ def lint_text(text, name="<stdin>"):
                                            f"non-visibility placeholder in '{lab_key}' ('{val}'); omit the entire line per Rule 4"))
                     if lab_key not in VISUAL_FIELDS:
                         continue
-                for mh in VISUAL_HEDGE.finditer(val_no_quotes):
-                    out.append(Finding("WARNING", "NO_VISUAL_HEDGING", k + 1,
-                                       f"visual hedging '{mh.group(0)}' in '{s.split(":", 1)[0]}:'; commit to one concrete visual choice inside the fence"))
-                for mvc in VAGUE_CROWD.finditer(val_no_quotes):
-                    before = val_no_quotes[max(0, mvc.start() - 12):mvc.start()]
-                    if not re.search(r"\d", before):
-                        out.append(Finding("WARNING", "NO_VAGUE_CROWD_COUNT", k + 1,
-                                           f"vague uncounted crowd phrase '{mvc.group(0)}'; specify a concrete headcount or tight range (e.g., '~10–12 seated adult women')"))
+                    for mh in VISUAL_HEDGE.finditer(val_no_quotes):
+                        out.append(Finding("WARNING", "NO_VISUAL_HEDGING", k + 1,
+                                           f"visual hedging '{mh.group(0)}' in '{s.split(":", 1)[0]}:'; commit to one concrete visual choice inside the fence"))
+                    for mvc in VAGUE_CROWD.finditer(val_no_quotes):
+                        before = val_no_quotes[max(0, mvc.start() - 12):mvc.start()]
+                        if not re.search(r"\d", before):
+                            out.append(Finding("WARNING", "NO_VAGUE_CROWD_COUNT", k + 1,
+                                               f"vague uncounted crowd phrase '{mvc.group(0)}'; specify a concrete headcount or tight range (e.g., '~10–12 seated adult women')"))
 
         # v2.4.4 CAMERA_SIGHTLINE_MISMATCH / NON_FRONTAL_MISSING_FACING_ANCHOR (advisory warnings)
         block_of_line = {}
@@ -717,9 +776,10 @@ def lint_text(text, name="<stdin>"):
                                        f"Character: for '{name}' differs from its first appearance on line {seen_chars[name][1] + 1}; "
                                        f"copy the Step 0 anchor verbatim into every panel"))
 
-        # SHOT_VARIETY (4-panel pages)
+        # SHOT_VARIETY: duplicate Camera: cues are checked on every multi-panel page;
+        # the max-1 medium front-facing cap stays scoped to 4-panel pages (Rule 3).
         n_panels = declared if declared is not None else actual
-        if n_panels == 4 or actual == 4:
+        if actual >= 2:
             seen = {}
             for pno, k, cue, b in cams:
                 key = re.sub(r"\s+", " ", cue.lower())
@@ -728,6 +788,7 @@ def lint_text(text, name="<stdin>"):
                                        f"panel {pno}: Camera: cue duplicates panel {seen[key]}"))
                 else:
                     seen[key] = pno
+        if n_panels == 4 or actual == 4:
             front = [(pno, k) for pno, k, cue, b in cams if is_medium_front(cue)]
             if len(front) > 1 and not repeat_ok:
                 for pno, k in front[1:]:
@@ -737,6 +798,10 @@ def lint_text(text, name="<stdin>"):
         for k in body:
             s = lines[k].strip()
             if s.startswith("Scene:"):
+                for m in SCENE_HELD_PROP.finditer(s):
+                    out.append(Finding("ERROR", "SCENE_HELD_PROP", k + 1,
+                                       f"Scene: describes a held prop ('{m.group(0)}'); a held object belongs ONLY in Hands: "
+                                       f"(single-owner rule), so remove it from Scene:"))
                 for m in SCENE_LINT.finditer(s):
                     out.append(Finding("ERROR", "SCENE_PURITY", k + 1,
                                        f"Scene: contains narration/time wording '{m.group(0)}'"))
@@ -786,6 +851,40 @@ def lint_text(text, name="<stdin>"):
                         out.append(Finding("WARNING", "CROP_VISIBILITY_MISMATCH", j + 1,
                                            f"panel {pno} Camera: frames '{mc.group(0)}' but Clothes: mentions lower-body item '{mf.group(0)}' "
                                            f"below that crop; drop it from Clothes: or widen the crop if the beat needs it"))
+        # v2.4.7 SCENE_HANDS_DUPLICATE_PROP (advisory): same prop in effective Scene: and Hands:.
+        shared_scene = [(k, lines[k].strip()) for k in pre if lines[k].strip().startswith("Scene:")]
+        for pno, b in enumerate(blocks, 1):
+            fields = panel_fields(lines, b)
+            local_scene = [(j, v) for j, lab, v in fields if lab == "Scene:"]
+            eff_scene = local_scene if local_scene else shared_scene
+            hands = [(j, v) for j, lab, v in fields if lab == "Hands:"]
+            if not eff_scene or not hands:
+                continue
+            scene_text = " , ".join(v for _, v in eff_scene)
+            # Only possession clauses in Hands: count; resting contact ("resting flat on the metal case lid") is legitimate.
+            hands_text = " , ".join(
+                c for _, v in hands for c in re.split(r"[;,.]", v) if PROP_POSSESSION.search(c))
+            if not hands_text.strip(" ,"):
+                continue
+            hits = sorted(_prop_quotes(scene_text) & _prop_quotes(hands_text))
+            hits = [f'"{h}"' for h in hits]
+            sp, hp = _prop_phrases(scene_text), _prop_phrases(hands_text)
+            shared_ph = sorted(sp & hp)
+            # keep the longest phrase when a shorter one is contained in it
+            shared_ph = [x for x in shared_ph if not any(x != y and x in y for y in shared_ph)]
+            # collapse overlapping phrases that share a content word, keeping the longest
+            kept = []
+            for x in sorted(shared_ph, key=lambda t: (-len(t.split()), t)):
+                xs = {t for t in x.split() if t not in PROP_STOP}
+                if not any(xs & {t for t in y.split() if t not in PROP_STOP} for y in kept):
+                    kept.append(x)
+            shared_ph = sorted(kept)
+            hits += [f"'{x}'" for x in shared_ph]
+            if hits:
+                out.append(Finding("WARNING", "SCENE_HANDS_DUPLICATE_PROP", hands[0][0] + 1,
+                                   f"panel {pno}: {', '.join(hits)} appears in both Scene: and Hands:; "
+                                   f"a held prop belongs ONLY in Hands:, so describe it once there"))
+
     return out, len(fences)
 
 

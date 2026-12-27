@@ -1,4 +1,4 @@
-# grok-prompt-helper (v2.4.6)
+# grok-prompt-helper (v2.4.7)
 
 Freeze-frame **Grok Imagine** prompt framework for standalone images, reference remixes & faithful remakes, 2–4 page mini-comics, major-beats chapter adaptations, and surgical post-render fixes.
 
@@ -17,6 +17,8 @@ Freeze-frame **Grok Imagine** prompt framework for standalone images, reference 
 
 **v2.4.6 Step 0 Trim:** Step 0 is now **Canon Cast & Proportion Locks**. It keeps the canon lookup (name, canon age, timeline/version), verbatim `Character:` locks, the concrete 18+ age anchor with mature and petite adult cues, wardrobe and transfer locks, relative height locks, and the OC/offline fallback. Ambiguous or younger canon characters default to a clearly aged-up 18+ adult version with mature adult facial structure and proportions. The duplicated moderation bullets are removed, and mode, module, template, and surgical-edit wording now refers to Step 0 cast and 18+ age locks. Visual inventory still logs factual clothing/coverage state as seen.
 
+**v2.4.7 Canon Lookup:** Step 0 uses one concise live web search per named existing character not yet locked (canon name, canon age, timeline/version). The curated canon catalog (`catalog/`) is not on `main` yet; it stays on the `catalog-pilot` branch until the slimmed list is ready.
+
 ## Four Core Use Cases
 1. **Mini-Comic / Multi-Page Manga (`modes/manga-comic.md`):** 6 plain-language page archetypes (`M1-DOM-TOP` through `M6-SPLASH-INSET`), composable modifiers, shared page-level `Style:`/`Scene:`/`Atmosphere:`, and panel-scoped overrides.
 2. **Standalone Image, Remix & Faithful Remake (`modes/single-image.md` + opt-in `modules/visual-inventory.md`):** framing codes (`S1-HERO` through `S4-DETAIL-ECU`), `PRESERVE`/`CHANGE` remix locks, and the Grid-First 2-Stage Hard Inspection Gate for faithful remakes.
@@ -34,15 +36,16 @@ modules/
   intimate-wardrobe-and-reactions.md     Opt-in: blush/tears, undergarments, restraints
 examples/
   EXAMPLE-page-01-spec-and-prompt.md     4-panel M2-DOM-BOT example + surgical fix
-  EXAMPLE-action-diagonal-page.md        6-panel M4-DIAGONAL / M5-KINETIC action example
+  EXAMPLE-action-diagonal-page.md        6-panel M4-DIAGONAL action example
 project/
   visual-bible.md                        Starter template: cast & style locks
   continuity-locks.md                    Starter template: clothing/prop state per panel
   panel-specs/TEMPLATE-page-01.md        Starter template: page panel spec
   prompts/TEMPLATE-page-01-prompt.md     Starter template: multi-panel prompt assembly
 reference/
-  framework-reference.md                 Deep reference (roles, routing, QC) on demand
   visual-director-template-pack.md       Planning templates on demand
+archive/
+  framework-reference-v2.2.md          Archived v2.2 deep reference (history only; not routed)
 tools/
   lint_fence.py                          Mechanical prompt-fence linter (stdlib Python)
   test_lint_fence.py                     Unit & doc tests

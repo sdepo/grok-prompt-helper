@@ -3,6 +3,9 @@
 Load with core `SKILL.md`. Core grammar, 4-line evidence header, Step 0 locks (incl. references), Rules 1–10, prompt-only default, and Surgical Fixes always apply.
 Proof-of-load codes (`Loaded: modes/single-image.md | Code:`): `S1-HERO` · `S2-TWO-SHOT` · `S3-REMIX-LOCK` · `S4-DETAIL-ECU`.
 
+## Scope note
+Mode S also covers **major-beat standalone highlight frames** (each beat stands alone) and standalone detail frames. Sequential comic pages stay on mode M.
+
 ## 1. Framing Codes
 - `S1-HERO` — one character as the clear focal point; angle chosen via core Camera Selector (low angle for power, eye-level 3/4 default, high angle for vulnerability); crop stated explicitly.
 - `S2-TWO-SHOT` — two characters in one frame; spatial anchor order (supporting figure first), pairwise height lock in `Pose:`.
@@ -34,13 +37,13 @@ Aspect ratio: 2:3 portrait
 ```text
 Mode: Single-Panel | Panels: 1/1 (1 distinct Camera: block)
 Beats: P1 "Mara arrives at Juno's garage" → Mara stands in the open doorway holding the case
-Shots: P1 low-angle three-quarter medium-wide shot, 35mm, framed from head to knees
+Shots: P1 low-angle three-quarter medium-wide shot, framed from head to knees
 Omitted (crop/angle/occlusion): Mara hood (back, angle), boots (crop) | Scales: metal case = Mara's forearm length
 ```
 
 ```text
 Style: clean manga linework, black ink, screentone shading, muted blue-gray palette with warm amber accents
-Camera: low-angle three-quarter medium-wide shot, 35mm, framed from head to knees
+Camera: low-angle three-quarter medium-wide shot, framed from head to knees
 Scene: open garage doorway, rain streaks falling outside, wet concrete threshold
 Character: Mara, woman in her late 20s, short choppy black hair with a white streak at the left temple, sharp gray eyes, petite adult build
 Clothes: mustard-yellow rain jacket zipped to the chin, rain droplets on the shoulders, black cargo pants
@@ -68,7 +71,7 @@ PRESERVE: <brief kept traits> | CHANGE: <hyper-literal changes>
 ```
 
 ## 5. Single-Image Story Panel (optional)
-For a standalone comic/story panel, allow 1–2 short speech bubbles (`Dialogue:` right after speaker's `Expression:`, before `Pose:`) plus an optional `Bottom caption:`.
+For a standalone comic/story panel, allow 1–2 short speech bubbles (`Dialogue:` right after speaker's `Expression:`, before `Pose:`) plus an optional `Bottom caption:`. When more than one speaker appears, tie each line to its visible speaker, screen side, and tail endpoint (e.g., `Dialogue: "Wait." — above the woman in the mustard jacket at frame-right, tail ending beside her mouth`).
 
 ## 6. Fixes After a Render
-Use core **Surgical Post-Render Fixes** (diagnose `Fix target | Locked`, Image-Edit Mode vs. Prompt Regen Mode, 1–2 changes, 2-strike fallback).
+Use core **Surgical Post-Render Fixes** (diagnose `Fix target | Locked`, Image-Edit Mode vs. Prompt Regen Mode, 1–2 changes, 2-strike fallback). Ground an image edit by panel plus a visible trait (e.g., `bottom-left panel, woman in the mustard jacket`), not a bare character name. If no render is attached, use the text-only fallback: patch the available prompt (or label a reconstruction) in Prompt Regen Mode.

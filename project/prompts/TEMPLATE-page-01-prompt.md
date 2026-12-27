@@ -5,9 +5,9 @@
 ## Multi-Panel Assembly Order (v2.4.6)
 1. 4-line **Pre-Fence Evidence Header** outside the fence (no `✓` checkmarks).
 2. One copy-paste code fence:
-   - Shared `Style:` → shared `Scene:` → shared `Atmosphere:` (optional `Cast:` header)
+   - Shared `Style:` → shared `Scene:` → shared `Atmosphere:`
    - Plain-language layout line (panel count, reading order, white-gutter firewall, tiers with `full-width` on single-panel tiers)
-   - Per panel: plain tier/position cue (never `PANEL 1`/`INSERT`), `Camera:` → optional `Scene:` override (only when setting changes) → character blocks (`Character:` `Clothes:` `Hands:` `Expression:` → speaker's `Dialogue:` → `Pose:`) → optional `Location:` → optional `Atmosphere:` override (lighting or panel-scoped kinetic effects)
+   - Per panel: plain tier/position cue (never `PANEL 1`/`INSERT`), `Camera:` → optional panel-local `Scene:` override (setting change, or same-room prop/surface/crop change) → character blocks (`Character:` `Clothes:` `Hands:` `Expression:` → speaker's `Dialogue:` → `Pose:`) → optional `Location:` → optional `Atmosphere:` override (lighting or panel-scoped kinetic effects)
 3. Outside-fence notes (`[Assumed — confirm]`, `[Suggested dialogue — revise/drop?]`, and aspect-ratio delivery: `2:3 (Poster)` for portrait pages, or `3:2 (Photo Print)` / `4:3 (Presentation)` only for horizontal two-page spreads).
 
 ## Template

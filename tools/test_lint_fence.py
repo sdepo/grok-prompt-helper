@@ -434,8 +434,7 @@ class CropVisibilityMismatchTests(unittest.TestCase):
         for cam in (self.TOP_CAM,
                     "Camera: eye-level wide shot, 24mm, framed from heads to boots",
                     "Camera: worm's-eye medium shot, 24mm, framed full body against the sky",
-                    "Camera: low-angle wide shot, 24mm, framed head to toe",
-                    "Camera: dynamic low-angle close shot from the side, 35mm, framed from shoulders to knees"):
+                    "Camera: low-angle wide shot, 24mm, framed head to toe"):
             self.assert_clean(cam, self.BASE)
 
     def test_35_upper_crop_without_lower_body_items_clean(self):
@@ -706,9 +705,9 @@ class V240DocTests(unittest.TestCase):
         skill = self.read("SKILL.md")
         inv = self.read("modules/visual-inventory.md")
         manga = self.read("modes/manga-comic.md")
-        self.assertIn("Runtime Kernel (v2.4.6)", skill)
-        self.assertIn("**Framework Version:** v2.4.6", skill)
-        self.assertIn("**Framework Version:** v2.4.6", inv)
+        self.assertIn("Runtime Kernel (v2.4.7)", skill)
+        self.assertIn("**Framework Version:** v2.4.7", skill)
+        self.assertIn("**Framework Version:** v2.4.7", inv)
         self.assertIn("main/modes/manga-comic.md", skill)
         self.assertIn("main/modes/single-image.md", skill)
         self.assertIn("main/modules/visual-inventory.md", skill)
@@ -724,8 +723,8 @@ class V240DocTests(unittest.TestCase):
         # Stop-and-Ask vs Step 0 OC fallback
         self.assertIn("Step 0's fallback wins", skill)
         # Scene override placement unified (Camera -> Scene override -> character blocks)
-        self.assertIn("`Camera:` → `Scene:` override", skill)
-        self.assertIn("`Camera:` → optional `Scene:` override", manga)
+        self.assertIn("`Camera:` → panel-local `Scene:` override", skill)
+        self.assertIn("`Camera:` → optional panel-local `Scene:` override", manga)
         # Lead-up reference is suggested, never auto-generated
         self.assertIn("**suggest** the user render a clean lead-up frame", skill)
         self.assertNotIn("generate the lead-up frame first", single)
@@ -1088,7 +1087,7 @@ class V243DocTests(unittest.TestCase):
         B = chr(96)
         skill = self.read("SKILL.md")
         manga = self.read("modes/manga-comic.md")
-        self.assertIn("Runtime Kernel (v2.4.6)", skill)
+        self.assertIn("Runtime Kernel (v2.4.7)", skill)
         self.assertLessEqual(len(skill.splitlines()), 125)
         self.assertIn("never print " + B + "Loaded:" + B + " unless you issued one; if a fetch fails, report that instead", skill)
         self.assertIn("mid-chat mode switch (M \u2194 S)", skill)
@@ -1252,7 +1251,7 @@ class V244SightlineTests(unittest.TestCase):
     def test_97h_docs_v244(self):
         with open(os.path.join(ROOT, "SKILL.md"), encoding="utf-8") as fh:
             skill = fh.read()
-        self.assertIn("Runtime Kernel (v2.4.6)", skill)
+        self.assertIn("Runtime Kernel (v2.4.7)", skill)
         self.assertIn("Camera Sightline & Facing Contract", skill)
         self.assertIn("angle-visible verbatim phrases", skill)
         self.assertLessEqual(len(skill.splitlines()), 126)
@@ -1305,7 +1304,7 @@ class V245NegativeFacingTests(unittest.TestCase):
     def test_98e_docs_v245(self):
         with open(os.path.join(ROOT, "SKILL.md"), encoding="utf-8") as fh:
             skill = fh.read()
-        self.assertIn("Runtime Kernel (v2.4.6)", skill)
+        self.assertIn("Runtime Kernel (v2.4.7)", skill)
         self.assertIn("Target-Region Angle Alignment", skill)
         self.assertIn("Screen-Space Anchoring & Positive Facing Cues", skill)
         self.assertLessEqual(len(skill.splitlines()), 124)
@@ -1319,7 +1318,7 @@ class V246Step0TrimTests(unittest.TestCase):
 
     def test_99a_step0_renamed_and_aged_up_default(self):
         skill = self.read("SKILL.md")
-        self.assertIn("Runtime Kernel (v2.4.6)", skill)
+        self.assertIn("Runtime Kernel (v2.4.7)", skill)
         self.assertIn("## Step 0 — Canon Cast & Proportion Locks", skill)
         self.assertNotIn("Safety Gate", skill)
         self.assertIn("canon name, canon age, and timeline/version", skill)
@@ -1351,7 +1350,7 @@ class V246Step0TrimTests(unittest.TestCase):
         self.assertIn("- [ ] Step 0 canon & 18+ age locks complete for every character.",
                       self.read("project/panel-specs/TEMPLATE-page-01.md"))
         readme = self.read("README.md")
-        self.assertIn("# grok-prompt-helper (v2.4.6)", readme)
+        self.assertIn("# grok-prompt-helper (v2.4.7)", readme)
         self.assertIn("**v2.4.6 Step 0 Trim:**", readme)
 
     def test_99d_linter_messages_have_no_safety_gate_wording(self):
@@ -1361,6 +1360,244 @@ class V246Step0TrimTests(unittest.TestCase):
         # 18+ age / adult anchor checks on Character: lines stay intact
         self.assertTrue(hasattr(lint, "AGE_ANCHOR"))
         self.assertTrue(hasattr(lint, "UNDERAGE_AGE"))
+
+
+# --- v2.4.7 accuracy pass: targeted tests for the 4 lint_fence.py bug fixes ---
+class V247LinterBugFixTests(unittest.TestCase):
+    def rules(self, text, rule, level=None):
+        findings, _ = lint.lint_text(text)
+        return [f for f in findings if f.rule == rule and (level is None or f.level == level)]
+
+    def standalone(self, body_lines):
+        header = ("Mode: Single-Panel | Panels: 1/1 (1 distinct Camera: block)\n"
+                  "Beats: P1 \"a\" -> b\nShots: P1 eye-level medium shot\n"
+                  "Omitted (crop/angle/occlusion): none | Scales: none")
+        return doc(header, "\n".join(body_lines))
+
+    # 1. hedge/crowd checks run inside the segment loop (were dedented, so only the last segment was scanned)
+    def test_100a_hedge_in_earlier_segment_of_collapsed_line_warns(self):
+        text = self.standalone([
+            "Style: clean anime linework",
+            "Camera: eye-level three-quarter medium shot, framed from head to knees",
+            "Scene: quiet room with a wooden chair",
+            "Character: Hana, 25-year-old woman, shoulder-length brown hair, tall slender adult build  Pose: kneeling or leaning on the floor  Clothes: navy wool coat",
+        ])
+        self.assertTrue(self.rules(text, "NO_VISUAL_HEDGING"), "hedge in a non-final segment must warn")
+
+    def test_100b_crowd_in_earlier_segment_of_collapsed_line_warns(self):
+        text = self.standalone([
+            "Style: clean anime linework",
+            "Camera: high-angle wide establishing shot",
+            "Scene: bare wooden hall  Character: several bystanders watching from the doorway  Atmosphere: harsh overhead light",
+        ])
+        self.assertTrue(self.rules(text, "NO_VAGUE_CROWD_COUNT"), "crowd phrase in a non-final segment must warn")
+
+    def test_100c_dialogue_final_segment_does_not_leak_into_hedge_scan(self):
+        text = self.standalone([
+            "Style: clean anime linework",
+            "Camera: eye-level three-quarter medium shot, framed from head to knees",
+            "Scene: quiet room with a wooden chair",
+            "Character: Hana, 25-year-old woman, shoulder-length brown hair, tall slender adult build",
+            "Expression: brows raised, eyes wide, lips parted, gaze forward  Dialogue: \"Stay.\" upper left or upper right",
+        ])
+        self.assertEqual(self.rules(text, "NO_VISUAL_HEDGING"), [], "Dialogue: placement cue is exempt from hedging")
+
+    # 2. SHOT_VARIETY duplicate Camera: cues on non-4-panel pages
+    def _page(self, cams):
+        n = len(cams)
+        header = (f"Mode: Multi-Panel | Panels: {n}/{n} ({n} distinct Camera: blocks)\n"
+                  "Beats: P1 \"a\" -> b\nShots: P1 ...\nOmitted (crop/angle/occlusion): none | Scales: none")
+        parts = ["Style: clean manga linework", "Scene: flat rooftop", "Atmosphere: cold blue night light",
+                 f"Portrait page, {n} panels (no insets) | Reading order: left-to-right | clean white gutters"]
+        for i, c in enumerate(cams):
+            parts += ["", f"Tier {i + 1}, full-width panel:", "Camera: " + c,
+                      "Character: Ren, woman in her mid-20s, short auburn hair, amber eyes, lean athletic adult build",
+                      "Clothes: charcoal hooded jacket, black fitted pants",
+                      "Pose: standing center frame, torso facing the camera"]
+        return doc(header, "\n".join(parts))
+
+    def test_101a_duplicate_camera_on_three_panel_page_fails(self):
+        text = self._page(["eye-level wide shot, framed from heads to boots",
+                           "eye-level wide shot, framed from heads to boots",
+                           "low-angle close-up, framed from head to chest"])
+        self.assertTrue(self.rules(text, "SHOT_VARIETY", "ERROR"), "duplicate cue on a 3-panel page must be caught")
+
+    def test_101b_duplicate_camera_on_six_panel_page_fails(self):
+        text = self._page(["eye-level wide shot, framed from heads to boots",
+                           "low-angle medium shot, framed from head to waist",
+                           "high-angle wide shot, framed from heads to boots",
+                           "over-the-shoulder medium shot, framed from heads to waists",
+                           "low-angle medium shot, framed from head to waist",
+                           "extreme close-up, tight crop on the eye"])
+        self.assertTrue(self.rules(text, "SHOT_VARIETY", "ERROR"), "duplicate cue on a 6-panel page must be caught")
+
+    def test_101c_distinct_cameras_on_three_panel_page_clean(self):
+        text = self._page(["eye-level wide shot, framed from heads to boots",
+                           "low-angle medium shot, framed from head to waist",
+                           "extreme close-up, tight crop on the eye"])
+        self.assertEqual(self.rules(text, "SHOT_VARIETY"), [])
+
+    def test_101d_front_facing_cap_stays_four_panel_only(self):
+        text = self._page(["eye-level medium shot, straight-on, framed from head to waist",
+                           "low-angle medium shot, front-facing, framed from head to chest",
+                           "high-angle wide shot, framed from heads to boots"])
+        self.assertEqual(self.rules(text, "SHOT_VARIETY"), [], "Rule 3 front-facing cap is scoped to 4-panel pages")
+
+    # 3. shoulders/chest/waist-to-knees crops flag cropped-out footwear, including sneakers
+    def _crop(self, cam, clothes):
+        return self.standalone([
+            "Style: clean manga linework",
+            cam,
+            "Scene: rain-soaked rooftop",
+            "Character: Ren, woman in her mid-20s, short auburn hair, amber eyes, lean athletic adult build",
+            clothes,
+            "Pose: standing center frame, torso facing the camera",
+        ])
+
+    def test_102a_shoulders_to_knees_with_sneakers_warns(self):
+        text = self._crop("Camera: dynamic low-angle close shot from the side, framed from shoulders to knees",
+                          "Clothes: charcoal hooded jacket, black fitted pants, white high-top sneakers")
+        self.assertTrue(self.rules(text, "CROP_VISIBILITY_MISMATCH", "WARNING"))
+
+    def test_102b_chest_and_waist_to_knees_with_boots_warn(self):
+        for cam in ("Camera: eye-level medium shot, framed from chest to knees",
+                    "Camera: eye-level medium shot, framed from waist to knees"):
+            text = self._crop(cam, "Clothes: charcoal hooded jacket, black fitted pants, brown lace-up boots")
+            self.assertTrue(self.rules(text, "CROP_VISIBILITY_MISMATCH", "WARNING"), cam)
+
+    def test_102c_shoulders_to_boots_with_sneakers_clean(self):
+        text = self._crop("Camera: dynamic low-angle full-body shot from the side, framed from shoulders to boots",
+                          "Clothes: charcoal hooded jacket, black fitted pants, white high-top sneakers")
+        self.assertEqual(self.rules(text, "CROP_VISIBILITY_MISMATCH"), [])
+
+    # 4. CLOTHES_PROCESS synced with SKILL.md banned Clothes: phrases
+    def test_103a_skill_banned_clothes_phrases_warn(self):
+        for phrase in ("now wearing a gray coat", "no longer wearing the scarf", "shirt just pulled loose",
+                       "creased from a recent fall"):
+            text = self.standalone([
+                "Style: clean anime linework",
+                "Camera: eye-level three-quarter medium shot, framed from head to knees",
+                "Scene: quiet room",
+                "Character: Hana, 25-year-old woman, shoulder-length brown hair, tall slender adult build",
+                "Clothes: " + phrase,
+                "Pose: standing center frame, torso facing the camera",
+            ])
+            self.assertTrue(self.rules(text, "CLOTHES_PRESENT_STATE", "WARNING"), phrase)
+
+    def test_103b_static_clothes_geometry_clean(self):
+        text = self.standalone([
+            "Style: clean anime linework",
+            "Camera: eye-level three-quarter medium shot, framed from head to knees",
+            "Scene: quiet room",
+            "Character: Hana, 25-year-old woman, shoulder-length brown hair, tall slender adult build",
+            "Clothes: gray wool coat buttoned to the collar, sleeves cuffed at the wrists",
+            "Pose: standing center frame, torso facing the camera",
+        ])
+        self.assertEqual(self.rules(text, "CLOTHES_PRESENT_STATE"), [])
+
+
+# --- v2.4.7 prop ownership: SCENE_HELD_PROP (error) + SCENE_HANDS_DUPLICATE_PROP (advisory) ---
+class V247PropOwnershipTests(unittest.TestCase):
+    BEDROOM = 'mother\'s bedroom on Christmas morning, wooden chair beside the bed, snow falling past the window'
+    BRUSH = 'dark wooden hairbrush with gold "Tori" lettering'
+
+    def prop_findings(self, text):
+        findings, _ = lint.lint_text(text)
+        return [f for f in findings if f.rule in ("SCENE_HELD_PROP", "SCENE_HANDS_DUPLICATE_PROP")]
+
+    def standalone(self, scene, hands):
+        header = ("Mode: Single-Panel | Panels: 1/1 (1 distinct Camera: block)\n"
+                  "Beats: P1 \"a\" -> b\nShots: P1 eye-level medium shot\n"
+                  "Omitted (crop/angle/occlusion): none | Scales: none")
+        body = "\n".join([
+            "Style: clean anime linework",
+            "Camera: eye-level three-quarter medium shot, framed from head to knees",
+            "Scene: " + scene,
+            "Character: Mirabelle, 40-year-old woman, long dark hair, tall adult build",
+            "Hands: " + hands,
+            "Pose: standing center frame, torso facing the camera",
+        ])
+        return doc(header, body)
+
+    def page(self, shared_scene, panel_scenes, hands_list):
+        n = len(hands_list)
+        header = (f"Mode: Multi-Panel | Panels: {n}/{n} ({n} distinct Camera: blocks)\n"
+                  "Beats: x\nShots: x\nOmitted (crop/angle/occlusion): none | Scales: none")
+        cams = ["eye-level medium shot from the side", "high-angle wide shot from above", "low-angle close-up from the left"]
+        parts = ["Style: clean manga linework", "Scene: " + shared_scene, ""]
+        for i, hands in enumerate(hands_list):
+            parts.append(f"Panel {i + 1} position cue:")
+            parts.append("Camera: " + cams[i])
+            if panel_scenes[i]:
+                parts.append("Scene: " + panel_scenes[i])
+            parts += ["Character: Mirabelle, 40-year-old woman, long dark hair, tall adult build",
+                      "Hands: " + hands,
+                      "Pose: seated on frame-right, knees pointing frame-left, torso facing frame-left", ""]
+        return doc(header, "\n".join(parts))
+
+    # 1. explicit held-prop wording inside Scene: is a hard error
+    def test_104a_held_in_hand_inside_scene_is_error(self):
+        for phrase in ("held in hand", "held in the raised hand", "gripped in her right hand",
+                       "clutched in both hands", "carried in one hand"):
+            text = self.standalone(self.BEDROOM + ", single " + self.BRUSH + " " + phrase,
+                                   "left hand gripping the single " + self.BRUSH)
+            hits = [f for f in self.prop_findings(text) if f.rule == "SCENE_HELD_PROP"]
+            self.assertTrue(hits, phrase)
+            self.assertEqual(hits[0].level, "ERROR", phrase)
+            code, out = run(text)
+            self.assertEqual(code, 1, out)
+
+    # 2. duplicate multi-word prop (and quoted lettering) in both Scene: and Hands:
+    def test_104b_duplicate_hairbrush_in_scene_and_hands_warns(self):
+        text = self.standalone(self.BEDROOM + ", " + self.BRUSH + " resting on the bed edge",
+                               "right hand gripping the " + self.BRUSH + ", raised mid-swing")
+        hits = [f for f in self.prop_findings(text) if f.rule == "SCENE_HANDS_DUPLICATE_PROP"]
+        self.assertEqual(len(hits), 1, [(f.rule, f.msg) for f in self.prop_findings(text)])
+        self.assertEqual(hits[0].level, "WARNING")
+        self.assertIn("hairbrush", hits[0].msg)
+
+    def test_104c_shared_page_scene_duplicate_warns_on_holding_panel_only(self):
+        text = self.page(self.BEDROOM + ", " + self.BRUSH + " resting on the bed edge", [None, None], [
+            "both hands braced on the bed edge, fingers curled for support",
+            "right hand resting firmly on Tori's lower back, left hand gripping the " + self.BRUSH,
+        ])
+        hits = [f for f in self.prop_findings(text) if f.rule == "SCENE_HANDS_DUPLICATE_PROP"]
+        self.assertEqual(len(hits), 1, [(f.rule, f.msg) for f in hits])
+        self.assertIn("panel 2", hits[0].msg)
+
+    def test_104d_panel_local_scene_override_replaces_shared_scene(self):
+        # local override drops the brush -> shared Scene: is not the effective Scene: for that panel
+        text = self.page(self.BEDROOM + ", " + self.BRUSH + " resting on the bed edge",
+                         [None, self.BEDROOM], [
+            "both hands braced on the bed edge",
+            "left hand gripping the " + self.BRUSH,
+        ])
+        self.assertEqual(self.prop_findings(text), [])
+
+    # 3. normal resting contact on furniture: no false positive
+    def test_104e_resting_contact_on_furniture_no_false_positive(self):
+        cases = [
+            ("wooden chair beside the bed, oak table near the window", "both hands resting on the wooden chair; left hand flat on the oak table"),
+            (self.BEDROOM, "both hands braced on the bed edge, fingers curled for support"),
+            ("steel workbench, closed dented metal case resting on it", "left hand resting flat on the metal case lid"),
+            ("open dented metal case on the steel workbench", "both hands resting on the near edge of the open metal case"),
+            ("wooden desk with a brass desk lamp", "right hand gripping the edge of the wooden desk"),
+        ]
+        for scene, hands in cases:
+            self.assertEqual(self.prop_findings(self.standalone(scene, hands)), [], (scene, hands))
+
+    # 4. clean single-owner prop (only in Hands:) passes cleanly
+    def test_104f_clean_single_owner_prop_passes(self):
+        text = self.standalone(self.BEDROOM, "left hand gripping the single " + self.BRUSH + ", raised high")
+        self.assertEqual(self.prop_findings(text), [])
+        code, out = run(text)
+        self.assertEqual(code, 0, out)
+        self.assertIn("0 error(s), 0 warning(s)", out)
+
+    def test_104g_shipped_examples_have_no_prop_findings(self):
+        for name in ("EXAMPLE-page-01-spec-and-prompt.md", "EXAMPLE-action-diagonal-page.md"):
+            with open(os.path.join(ROOT, "examples", name), encoding="utf-8") as fh:
+                self.assertEqual(self.prop_findings(fh.read()), [], name)
 
 
 if __name__ == "__main__":
