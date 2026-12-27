@@ -15,12 +15,10 @@ Character: Juno, man in his early 30s, shaved head, short dark beard, brown eyes
 
 Pre-Fence Evidence Header (outside the fence, printed first):
 
-```text
-Mode: Multi-Panel | Panels: 4/4 (4 distinct Camera: blocks)
-Beats: P1 "Mara steps into the open doorway" → Mara stands holding the case · P2 "Juno sets down his wrench and lifts the latches" → fingers lifting latch · P3 "Inside, nestled in dark foam" → both lean over the open case · P4 "palm-sized brass compass with a cracked glass face" → compass inset
-Shots: P1 low-angle three-quarter medium-wide shot, framed from head to knees · P2 eye-level over-the-shoulder medium shot, framed from heads to waists · P3 high-angle wide shot from the side, framed from heads to the bench top · P4 overhead extreme close-up, tight crop on the compass
+Mode: Multi-Panel | Panels: 4/4 (4 distinct Camera: blocks)  
+Beats: P1 "Mara steps into the open doorway" → Mara stands holding the case · P2 "Juno sets down his wrench and lifts the latches" → fingers lifting latch · P3 "Inside, nestled in dark foam" → both lean over the open case · P4 "palm-sized brass compass with a cracked glass face" → compass inset  
+Shots: P1 low-angle three-quarter medium-wide shot, framed from head to knees · P2 eye-level over-the-shoulder medium shot, framed from heads to waists · P3 high-angle wide shot from the side, framed from heads to the bench top · P4 overhead extreme close-up, tight crop on the compass  
 Omitted (crop/angle/occlusion): P1 boots (crop), jacket hood (angle); P2 lower bodies (crop), Mara's face (over-the-shoulder); P3 lower legs (bench occlusion) | Scales: metal case = Mara's forearm length; brass compass = palm-sized
-```
 
 ```text
 Style: clean colored comic art, crisp ink outlines, flat cel shading, muted blue-gray palette with warm amber accents

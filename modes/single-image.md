@@ -14,10 +14,8 @@ Mode S also covers **major-beat standalone highlight frames** (each beat stands 
 
 ## 2. Creative Intent Anchor (**OUTSIDE THE COPY-PASTE FENCE**, 2–3 lines above the 4-line header)
 Never put `Intent:` or `Aspect ratio:` inside the prompt fence; Grok Imagine reads them as image text.
-```text
-Intent: focal point = <subject/detail> | mood = <tone> | lighting contrast = <e.g., warm rim light vs. cold blue fill>
+Intent: focal point = <subject/detail> | mood = <tone> | lighting contrast = <e.g., warm rim light vs. cold blue fill>  
 Aspect ratio: <e.g., 2:3 portrait | 16:9 landscape | 1:1> (remix: match source / crop / outpaint)
-```
 
 ## 3. Standalone Prompt Grammar
 Order: `Style:` → `Camera:` → `Scene:` → per character `Character:` `Clothes:` `Hands:` `Expression:` `Dialogue:` `Pose:` → `Location:` → `Atmosphere:` (→ `Bottom caption:`).
@@ -27,19 +25,15 @@ Example (`S1-HERO`), full 3-part layout: (1) Intent + aspect ratio, (2) 4-line h
 
 1. Intent + aspect ratio (**OUTSIDE THE COPY-PASTE FENCE**):
 
-```text
-Intent: focal point = Mara arriving at the garage doorway | mood = tense anticipation | lighting contrast = warm amber interior vs. cold blue night
+Intent: focal point = Mara arriving at the garage doorway | mood = tense anticipation | lighting contrast = warm amber interior vs. cold blue night  
 Aspect ratio: 2:3 portrait
-```
 
 2. 4-line Pre-Fence Evidence Header (**OUTSIDE THE COPY-PASTE FENCE**):
 
-```text
-Mode: Single-Panel | Panels: 1/1 (1 distinct Camera: block)
-Beats: P1 "Mara arrives at Juno's garage" → Mara stands in the open doorway holding the case
-Shots: P1 low-angle three-quarter medium-wide shot, framed from head to knees
+Mode: Single-Panel | Panels: 1/1 (1 distinct Camera: block)  
+Beats: P1 "Mara arrives at Juno's garage" → Mara stands in the open doorway holding the case  
+Shots: P1 low-angle three-quarter medium-wide shot, framed from head to knees  
 Omitted (crop/angle/occlusion): Mara hood (back, angle), boots (crop) | Scales: metal case = Mara's forearm length
-```
 
 ```text
 Style: clean manga linework, black ink, screentone shading, muted blue-gray palette with warm amber accents
@@ -63,12 +57,10 @@ Atmosphere: cold blue night light outside, warm amber light spilling from inside
 7. **Cast locks:** apply core Step 0 canon and 18+ age locks to every person in reference images.
 8. **Fence order:** `Style:` → reference directive + PRESERVE/KEEP · CHANGE (· FINAL STATE) → `Camera:` → `Scene:` → character blocks → `Atmosphere:`.
 
-Remix skeleton (outside-fence notes, then header, then fence):
-```text
-Sub-mode: Same composition, change X | Refs: #1 identity+composition | Aspect: match source
+Remix skeleton (plain-text outside-fence notes, then the plain-text 4-line header, then the one fence; `PRESERVE:`/`CHANGE:` go only inside the fence, per item 8):
+
+Sub-mode: Same composition, change X | Refs: #1 identity+composition | Aspect: match source  
 Observed: <visible traits> | Hidden/occluded: <regions> [unclear — confirm]
-PRESERVE: <brief kept traits> | CHANGE: <hyper-literal changes>
-```
 
 ## 5. Single-Image Story Panel (optional)
 For a standalone comic/story panel, allow 1–2 short speech bubbles (`Dialogue:` right after speaker's `Expression:`, before `Pose:`) plus an optional `Bottom caption:`. When more than one speaker appears, tie each line to its visible speaker, screen side, and tail endpoint (e.g., `Dialogue: "Wait." — above the woman in the mustard jacket at frame-right, tail ending beside her mouth`).

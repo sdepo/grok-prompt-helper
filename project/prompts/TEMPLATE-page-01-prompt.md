@@ -12,12 +12,10 @@
 
 ## Template
 
-```text
-Mode: Multi-Panel | Panels: N/N (N distinct Camera: blocks)
-Beats: P1 "<≤8-word quote>" → <frozen instant> · P2 ...
-Shots: P1 <verbatim Camera: cue> · P2 ...
+Mode: Multi-Panel | Panels: N/N (N distinct Camera: blocks)  
+Beats: P1 "<≤8-word quote>" → <frozen instant> · P2 ...  
+Shots: P1 <verbatim Camera: cue> · P2 ...  
 Omitted (crop/angle/occlusion): <items or none> | Scales: <anchored sizes or none>
-```
 
 ```text
 Style: <verbatim style lock>

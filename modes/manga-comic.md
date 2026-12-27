@@ -7,28 +7,24 @@ Proof-of-load codes (`Loaded: modes/manga-comic.md | Code:`): `M1-DOM-TOP` · `M
 1. Core router picks mode M → fetch this file → print proof-of-load.
 2. Short pitch (2–3 sentences) or long story → write the beat outline (Section 2) above the fence; proceed without waiting for approval.
 3. Allocate pages (Section 5) → choose an archetype + modifiers per page (Section 3) → pick shots (Section 4) → assemble only the current turn's single page fence.
-4. Delivery per turn follows the core `SKILL.md` **Batch Delivery & Output Gate**: keep the outline above the fence, then deliver **1 full manga page per turn** when more than 1 page is requested (or more than 2 standalone highlight frames in mode S grammar), ending with `Delivered: Page 1 of N | Next: Page 2`. Later `next` turns deliver the next single page the same way.
+4. Delivery per turn follows the core `SKILL.md` **Batch Delivery & Output Gate**: keep the outline above the fence, then deliver **1 full manga page per turn** when more than 1 page is requested (or more than 2 standalone highlight frames in mode S grammar), ending with `Delivered: Page 1 of N | Next: Page 2`. Later `next` turns deliver the next single page the same way, omitting the Turn-1 outline.
 5. **Page 2+ continuity is text-only by default:** carry the verbatim locks forward in text; do not require attaching the previous page as a reference (in the T26 renders it did not improve continuity, and attaching a reference hid Grok Imagine's `×2` / `Quality 2.0` controls and reset Aspect to `Auto`). Attach a prior page only when the user asks or for an explicit remix/edit.
 
 ## 2. Short-Pitch Treatment & Major-Beats Distillation
 **Short pitch:** output a 4–6 line outline above the first fence:
-```text
-Intent anchor: focal moment = <one image the story turns on> | mood = <tone> | non-negotiables = <user must-haves>
-Beats: 1 <beat> · 2 <beat> · 3 <beat> · ... (each = one frozen instant)
-Pages: <N> pages, <panels per page> | Layouts: P1 <code> → P2 <code> → ...
-```
+Intent anchor: focal moment = <one image the story turns on> | mood = <tone> | non-negotiables = <user must-haves>  
+Story beats: 1 <beat> · 2 <beat> · 3 <beat> · ... (each = one frozen instant)  
+Pages: <N> pages, <panels per page> | Layouts: Page 1 <code> → Page 2 <code> → ...
 List filled-in details as `[Assumed — confirm]` below the fence. Do not block for approval unless a Stop-and-Ask trigger fires.
 
 **Major beats (longer story / chapter distillation):**
 - **Beat budget:** distill a chapter or multi-scene story to **4–6 visual turning points** (setup, escalation, turn, climax, aftermath). Route to **2–3 tight comic pages** when beat-to-beat sequence matters, or **4–6 standalone highlight frames** when each beat stands alone. **Major-beat standalone highlights use Mode S:** switch to `modes/single-image.md` (mode S grammar, Intent + aspect lines outside the fence) for each highlight frame.
 - **Continuity across time skips & outfit changes:** lock each recurring character's verbatim Step 0 `Character:` anchor once outside the fence, and tag wardrobe states (`Outfit A`, `Outfit B`). Write the full verbatim `Character:` + active `Clothes:` string on each character's first appearance on a page or highlight frame; later panels on the same page may use a short visual anchor that keeps the name plus distinctive hair, outfit, and skin tone (never `"same outfit as Beat 1"`). Show time skips through visible static cues (lighting, setting, clothing, prop state), never prose like `"later that night"` in `Scene:`.
 - **Outline above the first fence:**
-```text
 Kept: 1 <setup> · 2 <escalation> · 3 <turn> · 4 <climax> · 5 <aftermath>
-Skipped: <travel / exposition / minor dialogue cut>
-Locks: Mara [Outfit A: yellow rain jacket, black cargo pants (B1–B2) | Outfit B: gray wool sweater, black cargo pants (B3–B5)]
-Format: 2 tight pages (P1 M1-DOM-TOP, P2 M2-DOM-BOT)  # or: 5 standalone highlight frames (mode S)
-```
+Skipped: <travel / exposition / minor dialogue cut>  
+Locks: Mara [Outfit A: yellow rain jacket, black cargo pants (B1–B2) | Outfit B: gray wool sweater, black cargo pants (B3–B5)]  
+Format: 2 tight pages (Page 1 M1-DOM-TOP, Page 2 M2-DOM-BOT)  # or: 5 standalone highlight frames (mode S)
 
 ## 3. Manga Page Layouts: 6 Archetypes + Modifiers
 **Panel count (canonical):** 3–4 panels per page is only the default when no count is given. Always honor a requested count
