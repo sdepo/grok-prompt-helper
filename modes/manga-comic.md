@@ -34,7 +34,7 @@ Format: 2 tight pages (Page 1 M1-DOM-TOP, Page 2 M2-DOM-BOT)  # or: 5 standalone
 - `M1-DOM-TOP` — Dominant Top: large full-width hero/establishing panel across the top + smaller supporting beats below.
 - `M2-DOM-BOT` — Dominant Bottom: smaller setup panels on top + large full-width payoff/reaction panel at the bottom.
 - `M3-TALL-SIDE` — Tall Side / Vertical Cascade: full-height vertical strip on one side + stacked panels on the other
-  (falls, looming scale, full-body stance). Right-to-left reading mirrors the tall strip to the right.
+  (falls, looming scale, full-body stance). Keep the standard `M3-TALL-SIDE` code; place the tall strip to match reading order (left-to-right: left for opening beat, right for final beat; right-to-left: right for opening beat, left for final beat; for a tall finale, state that the stacked panels read top-to-bottom first).
 - `M4-DIAGONAL` — Diagonal Action / Clash: 1–2 slanted internal dividers creating dynamic wedges for combat, pursuit, or speed.
 - `M5-KINETIC` — Kinetic Breakdown (5–7 panels): establisher → rapid micro-beats (trigger → flash → impact) → reaction,
   grouped into tiers, optionally with 1–2 tiny insets.
@@ -48,7 +48,7 @@ Format: 2 tight pages (Page 1 M1-DOM-TOP, Page 2 M2-DOM-BOT)  # or: 5 standalone
 - `overlapping-inset` — tiny sharp-bordered detail box overlapping a corner of a larger panel.
 - `gutter-timing` — hairline white gutters for rapid speed; wide white band for a beat or pause.
 
-**Size contrast + shot variety:** make the decisive beat the largest panel; change shot scale or angle between adjacent panels;
+**Size contrast + shot variety:** Map this page's intended beats to panels in reading order before choosing the layout; enlarge the decisive beat without changing its place in the sequence (never put a later climax beat in Panel 1 just because that slot is largest). make the decisive beat the largest panel; change shot scale or angle between adjacent panels;
 cap dramatic rule-breaks at 1–2 per page; avoid four equal boxes unless requested. Vary archetypes across consecutive pages
 (e.g., `M1-DOM-TOP` → `M3-TALL-SIDE` or `M4-DIAGONAL` → `M2-DOM-BOT`). Use an inset only when it answers a question the main panel raises.
 
