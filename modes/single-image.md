@@ -49,7 +49,7 @@ Atmosphere: cold blue night light outside, warm amber light spilling from inside
 
 ## 4. Reference Image Reproduction / Remix (`S3-REMIX-LOCK`)
 1. **Sub-mode (state one):** `Same composition, change X` (keep framing/pose, change named traits) or `Same character, new scene` (keep identity/outfit, new setting/pose/camera).
-2. **Reference roles:** label each supplied image `identity`, `pose`, `outfit`, `composition`, or `style`, and state precedence if references conflict (e.g., `identity > outfit > pose > composition > style`).
+2. **Reference roles:** label each supplied image with one or more roles—`identity`, `pose`, `outfit`, `setting`, `prop`, `composition`, or `style`—and state precedence if references conflict (e.g., `identity > outfit > pose > setting/prop > composition > style`).
 3. **Observed vs. hidden:** list **Observed details** separately from **Hidden/occluded details**. Mark unclear regions `[unclear — confirm]`; never invent unseen clothing, anatomy, or props. Closely inspect each reference (zoom/crop if a tool is available, else run an explicit second close-read pass); the initial inline preview alone does not count as inspected.
 4. **`PRESERVE` vs. `CHANGE`:** PRESERVE lists kept traits briefly (don't fight reference pixels); CHANGE lists each changed trait hyper-literally.
 5. **Aspect-Ratio Lock:** `match source` (default) or state new ratio and crop/outpaint.

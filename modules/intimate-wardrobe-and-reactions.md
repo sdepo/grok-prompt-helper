@@ -18,9 +18,11 @@ The first time a character referenced by this module is named, its Step 0 `Chara
 | 0 | no blush | dry eyes |
 | 1 | faint pink across the cheeks | glistening eyes |
 | 2 | clear red blush across cheeks and nose bridge | tears welling along the lower lids |
-| 3 | deep blush spreading to ears and neck | tears running down the cheeks |
+| 3 | deep red blush across cheeks and nose bridge, spreading to ears and neck | tears running down the cheeks |
 
 Fence placement: `Expression:`, serialized as the **visible skin/face geometry text** from the table, never the raw level shorthand (e.g., `Expression: brows drawn together and raised at the inner ends, eyes averted downward, lips pressed together, clear red blush across cheeks and nose bridge, gaze down to the left` — not `level 2 blush`). Levels are internal tracking only.
+
+Default cue mapping: match user intensity cues to the highest applicable level rather than hedging downward—for Blush: mild/slight → Level 1; embarrassed/flustered/blushing → Level 2; strong/deep embarrassment, mortification, humiliation, or beet red → Level 3 (apply the same ceiling-match rule independently to Tears for cues like sobbing or streaming). Scope the escalated level to that character and beat only, honor explicit user direction or faithful source detail first, and describe only visible regions.
 
 ## 2. Skin Marks / Pinkening (SB)
 
