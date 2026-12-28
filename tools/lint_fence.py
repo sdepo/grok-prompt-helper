@@ -55,6 +55,11 @@ RULES = [
     "NEGATIVE_FACING_CUE (advisory warning)",
     "SCENE_HELD_PROP",
     "SCENE_HANDS_DUPLICATE_PROP (advisory warning)",
+    "LOWER_BODY_CROP_EXPRESSION",
+    "SHARED_SCENE_REMOVED_GARMENT (advisory warning)",
+    "OMITTED_FIELD_PRESENT",
+    "LITERAL_OMIT_TAG_IN_FENCE",
+    "SCENE_BARE_ANATOMY (advisory warning)",
     "PROMPT_FENCE_BOUNDARY",
 ]
 
@@ -115,6 +120,32 @@ BARE_PLACEHOLDER = re.compile(
     r"^(?:none|n\s*/\s*a|na|nil|null|nothing|no\s+one|nobody|absent|not\s+applicable|not\s+shown|"
     r"not\s+(?:clearly\s+|fully\s+|completely\s+)?visible|none\s+visible|not\s+in\s+(?:frame|view|shot)|"
     r"off[- ]screen|offscreen|out\s+of\s+(?:frame|view|shot)|hidden|obscured|[-\u2014\u2013])\.?$", re.I)
+# v2.4.7 LOWER_BODY_CROP_EXPRESSION (hard ERROR): a panel whose Camera: frames only the lower body
+# cannot show a face, so a non-empty Expression: line in that panel contradicts the crop (Rule 4).
+LOWER_BODY_CROP = re.compile(
+    r"\b(?:waist[- ]to[- ](?:knees|floor)|waist[- ]down|hips\s+and\s+(?:upper\s+)?thighs|lower\s+legs|"
+    r"ankle\s+crop|legs\s+and\s+pooled|knees\s+to\s+floor|feet\s+and\s+ankles)\b", re.I)
+UPPER_BODY_IN_CROP = re.compile(r"\b(?:heads?|face|faces|full[- ]body|shoulders?)\b", re.I)
+# v2.4.7 SHARED_SCENE_REMOVED_GARMENT (advisory WARNING): a removed garment resting on the floor named in
+# the shared page-level Scene: while a panel shows a bare lower body / lowered clothing can bleed the
+# fabric back onto bare legs in Grok Imagine.
+GARMENT_WORD = (r"(?:bottoms|pants|jeans|skirt|shorts|pajamas?|underwear|panties|shirt|jacket|dress|garment)")
+FLOOR_GARMENT = re.compile(
+    r"\b" + GARMENT_WORD + r"\b(?:(?!\b" + GARMENT_WORD + r"\b)[^.;]){0,80}?"
+    r"\b(?:pooled|lying|(?:in\s+a\s+(?:\w+\s+)?)?heap)\s+on\s+the\s+(?:floor|carpet)\b", re.I)
+BARE_OR_LOWERED = re.compile(
+    r"\b(?:bare\s+from\s+the\s+waist|lower\s+body\s+bare|bare\s+legs|bare\s+backside|bare\s+butt|"
+    r"sliding\s+down|pooled)\b", re.I)
+# v2.4.7 OMITTED_FIELD_PRESENT (hard ERROR): a field the evidence header marks "[omit Field:]" for a
+# panel (or one named character in it) must not appear in that panel / character block.
+OMIT_TAG = re.compile(r"\[\s*omit\s+(Expression|Clothes|Hands|Pose)\s*:?\s*\]", re.I)
+OMIT_TAG_ANY = re.compile(r"\[\s*omit\b[^\]]*\]", re.I)
+PANEL_REF = re.compile(r"\bP(\d+)\b")
+NAME_STOP = {"woman", "women", "man", "men", "adult", "figure", "girl", "boy", "person", "character", "the",
+             "young", "old", "lady", "male", "female", "with", "and"}
+# v2.4.7 SCENE_BARE_ANATOMY (advisory WARNING): bare-skin coverage descriptions belong in Clothes:, not Scene:.
+SCENE_BARE = re.compile(
+    r"\b(?:bare\s+(?:skin|legs|hips|thighs|backside|buttocks|butt)|naked\s+(?:backside|butt)|exposed\s+skin)\b", re.I)
 VISUAL_HEDGE = re.compile(r"\b([A-Za-z][A-Za-z0-9'-]*)\s+or\s+([A-Za-z][A-Za-z0-9'-]*)\b", re.I)
 CROWD_NOUNS = (
     r"people|persons|figures|women|men|females|males|adults|bystanders|onlookers|"
@@ -985,6 +1016,116 @@ def lint_text(text, name="<stdin>"):
                 out.append(Finding("WARNING", "SCENE_HANDS_DUPLICATE_PROP", hands[0][0] + 1,
                                    f"panel {pno}: {', '.join(hits)} appears in both Scene: and Hands:; "
                                    f"a held prop belongs ONLY in Hands:, so describe it once there"))
+
+        # v2.4.7 LOWER_BODY_CROP_EXPRESSION (hard ERROR)
+        for pno, k, cue, b in cams:
+            mc = LOWER_BODY_CROP.search(cue)
+            if not mc or UPPER_BODY_IN_CROP.search(cue):
+                continue
+            for j, lab, val in panel_fields(lines, b):
+                if lab == "Expression:" and val.strip():
+                    out.append(Finding("ERROR", "LOWER_BODY_CROP_EXPRESSION", j + 1,
+                                       f"panel {pno} Camera: frames a lower-body-only crop ('{mc.group(0)}') but the panel has "
+                                       f"an Expression: line ('{val[:60]}'); no face is inside that crop, so omit Expression: (Rule 4)"))
+
+        # v2.4.7 SHARED_SCENE_REMOVED_GARMENT (advisory WARNING), multi-panel pages only
+        if multi and len(blocks) >= 2:
+            panel_bare = []
+            for pno, b in enumerate(blocks, 1):
+                for j, lab, val in panel_fields(lines, b):
+                    if lab in ("Clothes:", "Pose:", "Scene:", "Hands:"):
+                        mb = BARE_OR_LOWERED.search(val)
+                        if mb:
+                            panel_bare.append((pno, mb.group(0)))
+                            break
+            if panel_bare:
+                for k in pre:
+                    ps = lines[k].strip()
+                    if not ps.startswith("Scene:"):
+                        continue
+                    mg = FLOOR_GARMENT.search(ps)
+                    if mg:
+                        pno, word = panel_bare[0]
+                        out.append(Finding("WARNING", "SHARED_SCENE_REMOVED_GARMENT", k + 1,
+                                           f"shared page Scene: names a removed garment on the floor ('{mg.group(0)}') while "
+                                           f"panel {pno} shows bare/lowered lower-body state ('{word}'); move the removed garment "
+                                           f"out of the shared Scene: into a panel-local Scene: only on the panel(s) where it must "
+                                           f"appear (prevents fabric bleed onto bare legs)"))
+
+        # v2.4.7 LITERAL_OMIT_TAG_IN_FENCE (hard ERROR): "[omit Field:]" is header metadata only.
+        for k in body:
+            raw = QUOTED_TEXT.sub("", lines[k])
+            mt = OMIT_TAG_ANY.search(raw)
+            if mt:
+                out.append(Finding("ERROR", "LITERAL_OMIT_TAG_IN_FENCE", k + 1,
+                                   f"literal header tag '{mt.group(0)}' inside the prompt fence; [omit Field:] tags belong only "
+                                   f"in the Omitted: line of the evidence header above the fence"))
+
+        # v2.4.7 SCENE_BARE_ANATOMY (advisory WARNING)
+        for k in body:
+            st = lines[k].strip()
+            if st.startswith("Scene:"):
+                mb = SCENE_BARE.search(QUOTED_TEXT.sub("", st))
+                if mb:
+                    out.append(Finding("WARNING", "SCENE_BARE_ANATOMY", k + 1,
+                                       f"Scene: describes bare anatomy ('{mb.group(0)}'); bare-skin coverage belongs in Clothes:, "
+                                       f"so remove it from Scene: (prevents skin/fabric confusion in the render)"))
+
+        # v2.4.7 OMITTED_FIELD_PRESENT (hard ERROR)
+        if hdr:
+            h_map, h_tail = hdr
+            om_idx = h_tail[3]
+            om_line = lines[om_idx]
+            om_body = om_line.split(":", 1)[1] if ":" in om_line else om_line
+            om_body = om_body.split("| Scales:")[0]
+            clauses = [c for c in re.split(r";", om_body)]
+            for clause in clauses:
+                for mt in OMIT_TAG.finditer(clause):
+                    field = mt.group(1).capitalize() + ":"
+                    refs = PANEL_REF.findall(clause[:mt.start()])
+                    if refs:
+                        pno = int(refs[-1])
+                    elif len(blocks) == 1:
+                        pno = 1
+                    else:
+                        continue  # panel-less tag on a multi-panel page: ambiguous, skip
+                    if pno < 1 or pno > len(blocks):
+                        continue
+                    b = blocks[pno - 1]
+                    fields = panel_fields(lines, b)
+                    groups = character_groups(fields)
+                    scope = [(j, v) for j, lab, v in fields if lab == field]
+                    who = ""
+                    if len(groups) >= 2:
+                        pre_tag = clause[:mt.start()]
+                        pre_tag = PANEL_REF.sub(" ", pre_tag).lower().replace("\u2019", "'")
+                        words = set(re.findall(r"[a-z]+", pre_tag))
+                        named = []
+                        all_tokens = []
+                        for g in groups:
+                            cname = g["Character:"][0][1].split(",")[0].lower().replace("\u2019", "'")
+                            toks = {t for t in re.findall(r"[a-z]+", cname) if len(t) >= 3 and t not in NAME_STOP}
+                            all_tokens.append(toks)
+                            if toks & words:
+                                named.append(g)
+                        if len(named) == 1:
+                            g = named[0]
+                            scope = [(j, v) for j, v in g.get(field, [])]
+                            who = f" for {g['Character:'][0][1].split(',')[0].strip()}"
+                        elif len(named) == 0:
+                            # a possessive/name that matches no character block -> ambiguous ownership, skip
+                            poss = set(re.findall(r"([a-z]+)'s\b", pre_tag)) - NAME_STOP
+                            if poss:
+                                continue
+                        else:
+                            continue  # more than one character named: ambiguous, skip
+                    for j, v in scope:
+                        if v.strip() == "" and field:
+                            pass
+                        out.append(Finding("ERROR", "OMITTED_FIELD_PRESENT", j + 1,
+                                           f"panel {pno}{who}: the evidence header marks '[omit {field}]' for this "
+                                           f"{'character' if who else 'panel'}, but the fence still has {'an' if field[0] in 'AEIOU' else 'a'} {field} line; "
+                                           f"delete that {field} line"))
 
     return out, len(fences)
 

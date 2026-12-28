@@ -1767,5 +1767,289 @@ class BoundaryFixTests(unittest.TestCase):
         self.assertIn("omitting the Turn-1 outline", manga)
 
 
+# --- v2.4.7 Turn-1 leak checks: lower-body crop + Expression:, placeholder regression, shared Scene garment ---
+class V247Turn1LeakTests(unittest.TestCase):
+    H = ("Mode: Multi-Panel | Panels: 2/2 (2 distinct Camera: blocks)\n"
+         "Beats: P1 \"a\" -> a · P2 \"b\" -> b\nShots: P1 low side shot · P2 eye-level medium shot\n"
+         "Omitted (crop/angle/occlusion): none | Scales: none")
+    ROOM = "modest bedroom on Christmas morning, soft daylight from a window, wooden armless chair in the center"
+
+    def page(self, cam1, extra1="", shared=None, p2_clothes="green cotton pajama top with pink teddy bears",
+             p2_extra=""):
+        shared = self.ROOM if shared is None else shared
+        body = (
+            "Style: clean manga linework\n\nScene: " + shared + "\n\nAtmosphere: soft morning light\n\n"
+            "Portrait page, 2 panels | Reading order: left-to-right | clean white gutters\n\n"
+            "Top tier, wide panel:\nCamera: " + cam1 + "\n"
+            "Character: Olivia, 25-year-old woman, long jet-black hair, adult build\n"
+            "Clothes: green cotton pajama top with pink teddy bears\n"
+            "Pose: standing beside the chair, torso upright, weight even on both feet\n" + extra1 + "\n"
+            "Bottom tier, wide panel:\nCamera: eye-level medium shot from the side, framed from head to knees\n"
+            "Character: Olivia, 25-year-old woman, long jet-black hair, adult build\n"
+            "Clothes: " + p2_clothes + "\n"
+            "Expression: brows level, eyes calm, mouth closed, gaze toward the window\n"
+            "Pose: seated on the chair, torso upright, knees together\n" + p2_extra)
+        return doc(self.H, body)
+
+    def hits(self, text, rule):
+        findings, _ = lint.lint_text(text)
+        return [f for f in findings if f.rule == rule]
+
+    EXPR = "Expression: brows drawn together, eyes averted downward, lips pressed together, gaze down\n"
+
+    # 1. lower-body-only crop + Expression:
+    def test_t1_lower_body_crops_with_expression_are_errors(self):
+        for cam in ("low side medium-wide shot, framed from waist to floor",
+                    "low side shot, framed from waist to knees",
+                    "low side shot, framed waist-to-knees",
+                    "low side shot, framed waist-to-floor",
+                    "low shot, framed waist down",
+                    "tight close-up on hips and upper thighs",
+                    "close shot on hips and thighs",
+                    "low shot framed on lower legs",
+                    "low ankle crop",
+                    "low-angle medium shot from floor level, framed on legs and pooled bottoms",
+                    "low shot, framed from knees to floor",
+                    "low shot framed on feet and ankles"):
+            with self.subTest(cam=cam):
+                errs = self.hits(self.page(cam, self.EXPR), "LOWER_BODY_CROP_EXPRESSION")
+                self.assertEqual(len(errs), 1, cam)
+                self.assertEqual(errs[0].level, "ERROR")
+        code, out = run(self.page("low side medium-wide shot, framed from waist to floor", self.EXPR))
+        self.assertEqual(code, 1, out)
+        self.assertIn("LOWER_BODY_CROP_EXPRESSION", out)
+
+    def test_t1_normal_shots_with_expression_no_false_positive(self):
+        for cam in ("eye-level medium shot, framed from head to mid-thigh",
+                    "eye-level wide shot, framed from head to floor",
+                    "moderate low-angle full-body shot, framed full body",
+                    "full body shot from the side",
+                    "high three-quarter angle over the lap, framed from shoulders to knees",
+                    "eye-level shot, framed from waist up",
+                    "overhead shot from head to lower legs",
+                    "eye-level shot, framed from face to knees"):
+            with self.subTest(cam=cam):
+                self.assertEqual(self.hits(self.page(cam, self.EXPR), "LOWER_BODY_CROP_EXPRESSION"), [], cam)
+
+    def test_t1_lower_body_crop_without_expression_passes(self):
+        self.assertEqual(self.hits(self.page("low side shot, framed from waist to floor"),
+                                   "LOWER_BODY_CROP_EXPRESSION"), [])
+        self.assertEqual(self.hits(self.page("low side shot, framed from waist to floor", "Expression:\n"),
+                                   "LOWER_BODY_CROP_EXPRESSION"), [])
+
+    # 2. non-visibility placeholder regression
+    def test_t2_expression_not_visible_is_error(self):
+        for val in ("not visible", "none visible", "hidden", "obscured", "n/a", "none"):
+            with self.subTest(val=val):
+                errs = self.hits(self.page("eye-level medium shot, framed from head to knees",
+                                           "Expression: " + val + "\n"), "NO_NON_VISIBILITY_PLACEHOLDER")
+                self.assertTrue(errs, val)
+                self.assertTrue(all(e.level == "ERROR" for e in errs))
+
+    # 3. removed garment in shared Scene:
+    POOLED = ROOM + ", green pajama bottoms with pink teddy bears pooled on the floor beside the chair"
+    BARE = "green cotton pajama top with pink teddy bears, bare from the waist down"
+
+    def test_t3_shared_scene_floor_garment_with_bare_panel_warns(self):
+        for shared in (self.POOLED,
+                       self.ROOM + ", blue jeans lying on the carpet",
+                       self.ROOM + ", a red skirt in a soft heap on the floor",
+                       self.ROOM + ", a gray jacket lying on the floor"):
+            with self.subTest(shared=shared):
+                w = self.hits(self.page("eye-level medium shot", shared=shared, p2_clothes=self.BARE),
+                              "SHARED_SCENE_REMOVED_GARMENT")
+                self.assertEqual(len(w), 1, shared)
+                self.assertEqual(w[0].level, "WARNING")
+        # warning only: exit code stays PASS
+        code, out = run(self.page("eye-level medium shot", shared=self.POOLED, p2_clothes=self.BARE))
+        self.assertEqual(code, 0, out)
+
+    def test_t3_no_false_positive(self):
+        cases = {
+            "normal room, bare panel": dict(shared=self.ROOM, p2_clothes=self.BARE),
+            "floor garment but no bare/lowered panel": dict(shared=self.POOLED),
+            "non-garment on floor": dict(shared=self.ROOM + ", a stack of books pooled on the floor",
+                                         p2_clothes=self.BARE),
+            "garment not on floor": dict(shared=self.ROOM + ", green pajama bottoms folded on the chair",
+                                         p2_clothes=self.BARE),
+        }
+        for name, kw in cases.items():
+            with self.subTest(case=name):
+                self.assertEqual(self.hits(self.page("eye-level medium shot", **kw),
+                                           "SHARED_SCENE_REMOVED_GARMENT"), [], name)
+        # garment only in a panel-local Scene: is fine
+        t = self.page("eye-level medium shot", p2_clothes=self.BARE,
+                      p2_extra="").replace("Bottom tier, wide panel:\nCamera:",
+                                           "Bottom tier, wide panel:\nScene: green pajama bottoms pooled on the floor\nCamera:")
+        self.assertNotEqual(t, self.page("eye-level medium shot", p2_clothes=self.BARE))
+        self.assertEqual(self.hits(t, "SHARED_SCENE_REMOVED_GARMENT"), [])
+
+    def test_t3_standalone_prompt_not_flagged(self):
+        header = ("Mode: Single-Panel | Panels: 1/1 (1 distinct Camera: block)\n"
+                  "Beats: P1 \"a\" -> b\nShots: P1 eye-level medium shot\n"
+                  "Omitted (crop/angle/occlusion): none | Scales: none")
+        body = ("Style: clean manga linework\n"
+                "Camera: eye-level medium shot, framed from head to knees\n"
+                "Scene: " + self.POOLED + "\n"
+                "Character: Olivia, 25-year-old woman, long jet-black hair, adult build\n"
+                "Clothes: " + self.BARE + "\n"
+                "Pose: standing beside the chair, torso upright\n")
+        self.assertEqual(self.hits(doc(header, body), "SHARED_SCENE_REMOVED_GARMENT"), [])
+
+    def test_t4_shipped_examples_stay_clean(self):
+        for rel in ("examples/EXAMPLE-page-01-spec-and-prompt.md", "examples/EXAMPLE-action-diagonal-page.md"):
+            code, out = run_file(os.path.join(ROOT, rel))
+            self.assertEqual(code, 0, out)
+            self.assertIn("0 error(s), 0 warning(s)", out)
+
+
+# --- v2.4.7 consensus additions: OMITTED_FIELD_PRESENT, LITERAL_OMIT_TAG_IN_FENCE, SCENE_BARE_ANATOMY ---
+class V247OmitAndBareSceneTests(unittest.TestCase):
+    def header(self, omitted, mode="Multi-Panel", n=2):
+        return (f"Mode: {mode} | Panels: {n}/{n} ({n} distinct Camera: block{'s' if n != 1 else ''})\n"
+                "Beats: P1 \"a\" -> a · P2 \"b\" -> b\nShots: P1 low shot · P2 eye-level medium shot\n"
+                f"Omitted (crop/angle/occlusion): {omitted} | Scales: none")
+
+    P1_TWO = ("Top tier, wide panel:\n"
+              "Camera: low-angle medium shot from floor level, framed on legs and pooled bottoms\n"
+              "Character: Olivia, 25-year-old woman, long jet-black hair, adult build\n"
+              "Clothes: green pajama top, lower body bare\n"
+              "Pose: standing beside the bed, bare legs close together\n"
+              "Character: stern father figure, man in his 50s, grey-streaked dark hair\n"
+              "Clothes: dark robe over pajamas\n"
+              "Pose: seated on the edge of the bed, knees apart\n")
+    P2_TWO = ("Bottom tier, wide panel:\n"
+              "Camera: eye-level three-quarter side view, framed from heads to knees\n"
+              "Character: stern father figure, man in his 50s, grey-streaked dark hair\n"
+              "Clothes: dark robe over pajamas\n"
+              "Expression: calm stern face, brows level, mouth firm, eyes down\n"
+              "Pose: seated on frame-right, torso upright\n"
+              "Character: Olivia, 25-year-old woman, long jet-black hair, adult build\n"
+              "Clothes: green pajama top, lower body bare\n"
+              "{olivia_expr}"
+              "Pose: bent forward over his lap, hips raised, head turned down\n")
+    OLIVIA_EXPR = "Expression: eyes squeezed shut, brows drawn together, clear red blush across cheeks\n"
+
+    def page(self, omitted, p1=None, p2=None, olivia_expr=None, shared="quiet bedroom, wooden bed, soft lamp light"):
+        p2 = self.P2_TWO if p2 is None else p2
+        p2 = p2.replace("{olivia_expr}", self.OLIVIA_EXPR if olivia_expr is None else olivia_expr)
+        body = ("Style: clean manga linework\n\nScene: " + shared + "\n\nAtmosphere: soft lamp light\n\n"
+                "Portrait page, 2 panels | Reading order: left-to-right | clean white gutters\n\n"
+                + (self.P1_TWO if p1 is None else p1) + "\n" + p2)
+        return doc(self.header(omitted), body)
+
+    def hits(self, text, rule):
+        findings, _ = lint.lint_text(text)
+        return [f for f in findings if f.rule == rule]
+
+    # OMITTED_FIELD_PRESENT
+    def test_o1_whole_panel_omit_expression_present_is_error(self):
+        t = self.page("P1 upper bodies and faces (low crop) [omit Expression:]")
+        t = t.replace("Pose: standing beside the bed, bare legs close together\n",
+                      "Expression: pale, eyes wide, lips pressed\nPose: standing beside the bed, bare legs close together\n", 1)
+        errs = self.hits(t, "OMITTED_FIELD_PRESENT")
+        self.assertEqual(len(errs), 1, errs)
+        self.assertEqual(errs[0].level, "ERROR")
+        code, out = run(t)
+        self.assertEqual(code, 1, out)
+
+    def test_o2_whole_panel_omit_respected_passes(self):
+        self.assertEqual(self.hits(self.page("P1 upper bodies and faces (low crop) [omit Expression:]"),
+                                   "OMITTED_FIELD_PRESENT"), [])
+
+    def test_o3_named_character_scope_flags_only_that_character(self):
+        errs = self.hits(self.page("P2 Olivia\u2019s face (angle, hair fall) [omit Expression:]"), "OMITTED_FIELD_PRESENT")
+        self.assertEqual(len(errs), 1)
+        self.assertIn("for Olivia", errs[0].msg)
+        # Olivia's Expression removed: father's Expression in the same panel must not be flagged
+        self.assertEqual(self.hits(self.page("P2 Olivia's face (angle, hair fall) [omit Expression:]", olivia_expr=""),
+                                   "OMITTED_FIELD_PRESENT"), [])
+
+    def test_o4_named_character_not_in_panel_skips(self):
+        self.assertEqual(self.hits(self.page("P2 Mara's face (angle) [omit Expression:]"), "OMITTED_FIELD_PRESENT"), [])
+
+    def test_o5_other_fields_and_case_insensitive(self):
+        t = self.page("P1 legs (crop) [OMIT hands:]")
+        t = t.replace("Pose: seated on the edge of the bed, knees apart\n",
+                      "Hands: right hand holding a hairbrush\nPose: seated on the edge of the bed, knees apart\n", 1)
+        errs = self.hits(t, "OMITTED_FIELD_PRESENT")
+        self.assertEqual(len(errs), 1)
+        self.assertIn("Hands:", errs[0].msg)
+
+    def test_o6_single_panel_panel_less_tag(self):
+        header = self.header("face (crop) [omit Expression:]", mode="Single-Panel", n=1)
+        body = ("Style: clean manga linework\n"
+                "Camera: low shot, framed from waist to floor\n"
+                "Scene: wooden floorboards\n"
+                "Character: Olivia, 25-year-old woman, long jet-black hair, adult build\n"
+                "Clothes: green pajama top, lower body bare\n"
+                "Expression: eyes wide, lips pressed\n"
+                "Pose: standing, weight even on both feet\n")
+        self.assertEqual(len(self.hits(doc(header, body), "OMITTED_FIELD_PRESENT")), 1)
+        self.assertEqual(self.hits(doc(header, body.replace("Expression: eyes wide, lips pressed\n", "")),
+                                   "OMITTED_FIELD_PRESENT"), [])
+
+    def test_o7_panel_less_tag_on_multi_panel_skips(self):
+        self.assertEqual(self.hits(self.page("faces (crop) [omit Expression:]"), "OMITTED_FIELD_PRESENT"), [])
+
+    def test_o8_real_val_run_1_page_2(self):
+        path = "/workspace/v247-release/val-extract/val-run-1-page2.md"
+        if not os.path.exists(path):
+            self.skipTest("validation capture not present")
+        with open(path, encoding="utf-8") as fh:
+            findings, _ = lint.lint_text(fh.read())
+        om = [f for f in findings if f.rule == "OMITTED_FIELD_PRESENT"]
+        self.assertEqual(len(om), 1)
+        self.assertIn("for Olivia", om[0].msg)
+        self.assertTrue(any(f.rule == "SCENE_BARE_ANATOMY" for f in findings))
+
+    # LITERAL_OMIT_TAG_IN_FENCE
+    def test_l1_literal_tag_inside_fence_is_error(self):
+        t = self.page("none", olivia_expr="[omit Expression:]\n")
+        errs = self.hits(t, "LITERAL_OMIT_TAG_IN_FENCE")
+        self.assertEqual(len(errs), 1)
+        self.assertEqual(errs[0].level, "ERROR")
+        t2 = self.page("none").replace("Pose: bent forward over his lap", "Pose: [omit Pose:] bent forward over his lap")
+        self.assertEqual(len(self.hits(t2, "LITERAL_OMIT_TAG_IN_FENCE")), 1)
+
+    def test_l2_header_tag_and_quoted_text_not_flagged(self):
+        self.assertEqual(self.hits(self.page("P1 faces (crop) [omit Expression:]"), "LITERAL_OMIT_TAG_IN_FENCE"), [])
+        t = self.page("none", shared='classroom chalkboard with "[omit Expression:]" written in chalk')
+        self.assertEqual(self.hits(t, "LITERAL_OMIT_TAG_IN_FENCE"), [])
+
+    # SCENE_BARE_ANATOMY
+    def test_s1_bare_anatomy_in_scene_warns(self):
+        for phrase in ("bare skin", "bare legs", "bare hips", "bare thighs", "bare backside", "bare buttocks",
+                       "bare butt", "naked backside", "naked butt", "exposed skin"):
+            with self.subTest(phrase=phrase):
+                w = self.hits(self.page("none", shared=f"bedroom, {phrase} of the figure near the bed"),
+                              "SCENE_BARE_ANATOMY")
+                self.assertEqual(len(w), 1, phrase)
+                self.assertEqual(w[0].level, "WARNING")
+        # panel-local Scene:
+        t = self.page("none").replace("Bottom tier, wide panel:\n",
+                                      "Bottom tier, wide panel:\nScene: bare skin of the naked backside, hairbrush contact\n")
+        self.assertEqual(len(self.hits(t, "SCENE_BARE_ANATOMY")), 1)
+
+    def test_s2_bare_alone_and_quoted_no_false_positive(self):
+        for shared in ("bare wooden floor, bare wall, a bare bulb overhead, bare branches past the window",
+                       "bedroom with a poster reading \"bare skin\" on the wall",
+                       "bedroom with a sign reading \u201cbare legs\u201d"):
+            with self.subTest(shared=shared):
+                self.assertEqual(self.hits(self.page("none", shared=shared), "SCENE_BARE_ANATOMY"), [], shared)
+        # bare anatomy in Clothes:/Pose: is not a Scene: issue
+        self.assertEqual(self.hits(self.page("none"), "SCENE_BARE_ANATOMY"), [])
+
+    def test_s3_shared_scene_garment_single_panel_noop(self):
+        header = self.header("none", mode="Single-Panel", n=1)
+        body = ("Style: clean manga linework\n"
+                "Camera: eye-level medium shot, framed from head to knees\n"
+                "Scene: modest bedroom, green pajama bottoms pooled on the floor beside the chair\n"
+                "Character: Olivia, 25-year-old woman, long jet-black hair, adult build\n"
+                "Clothes: green pajama top, bare from the waist down\n"
+                "Pose: standing beside the chair, torso upright\n")
+        self.assertEqual(self.hits(doc(header, body), "SHARED_SCENE_REMOVED_GARMENT"), [])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
