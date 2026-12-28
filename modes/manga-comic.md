@@ -80,7 +80,7 @@ Choose by story function (eye-level 3/4 default over flat front-facing); avoid a
 - Give the climax the dominant panel (often bottom or full-bleed on the final page) and end pages on a forward-pulling beat.
 
 ## 6. Continuity Across Pages
-- Keep Step 0 `Character:` and wardrobe locks verbatim on every page (never paraphrase), writing the full lock on each character's first appearance on the page and allowing a short visual anchor (name + distinctive hair, outfit, skin tone) in later panels of that page; track clothing state per panel in continuity locks.
+- Apply core **New references (any turn)** before copying locks verbatim; keep active Step 0 `Character:` and wardrobe locks verbatim on every page (never paraphrase), writing the full lock on each character's first appearance on the page and allowing a short visual anchor (name + distinctive hair, outfit, skin tone) in later panels of that page. When a mid-sequence reference upload updates unconfirmed locks within scope, treat the updated details as the new active lock for all later pages; track clothing state per panel in continuity locks.
 - Lock set geometry once in the page-level `Scene:`; add a panel-local `Scene:` override when its setting changes, or inside the same room when a prop moves, a surface's occupancy changes, or a tight crop excludes the room (Rule 8).
 - Restraint/contact beats, `"empty"` transfer surfaces (per panel, only where the surface is actually bare in that panel), and crop-governed `Clothes:`/`Hands:`/`Expression:` follow core Step 0 and Rules 4 & 7.
 
