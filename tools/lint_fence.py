@@ -810,7 +810,7 @@ def lint_text(text, name="<stdin>"):
                         continue
                     for mh in VISUAL_HEDGE.finditer(val_no_quotes):
                         out.append(Finding("WARNING", "NO_VISUAL_HEDGING", k + 1,
-                                           f"visual hedging '{mh.group(0)}' in '{s.split(":", 1)[0]}:'; commit to one concrete visual choice inside the fence"))
+                                           f"visual hedging '{mh.group(0)}' in '{lab_key}'; commit to one concrete visual choice inside the fence"))
                     for mvc in VAGUE_CROWD.finditer(val_no_quotes):
                         before = val_no_quotes[max(0, mvc.start() - 12):mvc.start()]
                         if not re.search(r"\d", before):
