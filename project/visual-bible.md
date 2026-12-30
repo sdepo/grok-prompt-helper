@@ -11,7 +11,7 @@ Style: <medium, linework, rendering, shading, palette>
 
 ## 2. Step 0 Cast Locks (15–25 words, copied verbatim into every `Character:` line)
 Format: `[Name], [concrete 18+ age/adult bracket + gender cue + build], [hair color/length/silhouette], [1–2 unmistakable landmarks]`.
-Never paraphrase or trim `Character:` locks across panels; no `cm`/`kg` numbers inside the fence.
+Include `Character:` blocks only for characters visible in that panel, copying only angle-visible verbatim phrases from the full lock (never paraphrase; drop eye color and facial marks on strict rear shots); no `cm`/`kg` numbers inside the fence.
 
 | Character | Canon / OC | Verbatim `Character:` Lock (15–25 words) | Locked Wardrobe (`color + fabric/cut`) |
 | --- | --- | --- | --- |
