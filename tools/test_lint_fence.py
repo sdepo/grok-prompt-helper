@@ -2051,5 +2051,110 @@ class V247OmitAndBareSceneTests(unittest.TestCase):
         self.assertEqual(self.hits(doc(header, body), "SHARED_SCENE_REMOVED_GARMENT"), [])
 
 
+class V247HoistedCharacterTests(unittest.TestCase):
+    RULE = "HOISTED_CHARACTER_ABOVE_PANELS"
+    CHAR = "Character: Mara, adult woman, late 20s, short black hair, gray eyes"
+    LAYOUT = "Portrait page, 2 panels | Reading order: left-to-right | clean white gutters"
+
+    def setUp(self):
+        with open(EXAMPLE, encoding="utf-8") as fh:
+            self.example = fh.read()
+
+    def header(self, mode="Multi-Panel", n=2):
+        return (f"Mode: {mode} | Panels: {n}/{n}\n"
+                "Beats: P1 arrival; P2 departure\nShots: P1 wide shot; P2 close-up\n"
+                "Omitted (crop/angle/occlusion): none | Scales: none")
+
+    def body(self, before="", before_layout=""):
+        return ("Style: clean manga linework\n"
+                + before_layout
+                + self.LAYOUT + "\n"
+                + before
+                + "\nTop tier, wide panel:\n"
+                + "Camera: eye-level wide shot, framed full body\n"
+                + self.CHAR + "\n"
+                + "Clothes: yellow rain jacket\n"
+                + "Pose: standing facing the viewer\n"
+                + "\nBottom tier, wide panel:\n"
+                + "Camera: overhead close-up of a brass compass resting on dark foam\n"
+                + "Scene: dark foam lining\n")
+
+    def hits(self, text):
+        findings, _ = lint.lint_text(text)
+        return [f for f in findings if f.rule == self.RULE]
+
+    def test_h1_character_above_layout_is_error(self):
+        t = doc(self.header(), self.body(before_layout=self.CHAR + "\n"))
+        errs = self.hits(t)
+        self.assertEqual(len(errs), 1)
+        self.assertEqual(errs[0].level, "ERROR")
+        self.assertIn("each visible panel", errs[0].msg)
+        code, out = run(t)
+        self.assertEqual(code, 1, out)
+        self.assertIn(self.RULE, out)
+
+    def test_h2_character_between_layout_and_first_panel_is_error(self):
+        errs = self.hits(doc(self.header(), self.body(before=self.CHAR + "\n")))
+        self.assertEqual(len(errs), 1)
+
+    def test_h3_all_character_fields_hoisted_are_errors(self):
+        for field in ("Character:", "Clothes:", "Hands:", "Expression:", "Pose:"):
+            with self.subTest(field=field):
+                errs = self.hits(doc(self.header(), self.body(before=field + " shared description\n")))
+                self.assertEqual(len(errs), 1)
+                self.assertEqual(errs[0].level, "ERROR")
+
+    def test_h4_hoisted_block_without_evidence_header_is_error(self):
+        body = self.body(before_layout=self.CHAR + "\n")
+        self.assertEqual(len(self.hits(doc(None, body))), 1)
+        # A compressed page may also share one camera across all panels.
+        compressed = body.replace("Camera: overhead close-up of a brass compass resting on dark foam\n", "")
+        self.assertEqual(len(self.hits(doc(None, compressed))), 1)
+
+    def test_h5_hoisted_block_with_header_but_no_layout_is_error(self):
+        body = "Style: clean manga linework\n" + self.CHAR + "\nCamera: eye-level wide shot\n"
+        self.assertEqual(len(self.hits(doc(self.header(), body))), 1)
+
+    def test_h6_collapsed_fence_detects_order_within_line(self):
+        bad = "Style: clean manga linework " + self.CHAR + " Camera: wide shot Camera: close-up\n"
+        good = "Style: clean manga linework Camera: wide shot " + self.CHAR + " Camera: close-up\n"
+        self.assertEqual(len(self.hits(doc(self.header(), bad))), 1)
+        self.assertEqual(self.hits(doc(self.header(), good)), [])
+
+    def test_h7_characters_inside_panels_pass(self):
+        for t in (doc(self.header(), self.body()), self.example):
+            self.assertEqual(self.hits(t), [])
+        code, out = run(self.example)
+        self.assertEqual(code, 0, out)
+
+    def test_h8_standalone_single_image_passes(self):
+        with open(os.path.join(ROOT, "modes", "single-image.md"), encoding="utf-8") as fh:
+            findings, count = lint.lint_text(fh.read())
+        self.assertGreaterEqual(count, 1)
+        self.assertEqual(findings, [])
+        body = ("Style: clean manga linework\n"
+                "Camera: eye-level medium shot, framed from head to knees\n"
+                "Scene: open garage doorway\n"
+                + self.CHAR + "\nClothes: yellow rain jacket\nPose: standing facing the viewer\n")
+        code, out = run(doc(self.header("Single-Panel", 1), body))
+        self.assertEqual(code, 0, out)
+        self.assertEqual(self.hits(doc(None, body)), [])
+        # Even a misplaced standalone field must not trigger this multi-panel-only rule.
+        misplaced = "Style: clean manga linework\n" + self.CHAR + "\nCamera: eye-level wide shot\n"
+        self.assertEqual(self.hits(doc(self.header("Single-Panel", 1), misplaced)), [])
+        self.assertEqual(self.hits(doc(None, misplaced)), [])
+
+    def test_h9_quoted_shared_text_and_outside_locks_are_ignored(self):
+        body = self.body(before='Atmosphere: wall sign reading "Character: Mara"\n')
+        outside = F + "text\n" + self.CHAR + "\n" + F + "\n\n"
+        self.assertEqual(self.hits(outside + doc(None, body)), [])
+
+    def test_h10_hoisted_check_is_listed(self):
+        self.assertIn(self.RULE, lint.RULES)
+        code, out = run(self.example)
+        checked = [line for line in out.splitlines() if line.strip().startswith("checked:")]
+        self.assertTrue(checked and self.RULE in checked[0], out)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
