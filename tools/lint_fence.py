@@ -60,6 +60,7 @@ RULES = [
     "OMITTED_FIELD_PRESENT",
     "LITERAL_OMIT_TAG_IN_FENCE",
     "SCENE_BARE_ANATOMY (advisory warning)",
+    "HOISTED_CHARACTER_ABOVE_PANELS",
     "PROMPT_FENCE_BOUNDARY",
 ]
 
@@ -590,6 +591,78 @@ def panel_blocks(lines, body):
     return pre, blocks
 
 
+HOISTED_FIELD_RE = re.compile(r"^(Character|Clothes|Hands|Expression|Pose)\s*:", re.I)
+HOISTED_INLINE_RE = re.compile(r"(?<![A-Za-z])(Camera|Character|Clothes|Hands|Expression|Pose):")
+HOISTED_LAYOUT_COUNT = re.compile(
+    r"\b(?:(?:[2-9]|[1-9]\d+)|two|three|four|five|six|seven|eight|nine|ten)[\s-]+panels?\b", re.I)
+
+
+def check_hoisted_characters(lines, body, open_idx, out):
+    """v2.4.7 HOISTED_CHARACTER_ABOVE_PANELS (hard ERROR, multi-panel pages only)."""
+    mode = None
+    declared_multi = False
+    for idx in header_above(lines, open_idx):
+        h = strip_md_lead(lines[idx])
+        if h.lower().startswith("mode:"):
+            m = MODE_RE.search(h)
+            if m:
+                mode = m.group(1).lower()
+            p = PANELS_RE.search(h)
+            if p and int(p.group(1)) >= 2 and p.group(1) == p.group(2):
+                declared_multi = True
+    if mode == "single-panel":
+        return
+
+    events = []  # (line index, position, label)
+    layout_multi = False
+    cues = 0
+    for k in body:
+        s = lines[k].strip()
+        if not s:
+            continue
+        clean = strip_md_lead(s)
+        fm = HOISTED_FIELD_RE.match(clean)
+        is_camera = bool(re.match(r"Camera\s*:", clean, re.I))
+        masked = unquoted_mask(s)
+        starts_field = bool(fm or is_camera or is_field(clean) or clean.lower().startswith("layout:"))
+        if starts_field and len(list(SEGMENT_LABEL_RE.finditer(masked))) >= 2:
+            for m in HOISTED_INLINE_RE.finditer(masked):
+                events.append((k, m.start(), m.group(1) + ":"))
+            for lab, val in field_segments(s):
+                val = unquoted_mask(val)
+                if lab in ("Style:", "Camera:", "Atmosphere:") and (
+                        HOISTED_LAYOUT_COUNT.search(val) and re.search(r"\bReading order\s*:", val, re.I)):
+                    layout_multi = True
+        elif fm:
+            events.append((k, 0, fm.group(1).capitalize() + ":"))
+        elif is_camera:
+            events.append((k, 0, "Camera:"))
+
+        if not starts_field:
+            layout_text = unquoted_mask(clean)
+            if HOISTED_LAYOUT_COUNT.search(layout_text):
+                layout_multi = True
+            elif re.search(r"\bReading order\s*:", layout_text, re.I) and not re.search(
+                    r"\b(?:1|one)[\s-]+panel\b", layout_text, re.I):
+                layout_multi = True
+            if ((is_pct_cue(s) and "Reading order" not in s and "|" not in s
+                 and not s.startswith(("Portrait", "Landscape")))
+                    or is_tier_cue(s) or PANEL_LABEL.match(clean)):
+                cues += 1
+
+    cameras = [e for e in events if e[2] == "Camera:"]
+    if not (mode == "multi-panel" or declared_multi or layout_multi or cues >= 2 or len(cameras) >= 2):
+        return
+    first_camera = (cameras[0][0], cameras[0][1]) if cameras else None
+    for k, pos, lab in events:
+        if lab == "Camera:":
+            continue
+        if first_camera is None or (k, pos) < first_camera:
+            out.append(Finding("ERROR", "HOISTED_CHARACTER_ABOVE_PANELS", k + 1,
+                               lab + " appears above the first panel's Camera: line; character blocks belong inside "
+                               "each visible panel, not hoisted above the panels"))
+
+
 def lint_text(text, name="<stdin>"):
     lines = text.splitlines()
     out = []
@@ -1051,6 +1124,8 @@ def lint_text(text, name="<stdin>"):
                                            f"panel {pno} shows bare/lowered lower-body state ('{word}'); move the removed garment "
                                            f"out of the shared Scene: into a panel-local Scene: only on the panel(s) where it must "
                                            f"appear (prevents fabric bleed onto bare legs)"))
+
+        check_hoisted_characters(lines, body, open_idx, out)
 
         # v2.4.7 LITERAL_OMIT_TAG_IN_FENCE (hard ERROR): "[omit Field:]" is header metadata only.
         for k in body:
