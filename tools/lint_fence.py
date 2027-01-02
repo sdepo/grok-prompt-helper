@@ -1171,7 +1171,7 @@ def lint_text(text, name="<stdin>"):
                     groups = character_groups(fields)
                     scope = [(j, v) for j, lab, v in fields if lab == field]
                     who = ""
-                    if len(groups) >= 2:
+                    if groups:
                         pre_tag = clause[:mt.start()]
                         pre_tag = PANEL_REF.sub(" ", pre_tag).lower().replace("\u2019", "'")
                         words = set(re.findall(r"[a-z]+", pre_tag))
@@ -1188,9 +1188,14 @@ def lint_text(text, name="<stdin>"):
                             scope = [(j, v) for j, v in g.get(field, [])]
                             who = f" for {g['Character:'][0][1].split(',')[0].strip()}"
                         elif len(named) == 0:
-                            # a possessive/name that matches no character block -> ambiguous ownership, skip
+                            # a possessive or another page character's name that matches no block in this panel -> skip
                             poss = set(re.findall(r"([a-z]+)'s\b", pre_tag)) - NAME_STOP
-                            if poss:
+                            page_char_tokens = set()
+                            for pb in blocks:
+                                for pg in character_groups(panel_fields(lines, pb)):
+                                    pcn = pg["Character:"][0][1].split(",")[0].lower().replace("\u2019", "'")
+                                    page_char_tokens |= {t for t in re.findall(r"[a-z]+", pcn) if len(t) >= 3 and t not in NAME_STOP}
+                            if poss or (words & page_char_tokens):
                                 continue
                         else:
                             continue  # more than one character named: ambiguous, skip

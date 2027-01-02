@@ -2156,5 +2156,39 @@ class V247HoistedCharacterTests(unittest.TestCase):
         self.assertTrue(checked and self.RULE in checked[0], out)
 
 
+
+    def test_o9_named_omit_single_char_block_does_not_flag_other_character(self):
+        # Foreground character face omitted while only background character has a Character: block.
+        prompt = (
+            "Mode: Multi-Panel | Panels: 2/2 (2 distinct Camera: blocks)\n"
+            'Beats: P1 "setup" -> establish · P2 "over shoulder" -> Juno reacts\n'
+            "Shots: P1 eye-level 3/4 medium · P2 over-the-shoulder medium on Juno\n"
+            "Omitted (crop/angle/occlusion): P2 Mara face (OTS foreground occlusion) [omit Expression:] | Scales: none\n"
+            "```text\n"
+            "Style: clean anime cel shading\n"
+            "Scene: brick alleyway, iron fire escape, wet cobblestones\n"
+            "Atmosphere: cool overcast daylight\n"
+            "Portrait page, 2 panels | Reading order: left-to-right | clean white gutters, thick black borders, no blending between panels | top tier: one full-width medium panel | bottom tier: one full-width medium panel\n\n"
+            "Top tier, wide panel:\n"
+            "Camera: eye-level 3/4 medium shot, heads to mid-thigh\n"
+            "Character: Mara, 24-year-old woman, short black bob, silver ear cuff\n"
+            "Clothes: yellow cotton rain jacket, black cargo pants\n"
+            "Hands: empty at sides\n"
+            "Expression: brows level, mouth closed, gaze right\n"
+            "Pose: standing at frame-left facing frame-right\n\n"
+            "Bottom tier, wide panel:\n"
+            "Camera: over-the-shoulder medium shot past Mara dark shoulder onto Juno\n"
+            "Character: Juno, 26-year-old woman, braided auburn hair, oval glasses\n"
+            "Clothes: gray wool sweater, dark blue jeans\n"
+            "Hands: both hands gripping a folded map at chest height\n"
+            "Expression: brows raised, eyes wide, lips parted, gaze toward camera\n"
+            "Pose: standing at frame-right facing frame-left behind Mara dark foreground shoulder\n"
+            "```\n"
+        )
+        findings, _ = lint.lint_text(prompt)
+        omit_errs = [f for f in findings if f.rule == "OMITTED_FIELD_PRESENT"]
+        self.assertEqual(omit_errs, [], f"Unexpected OMITTED_FIELD_PRESENT: {omit_errs}")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
